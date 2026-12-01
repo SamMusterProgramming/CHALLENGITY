@@ -4,13 +4,7 @@ import {  useSafeAreaInsets } from 'react-native-safe-area-context';
 import HomePage from '../components/home/HomePage';
 import { useGlobalContext } from '../context/GlobalProvider';
 
-// import NotificationDrawer from '../components/modal/NotificationDrawer';
-import HeaderApp from '../components/header/headerApp';
-// import ProfileDrawer from '../components/profile/modal/profileDrawer';
-// import {  getArenaByUser,  getFavouriteStages, getFollowData, getFollowedArenas, getGlobalSpotlightPerformances, getHotStages,
-//     getLocalArenas, getLocalSpotlightPerformances, getNotificationByUser, getRegionalSpotlightPerformances,
-//     getRegionTalentStages, getTrendingStages,  getUserFriendRequestReceived, 
-//     getUserFriendsData, getUserSpotlights, getUserTalent, markNotificationRead } from '../apiCalls';
+
 import { getUserCountry } from '../utilities/userGeoLocation';
 import { clearPendingNotification, getPendingNotification } from '../notifications/pendingNotification';
 import { routeNotification } from '../notifications/notificationRouter';
@@ -23,13 +17,12 @@ import TalentPickerModal from '../components/modal/TalentPickerModal';
 import ItriMissionModal from '../components/modal/ItriMissionModal';
 import DiscoveryPage from '../components/home/discoveryPage';
 import MyJourneyPage from '../components/home/MyJourneyPage';
-import ArenaPage from '../components/home/arenaPage';
 import FollowingDrawer from '../components/following/followingDrawer';
 import NotificationDrawer from '../components/notification/drawer/NotificationDrawer';
 import IdentityPage from '../components/home/identityPage';
-import { getUserTalent, getUserTalentPerformances } from '../apiCalls/talents';
+import { getUserTalent} from '../apiCalls/talents';
 import { getNotificationByUser, markNotificationRead } from '../apiCalls/notifications';
-import { getFollowData, getuserFollowers,
+import {  getuserFollowers,
          getuserFollowings, getUserFriendRequestReceived,
          getUserFriends } from '../apiCalls/user';
 // import {getUserTalent} from '../apiCalls/talents'
@@ -42,25 +35,65 @@ import {getArenaByUser, getFollowedArenas, getGlobalSpotlightPerformances, getLo
 
 
 export default function Home() {
-  const insets = useSafeAreaInsets();
-  const {user,setUser ,activeIndex,setActiveIndex , isLoggingOut , setSelectedArena , setFavouriteList,setUserTalents,setTopTalents ,showProfile, setShowProfile,
-         setRegionStages, allStages, setAllStages ,trendingStages, setTrendingStages,hotStages , setHotStages,favouriteStages, setFavouriteStages
-        ,setFollow ,notifications ,setNotifications,followings,setFollowings,userFriendData,setUserFriends ,setUserProfileImg , userArenas , setUserArenas , setLocalArenas,
-        setGlobalSelectedRegion , setUserCountryCode , globalSpotlightPerformances, setGlobalSpotlightPerformances,globalSpotlightPage, setGlobalSpotlightPage,setUserFollowedArenas,
-        regionalSpotlightPerformances, setRegionalSpotlightPerformances  ,setLocalSpotlightPerformances , userFollowers , setUserFollowers , setUserSpotlights,
-        userFriendRequestsReceived,setUserFriendRequestsReceived,
-        userFollowings , setUserFollowings,
-        openTalentPicker, setOpenTalentPicker } = useGlobalContext() 
+
+  const {
+    // User
+    user,
+    isLoggingOut,
+    setUserTalents,
+    setUserProfileImg,
+    setUserCountryCode,
+  
+    // Profile
+    showProfile,
+    setShowProfile,
+  
+    // Navigation
+    activeIndex,
+    setActiveIndex,
+  
+    // Stages
+    setRegionStages,
+    setTrendingStages,
+    setHotStages,
+    setFavouriteStages,
+  
+    // Notifications
+    setNotifications,
+  
+    // Friends & followers
+    setUserFriends,
+    setUserFollowers,
+    setUserFollowings,
+    setUserFriendRequestsReceived,
+  
+    // Arenas
+    setUserArenas,
+    setLocalArenas,
+    setUserFollowedArenas,
+    setGlobalSelectedRegion,
+  
+    // Spotlight performances
+    globalSpotlightPage,
+    setGlobalSpotlightPage,
+    setGlobalSpotlightPerformances,
+    setRegionalSpotlightPerformances,
+    setLocalSpotlightPerformances,
+    setUserSpotlights,
+  
+    // Talent picker
+    openTalentPicker,
+    setOpenTalentPicker,
+  } = useGlobalContext();
+
+  
   const { width, height } = useWindowDimensions();
-  const [selectedPage , setSelectedPage] = useState(null)
-  const [displayNotificationsModal , setDisplayNotificationsModal] = useState(false)
+
   const [showFavourite , setShowFavourite] = useState(false)
   const [showSearch , setShowSearch] = useState(false)
 
   const [isFetching, setIsFetching] = useState(false);
-  // const [activeIndex, setActiveIndex] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
-  // const [showProfile, setShowProfile] = useState(false);
   const headerHeight = height * 0.14;
   const [isReady ,setIsReady] = useState(false)
   const { showLoading, hideLoading } = useLoading();
@@ -258,24 +291,7 @@ export default function Home() {
           // }}
            className=" flex-1  flex-col justify-start items-center py- bg-black primary [#0f1010]">
          
-          {/* <View
-            className="w-full bg-black justify-center items-center " >
-            <HeaderApp
-              user={user && user || null}
-              showNotifications = {showNotifications}
-              showSearch = {showSearch}
-              showFavourite = {showFavourite}
-              setShowNotifications={setShowNotifications}
-              setShowSearch={setShowSearch}
-              setShowFavourite={setShowFavourite}
-              setShowProfile={setShowProfile}
-              width={width}
-              height = {height}
-              headerHeight={headerHeight}
-              setMissionVisible ={setMissionVisible}
-            />
        
-          </View> */}
  
 
             { !user ? (
@@ -310,7 +326,7 @@ export default function Home() {
                         )}
                         {activeIndex === 2 && ! isFetching && (
                           // <Challenge setSelectedPage={setSelectedPage} />
-                          <MyJourneyPage onScroll={handleScroll} setSelectedPage={setSelectedPage} />
+                          <MyJourneyPage onScroll={handleScroll} setSelectedPage={null} />
                         )}
                         {activeIndex === 3 && ! isFetching && ! isLoggingOut && (
                           <IdentityPage user = {user} settingsVisible ={settingsVisible} 

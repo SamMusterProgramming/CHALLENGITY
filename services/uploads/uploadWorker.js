@@ -24,6 +24,9 @@ import {
 
   import { processArenaUpload } from "./handlers/arena";
   
+  import {
+    processStagePerformanceUpload,
+  } from "./handlers/stagePerformance";
   /*
   |--------------------------------------------------------------------------
   | Worker state
@@ -352,8 +355,13 @@ import {
   
       // Preserve the existing handlers for all existing upload types.
       switch (job.type) {
+        
         case UPLOAD_TYPE.PERFORMANCE:
           result = await processPerformanceUpload(jobId);
+          break;
+
+        case UPLOAD_TYPE.STAGE_PERFORMANCE:
+          result = await processStagePerformanceUpload(jobId);
           break;
   
         case UPLOAD_TYPE.PROFILE:

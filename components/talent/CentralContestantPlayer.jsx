@@ -19,34 +19,19 @@ export default function CentralContestantPlayer({
   data,
   width,
   height,
-  top,
-  left,
   isPlaying,
-  setIsPlaying,
-  player,
   updatePerformanceIndex,
   selectedContestant,
   scrollToIndex
 }) {
+
   const flatList = useRef(null);
   const scrollX = useRef(new Animated.Value(0)).current;
   const [index, setIndex] = useState(1)
   const {colorTheme} = useGlobalContext()
 
   const handlePress = () => {
-    if (isPlaying) {
-      setTimeout(() => {
-        player.pause();
-        setIsPlaying(false);
-      }, 500);
-   
-    } else {
-      setTimeout(() => {
-        player.play();
-        setIsPlaying(true);    
-      }, 500);
- 
-    }
+
   };
 
   const renderItem = ({ item, index }) => {
@@ -107,17 +92,7 @@ export default function CentralContestantPlayer({
                 backgroundColor: "rgba(0,0,0,0.4)",
               }}
             />
-            {/* <Image
-              source={icons.play}
-              style={{
-                position: "absolute",
-                width: 50,
-                height: 50,
-                alignSelf: "center",
-                top: "45%",
-                opacity: 0.6,
-              }}
-            /> */}
+     
                 <View
                   style={{
                     position: "absolute",
@@ -208,7 +183,8 @@ export default function CentralContestantPlayer({
                  borderRadius: 0,
                }}
       />   
-      <View
+
+      {/* <View
       style={{
         bottom : height /6 + 3, 
         left :  height /10 ,
@@ -230,16 +206,10 @@ export default function CentralContestantPlayer({
             votes = {selectedContestant.votes + 1}
             size={width/44}
           />
-          {/* <View>
-            <Text
-              style={{ fontSize: width/49 }}
-              className="text-white  font-semibold ml-auto">
-                {index == 1 ?"Recent": "Prev"}  .  {getTimeLapse(data[index-1].date)} ago
-            </Text>
-          </View> */}
+    
           
-      </View>
-      <View 
+      </View> */}
+      {/* <View 
        style={{
         bottom : height /6 + width / 7, 
         left :  10 ,
@@ -252,7 +222,7 @@ export default function CentralContestantPlayer({
               className="text-white  font-semibold ml-auto">
                 {index == 1 ?"Recent": "Prev"}  .  {getTimeLapse(data[index-1].date)} ago
             </Text>
-      </View>
+      </View> */}
     
     </View>
   );

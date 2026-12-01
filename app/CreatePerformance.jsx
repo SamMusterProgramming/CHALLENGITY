@@ -179,6 +179,7 @@ const deleteOriginalFiles = async () => {
 const submitPerformance = async () => {
 
   try {
+
     await enqueuePerformanceUpload({
       videoUri: videoUrl,
       thumbnailUri: thumbNailURL,

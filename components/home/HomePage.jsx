@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   FlatList,
-  useWindowDimensions,
   Platform
 } from "react-native";
 import { useGlobalContext } from "../../context/GlobalProvider";
@@ -11,7 +10,6 @@ import {  getRegionTalentStages, getStageByNameAndRegion, getUserTalent } from "
 import FeaturedCarousel from "../discovery/carousels/FeaturedCarousel";
 import ArenaCarousel from "../discovery/carousels/ArenaCarousel";
 import StageCarousel from "../discovery/carousels/StageCarousel";
-import DiamandSeperator from "../custom/diamandSeperator";
 import HeaderApp from "../header/headerApp";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 export const homeState = {
@@ -32,9 +30,25 @@ export default function HomePage({
               headerHeight,
               setMissionVisible}) {
 
-  const {  setUserTalents ,hotStages ,  setHotStages ,globalSelectedRegion, isLoading , userArenas, localArenas , 
-    regionStages,setRegionStages, hotStageScrolledIndex  , globalRefresh , setGlobalRefresh , spacing , scale
+  const {
+    // Setters
+    setUserTalents,
+    setHotStages,
+    setRegionStages,
+    setGlobalRefresh,
+    // Stage data
+    hotStages,
+    regionStages,
+    hotStageScrolledIndex,
+    // Region
+    globalSelectedRegion,
+    // Loading & refresh
+    globalRefresh,
+    // Layout
+    spacing,
+    scale,
   } = useGlobalContext();
+
   const insets = useSafeAreaInsets();
 
   const sections = [
@@ -47,8 +61,7 @@ export default function HomePage({
     {id: "regionalArenas"}
   ];
   const flatListRef = useRef(null);
-  const [isHotStageReady, setIsHotStageReady] = useState(false);
-  const scrollY = useRef(homeState.scrollY || 0);
+
   // const{width , height} = useWindowDimensions()
 
 

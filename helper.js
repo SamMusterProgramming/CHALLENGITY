@@ -79,7 +79,7 @@ export function concatenateAndSortByDate(arr1, arr2, dateKey) {
     const formattedHours = hours.toString().padStart(2, '0');
     const formattedMinutes = minutes.toString().padStart(2, '0');
     const formattedSeconds = seconds.toString().padStart(2, '0');
-    return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
+    return `${formattedMinutes}:${formattedSeconds}`;
   }
 
 
@@ -666,37 +666,37 @@ export const extractStageEntries = (
     },
   
     mentalism: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/mentalismAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/entertainment/mentalismAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f1049249bead5a3ab_d20261023_m035320_c005_v0501038_t0018_u01792727600869",
       fileName: "comedyAvatar.jpg",
     },
 
     ventriloquism: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/ventriloquismAvatar.jpg",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/entertainment/ventriloquismAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f1049249bead5a3ab_d20261023_m035320_c005_v0501038_t0018_u01792727600869",
       fileName: "comedyAvatar.jpg",
     },
 
     juggling: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/jugglingAvatar.jpg",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/entertainment/jugglingAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f1049249bead5a3ab_d20261023_m035320_c005_v0501038_t0018_u01792727600869",
       fileName: "comedyAvatar.jpg",
     },
 
     puppetry: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/puppetryAvatar.jpg",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/entertainment/puppetryAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f1049249bead5a3ab_d20261023_m035320_c005_v0501038_t0018_u01792727600869",
       fileName: "comedyAvatar.jpg",
     },
 
     stunts: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/stuntsAvatar.jpeg",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/entertainment/stuntsAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f1049249bead5a3ab_d20261023_m035320_c005_v0501038_t0018_u01792727600869",
       fileName: "comedyAvatar.jpg",
     },
 
     talespin: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/talespinAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/entertainment/talespinAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f1049249bead5a3ab_d20261023_m035320_c005_v0501038_t0018_u01792727600869",
       fileName: "comedyAvatar.jpg",
     },
@@ -704,33 +704,33 @@ export const extractStageEntries = (
    // art and visual talent
 
     art: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/artAvatar.jpg",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/art/artAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f11805213be353ac2_d20261103_m192403_c005_v0521006_t0005_u01793733843268",
       fileName: "artAvatar.jpg",
     },
     photography: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/photographyAvatar.jpg",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/art/photographyAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },
     filmmaking: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/filmmakerAvatar.jpg",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/art/filmmakingAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },
     animation: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/animationAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/art/animationAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },
     design: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/designAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/art/designAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },
 
     fashion: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/fashionAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/art/fashionAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },
@@ -738,7 +738,7 @@ export const extractStageEntries = (
     //tech unfinished 
 
     tech: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/fashionAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/tech/techAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },
@@ -746,25 +746,25 @@ export const extractStageEntries = (
     // other talent
 
     eating: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/fashionAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/others/eatingAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },
 
     cooking: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/fashionAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/others/cookingAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },
 
     speedcubing: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/fashionAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/others/speedcubingAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },
 
     whistling: {
-      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/fashionAvatar.webp",
+      publicUrl: "https://cdn.challenmemey.com/file/challengify-Images/avatar/others/whistlingAvatar.webp",
       fileId: "4_z416b61472e3f671f90c50018_f106e644e992d2d7a_d20261103_m191712_c005_v0501033_t0038_u01793733432117",
       fileName: "instrumentAvatar.jpg",
     },

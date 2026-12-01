@@ -26,9 +26,7 @@ import CreateArenaModal
 
 import { createArenaByUser } from "../../../../../../apiCalls";
 
-import ArenaTabs from "./arenaTabs";
 
-import ArenaFooter from "./arenaFooter/arenaFooter";
 
 import { Ionicons } from "@expo/vector-icons";
 
@@ -173,8 +171,8 @@ export default function Arenas({
     <View
       style={{
         paddingHorizontal: spacing(12),
-        paddingTop: spacing(40), 
-        // paddingBottom: spacing(12),
+        // paddingTop: spacing(20), 
+        paddingBottom: spacing(12),
         width,
       }}
       className="justify-center items -center"
@@ -186,7 +184,7 @@ export default function Arenas({
           ARENA COLLECTION HEADER
       ========================================= */}
 
-      <View
+      {/* <View
           className="items-start justify-center"
           style={{
             gap : spacing(2)
@@ -234,34 +232,27 @@ export default function Arenas({
              
             </View>
 
-      </View>
+      </View> */}
       
       <View style={{
          marginBottom: spacing(16) ,
-         paddingTop: scale(16),
+         paddingTop: scale(12),
         }}>
         
             <View
               style={{
                 flexDirection: "row",
                 // alignItems: "center",
-                marginBottom: spacing(16),
+                marginBottom: spacing(8),
               }}
               className = "items-center"
             >
-              <View
-                style={{
-                  width: scale(18),
-                  height: "80%",
-                  backgroundColor: "#E8B95A",
-                  marginRight: spacing(8),
-                }}
-              />
+             
 
               <Text
                 style={{
                   color: "#E8B95A",
-                  fontSize: scale(11),
+                  fontSize: scale(14),
                   fontWeight: "900",
                   letterSpacing: scale(0.8),
                   includeFontPadding : false
@@ -273,8 +264,8 @@ export default function Arenas({
               <View
                 style={{
                   flex: 1,
-                  height: "68%",
-                  backgroundColor: "rgba(255,1255,255,0.35)",
+                  height: 1,
+                  backgroundColor: "gold",
                   marginLeft: spacing(8),
                 }}
               />
@@ -302,108 +293,6 @@ export default function Arenas({
               {description2}
             </Text>
 
-      </View>
-
-      
-     
-      <View
-        style={{
-          width: "100%",
-          marginTop: scale(8),
-          marginBottom: scale(20),
-          paddingVertical: scale(10),
-          paddingHorizontal: scale(12),
-          flexDirection: "row",
-          alignItems: "center",
-          borderRadius: scale(12),
-        }}
-        className = "justify-between bg-[#1b1a1a]  flex-1"
-      >
-        {/* SECTION TITLE + COUNT */}
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            flexShrink: 1,
-            minWidth: 0,
-          }}
-        >
-          {/* GOLD ACCENT */}
-          <View
-            style={{
-              width: scale(3),
-              height: scale(12),
-              borderRadius: scale(2),
-              backgroundColor: "#E8B95A",
-              marginRight: scale(10),
-              opacity: 0.9,
-            }}
-          />
-
-          <Text
-            numberOfLines={1}
-            style={{
-              color: "#c0c0c0",
-              fontSize: scale(12),
-              fontWeight: "700",
-              letterSpacing: scale(0.35),
-              flexShrink: 1,
-            }}
-          >
-            {arenaSectionTitle}
-          </Text>
-
-          {/* COUNT BADGE */}
-      
-          <Text
-            style={{
-              marginLeft: scale(9),
-              color: "#E8B95A",
-              fontSize: scale(11),
-              fontWeight: "700",
-              fontVariant: ["tabular-nums"],
-            }}
-          >
-            {arenas.length}
-          </Text>
-
-        </View>
-
-        {/* VIEW ALL */}
-        <Pressable
-          onPress={() => {
-            // Open all arenas
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={`View all ${arenaSectionTitle}`}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 4 }}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            marginLeft: scale(10),
-            paddingVertical: scale(5),
-            paddingLeft: scale(5),
-          }}
-        >
-          <Text
-            style={{
-              color: "#E8B95A",
-              fontSize: scale(11),
-              fontWeight: "600",
-              letterSpacing: scale(0.15),
-            }}
-          >
-            View all
-          </Text>
-
-          <Ionicons
-            name="arrow-forward"
-            size={scale(13)}
-            color="#E8B95A"
-            style={{ marginLeft: scale(5) }}
-          />
-        </Pressable>
       </View>
 
 
@@ -503,109 +392,89 @@ export default function Arenas({
       ========================================= */}
 
        {/* BOTTOM PAGE INDICATOR */}
-       {totalArenaPages  > 1 && (
+       {totalArenaPages  > 0 && (
           <View
-            style={{
-              width: "99%",
-              flexDirection: "row",
-              // alignItems: "end",
-              justifyContent: "space-between",
-              marginTop: spacing(20),
-              // gap: spacing(14),
-              // height: scale(64)
-            }}
-            className = " bg-[#1b1a1a] self-center py-3 px-3 rounded-xl items-end bo rder bor der-white"
-          >
-            {/* PREVIOUS */}
-            <Pressable
-              onPress={() => goToArenaPage(-1)}
-              disabled={activeArenaIndex === 0}
-              hitSlop={8}
-              style={{
-                // width: scale(40),
-                // height: scale(38),
-                padding : scale(2) ,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: scale(7),
-                backgroundColor:
-                activeArenaIndex === 0
-                    ? "rgba(255,255,255,0.025)"
-                    : "rgba(232,185,90,0.09)",
-                borderWidth: scale(0.7),
-                borderColor:
-                activeArenaIndex === 0
-                    ? "rgba(255,255,255,0.26)"
-                    : "rgba(232,185,90,0.22)",
-              }}
-            >
-              <Ionicons
-                name="chevron-back"
-                size={scale(21)}
-                color={
-                  activeArenaIndex === 0
-                    ? "rgba(255,255,255,0.22)"
-                    : "#E8B95A"
-                }
-              />
-            </Pressable>
-
-            {/* DOTS AND PAGE COUNT */}
-            <View
-              style={{
-                alignItems: "center",
-                paddingBottom : scale(4),
-                gap: scale(16)
-              }}
-              className = "justify-end py -2 h- full flex-1 "  >
-          
-
+          style={{
+            width: "100%",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginTop: spacing(16),
+            paddingHorizontal: scale(5),
+            borderRadius: scale(12),
+          }}  >
+            {/* TITLE + PAGINATION DOTS */}
+            <View className="flex-row items-center flex-1">
               <Text
                 style={{
-                  fontSize: scale(13),
-                  fontWeight: "800",
-                  letterSpacing: scale(1.3),
-                  color: "rgba(255,255,255,0.76)",
-                  fontVariant: ["tabular-nums"],
+                  color: "#FFFFFF",
+                  fontSize: scale(11),
+                  fontWeight: "700",
+                  letterSpacing: 0.8,
                 }}
               >
-                <Text style={{ color: "#E8B95A" }}>
-                  {String(activeArenaIndex + 1)}
-                </Text>
-                {"  /  "}
-                {String(totalArenaPages )}
+               {title}
               </Text>
+
+              <View
+                className="flex-row items-center"
+                style={{
+                  marginLeft: scale(14),
+                  gap: scale(6),
+                }}
+              >
+                {Array.from({ length: totalArenaPages }).map((_, index) => {
+                  const isActive = activeArenaIndex === index;
+
+                  return (
+                    <Pressable
+                      key={index}
+                      onPress={() => goToPage(index - activeArenaIndex)}
+                      hitSlop={7}
+                      style={{
+                        width: isActive ? scale(10) : scale(6),
+                        height: scale(6),
+                        borderRadius: scale(10),
+                        backgroundColor: isActive
+                          ? "#E8B95A"
+                          : "rgba(255,255,255,0.48)",
+                      }}
+                    />
+                  );
+                })}
+              </View>
             </View>
 
-            {/* NEXT */}
+            {/* VIEW ALL STAGES */}
             <Pressable
-              onPress = {() => goToArenaPage(1)}
-              disabled={activeArenaIndex === totalArenaPages  - 1}
+              onPress={() => {
+                // Open your full stages list here
+              }}
               hitSlop={8}
+              className="flex-row items-center"
               style={{
-                padding : scale(2) ,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: scale(7),
-                backgroundColor:
-                activeArenaIndex === totalArenaPages  - 1
-                    ? "rgba(255,255,255,0.025)"
-                    : "rgba(232,185,90,0.09)",
-                borderWidth: scale(0.7),
-                borderColor:
-                activeArenaIndex === totalArenaPages  - 1
-                    ? "rgba(255,255,255,0.26)"
-                    : "rgba(232,185,90,0.22)",
+                // paddingHorizontal: scale(11),
+                paddingVertical: scale(8),
+                // borderRadius: scale(20),
+                // backgroundColor: "rgba(232,185,90,0.11)",
               }}
             >
+              <Text
+                style={{
+                  color: "#E8B95A",
+                  fontSize: scale(9),
+                  fontWeight: "700",
+                  letterSpacing: scale(0.8),
+                }}
+              >
+                VIEW ALL
+              </Text>
+
               <Ionicons
-                name="chevron-forward"
-                size={scale(21)}
-                color={
-                  activeArenaIndex === totalArenaPages  - 1
-                    ? "rgba(255,255,255,0.22)"
-                    : "#E8B95A"
-                }
+                name="arrow-forward"
+                size={scale(13)}
+                color="#E8B95A"
+                style={{ marginLeft: scale(6) }}
               />
             </Pressable>
           </View>

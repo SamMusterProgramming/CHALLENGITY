@@ -4,6 +4,7 @@ import ShareFriendsModal from "../components/modal/ShareFriendsModal";
 import { Share, useWindowDimensions } from "react-native";
 import { shareWithFriends } from "../apiCalls";
 import { createShareMessage } from "../utilities/shareLinks";
+import GlobalActionModal from "../components/modal/GlobalActionModal";
 
 
 
@@ -90,9 +91,12 @@ export const GlobalProvider =({children}) => {
   const [shareTarget, setShareTarget] = useState(null);
   const [sharing, setSharing] = useState(false);
   const { width, height } = useWindowDimensions();
-
+  const [actionConfirmation, setActionConfirmation] = useState(null);
 
   const colorTheme = "#eab308"
+
+  
+
 
   const openShare = ({
     category,
@@ -305,6 +309,18 @@ const spacing = (value) => {
 
   return Math.round(value * factor);
 };
+
+
+const showActionConfirmation = (options) => {
+  if (typeof options?.onConfirm !== "function") return;
+  setActionConfirmation(options);
+};
+
+const hideActionConfirmation = () => {
+  setActionConfirmation(null);
+};
+
+
 return (
         <GlobalContext.Provider
             value= { 
@@ -376,12 +392,15 @@ return (
             sharing, setSharing,
             openShare ,closeShareFriends,closeShare,handleShare,openShareFriends,shareToFriends , scale,
             getPerformanceThumbnailHeight , getFeaturedThumbnailHeight,
-            getArenaPerformanceThumbnailHeight , spacing 
+            getArenaPerformanceThumbnailHeight , spacing ,
+            actionConfirmation, setActionConfirmation,
+            showActionConfirmation,
+            hideActionConfirmation,
             }
             } >
             {children}
 
-            <ShareOptionsModal
+                <ShareOptionsModal
                 visible={opneShareModal}
                 onClose={closeShare}
                 onShareExternal={handleShare}
@@ -394,6 +413,11 @@ return (
                 friends={userFriends || []}
                 onShare={shareToFriends}
                 />
+
+                <GlobalActionModal
+                    request={actionConfirmation}
+                    onClose={hideActionConfirmation}
+                  />
 
         </GlobalContext.Provider>
     )

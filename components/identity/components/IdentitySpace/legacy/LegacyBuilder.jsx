@@ -24,6 +24,7 @@ import {
   subscribeToUploadQueue,
   UPLOAD_TYPE,
 } from "../../../../../services/uploads";
+import { LinearGradient } from "expo-linear-gradient";
 
 export default function LegacyBuilder() {
   const {
@@ -433,7 +434,7 @@ export default function LegacyBuilder() {
           style={{
             paddingHorizontal: spacing(4),
             paddingTop: spacing(22),
-            // paddingBottom: spacing(20),
+            paddingBottom: spacing(20),
           }}
         >
           {/* TITLE */}
@@ -521,16 +522,34 @@ export default function LegacyBuilder() {
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: GOLD,
-              borderRadius: scale(7),
+              borderRadius: scale(18),
               borderWidth: 1,
               borderColor: "#F2CC79",
-            }}
-          >
-            <Ionicons
-              name="add"
-              size={scale(21)}
-              color="#15120B"
-            />
+            }}  >
+
+            <LinearGradient
+                colors={[
+                  "#FFF1A5",
+                  "#F4C542",
+                  "#DDA21C",
+                ]}
+                start={{
+                  x: 0,
+                  y: 0,
+                }}
+                end={{
+                  x: 1,
+                  y: 1,
+                }}
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  borderRadius: scale(18),
+                }}
+              />
 
             <Text
               style={{
@@ -704,17 +723,35 @@ export default function LegacyBuilder() {
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "center",
-                borderRadius: scale(7),
+                borderRadius: scale(18),
                 backgroundColor: GOLD,
                 borderWidth: 1,
                 borderColor: "#F2CC79",
               }}
             >
-              <Ionicons
-                name="compass-outline"
-                size={scale(17)}
-                color="#15120B"
-              />
+               <LinearGradient
+                    colors={[
+                      "#FFF1A5",
+                      "#F4C542",
+                      "#DDA21C",
+                    ]}
+                    start={{
+                      x: 0,
+                      y: 0,
+                    }}
+                    end={{
+                      x: 1,
+                      y: 1,
+                    }}
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      borderRadius: scale(18),
+                    }}
+                  />
 
               <Text
                 style={{

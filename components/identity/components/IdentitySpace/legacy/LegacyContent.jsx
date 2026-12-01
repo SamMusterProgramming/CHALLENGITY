@@ -4,9 +4,7 @@ import {
 } from "../../context/ProfileSpaceContext";
 import Arenas from "./arena/arenas";
 import Stages from "./stage/stages";
-import Spotlights from "./spotlight/spotlights";
 import Performances from "./performance/performances";
-import LegacyOverview from "./LegacyOverview";
 import { useGlobalContext } from "../../../../../context/GlobalProvider";
 import { Text, useWindowDimensions, View } from "react-native";
 import LegacyBuilder from "./LegacyBuilder";
@@ -15,7 +13,6 @@ import LegacyBuilder from "./LegacyBuilder";
 export default function LegacyContent() {
   const {
     activeSpace,
-    activeLegacyTab,
   } = useProfileSpace();
 
   const {
@@ -23,15 +20,11 @@ export default function LegacyContent() {
     userFollowedArenas,
     userTalents,
     favouriteStages,
-    setSelectedArena,
-    setUserArenas,
     spacing,
     scale,
     user,
   } = useGlobalContext();
 
-
-  
   const isSpotlight = (post) =>
     post?.globalSpotlight?.spotlight === true ||
     post?.regionalSpotlight?.spotlight === true ||
@@ -73,8 +66,6 @@ export default function LegacyContent() {
     <View
       style={{
         paddingHorizontal: spacing(12),
-        // paddingTop: spacing(16),
-        // paddingBottom: spacing(32),
         width,
       }}
       className="justify-center self-center w- full items-center"
@@ -83,7 +74,6 @@ export default function LegacyContent() {
         <Arenas data = {userArenas} title = {"My Arenas"} textHeader = {"TALENT SPACE"}
          description1 = {`Your personal space for every arena you create. Each arena holds its own `} 
          description2 = {`, track your progress and follow your journey, and see how your talent evolves over time.`} />
-         
          
         <Arenas data = {userFollowedArenas} title ={"My Followings"} textHeader = {"FOLLOWING ARENAS"}
          description1 = {`Stay connected to the arenas that inspire you. Explore the spaces you follow, discover new `} 
@@ -96,8 +86,7 @@ export default function LegacyContent() {
     <View
       style={{
         paddingHorizontal: spacing(12),
-        // paddingTop: spacing(16),
-        // paddingBottom: spacing(32),
+
         width,
       }}
       className="justify-center  items-center"   >

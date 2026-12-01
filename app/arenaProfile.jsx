@@ -12,8 +12,6 @@ import React, {
 import {
   View,
   Text,
-  Image,
-  FlatList,
   TouchableOpacity,
   RefreshControl,
   ActivityIndicator,
@@ -22,7 +20,6 @@ import {
 } from "react-native";
 
 // import Animated from "react-native/Libraries/Animated/Animated";
-import { LinearGradient } from "expo-linear-gradient";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
@@ -47,7 +44,6 @@ import {
   updateArenaByUser,
 } from "../apiCalls/arenas";
 
-import Header from "../components/arenaProfile/header/header";
 import ArenaAlertModal from "../components/arena/modals/AlertArenaModal";
 import { ArenaMenu } from "../components/arenaProfile/arenaMenu";
 import EditArenaModal from "../components/arenaProfile/modals/editArenaModal";

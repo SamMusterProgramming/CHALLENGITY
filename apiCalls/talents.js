@@ -133,85 +133,85 @@ export const deleteContestantStage = async(talentRoom_id,body, setTalentRoom ,se
   }
  }
 
-export const deleteContestantQueue = async(talentRoom_id,body, setTalentRoom ,setUserParticipation, setIsLoading) =>{
-  try {
-    setIsLoading(true)
-    await api.patch( BASE_URL + `/talents/delete/contestant/queue/${talentRoom_id}`,body)
-    .then(res =>  {
-         setTalentRoom(res.data)
-         setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
-      } )
-      .finally(()=>{
-        setIsLoading(false)
-      })
-  } catch (error) {
-    console.log(error)
-  }
- }
+// export const deleteContestantQueue = async(talentRoom_id,body, setTalentRoom ,setUserParticipation, setIsLoading) =>{
+//   try {
+//     setIsLoading(true)
+//     await api.patch( BASE_URL + `/talents/delete/contestant/queue/${talentRoom_id}`,body)
+//     .then(res =>  {
+//          setTalentRoom(res.data)
+//          setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
+//       } )
+//       .finally(()=>{
+//         setIsLoading(false)
+//       })
+//   } catch (error) {
+//     console.log(error)
+//   }
+//  }
 
-export const deleteContestantElimination = async(talentRoom_id,body, setTalentRoom ,setUserParticipation, setIsLoading) =>{
-  try {
-    setIsLoading(true)
-    await api.patch( BASE_URL + `/talents/delete/contestant/Elimination/${talentRoom_id}`,body)
-    .then(res =>  {
-         setTalentRoom(res.data)
-         setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
-      } )
-      .finally(()=>{
-        setIsLoading(false)
-      })
-  } catch (error) {
-    console.log(error)
-  }
- }
+// export const deleteContestantElimination = async(talentRoom_id,body, setTalentRoom ,setUserParticipation, setIsLoading) =>{
+//   try {
+//     setIsLoading(true)
+//     await api.patch( BASE_URL + `/talents/delete/contestant/Elimination/${talentRoom_id}`,body)
+//     .then(res =>  {
+//          setTalentRoom(res.data)
+//          setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
+//       } )
+//       .finally(()=>{
+//         setIsLoading(false)
+//       })
+//   } catch (error) {
+//     console.log(error)
+//   }
+//  }
 
-export const deletePerformanceStage = async(talentRoom_id,body, setTalentRoom ,setUserParticipation , setIsLoading) =>{
-  try {
-    setIsLoading(true)
-    await api.patch( BASE_URL + `/talents/delete/performance/stage/${talentRoom_id}`,body)
-    .then(res =>  {
-         setTalentRoom(res.data)
-         setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
-      } )
-      .finally(()=>{
-        setIsLoading(false)
-      })
-  } catch (error) {
-    console.log(error)
-  }
- }
+// export const deletePerformanceStage = async(talentRoom_id,body, setTalentRoom ,setUserParticipation , setIsLoading) =>{
+//   try {
+//     setIsLoading(true)
+//     await api.patch( BASE_URL + `/talents/delete/performance/stage/${talentRoom_id}`,body)
+//     .then(res =>  {
+//          setTalentRoom(res.data)
+//          setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
+//       } )
+//       .finally(()=>{
+//         setIsLoading(false)
+//       })
+//   } catch (error) {
+//     console.log(error)
+//   }
+//  }
 
-export const deletePerformanceQueue = async(talentRoom_id,body, setTalentRoom ,setUserParticipation , setIsLoading) =>{
-  try {
-    setIsLoading(true)
-    await api.patch( BASE_URL + `/talents/delete/performance/queue/${talentRoom_id}`,body)
-    .then(res =>  {
-         setTalentRoom(res.data)
-         setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
-      } )
-      .finally(()=>{
-        setIsLoading(false)
-      })
-  } catch (error) {
-    console.log(error)
-  }
- }
+// export const deletePerformanceQueue = async(talentRoom_id,body, setTalentRoom ,setUserParticipation , setIsLoading) =>{
+//   try {
+//     setIsLoading(true)
+//     await api.patch( BASE_URL + `/talents/delete/performance/queue/${talentRoom_id}`,body)
+//     .then(res =>  {
+//          setTalentRoom(res.data)
+//          setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
+//       } )
+//       .finally(()=>{
+//         setIsLoading(false)
+//       })
+//   } catch (error) {
+//     console.log(error)
+//   }
+//  }
 
-export const backInQueue = async(talentRoom_id, body, setTalentRoom ,setUserParticipation , setIsLoading) =>{
-  try {
-    setIsLoading(true)
-    await api.patch( BASE_URL + `/talents/back/queue/${talentRoom_id}`,body)
-    .then(res =>  {
-         setTalentRoom(res.data)
-         setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
-      } )
-      .finally(()=>{
-        setIsLoading(false)
-      })
-  } catch (error) {
-    console.log(error)
-  }
- }
+// export const backInQueue = async(talentRoom_id, body, setTalentRoom ,setUserParticipation , setIsLoading) =>{
+//   try {
+//     setIsLoading(true)
+//     await api.patch( BASE_URL + `/talents/back/queue/${talentRoom_id}`,body)
+//     .then(res =>  {
+//          setTalentRoom(res.data)
+//          setUserParticipation(res.data.contestants.find(c => c.user_id == body.user_id))
+//       } )
+//       .finally(()=>{
+//         setIsLoading(false)
+//       })
+//   } catch (error) {
+//     console.log(error)
+//   }
+//  }
 
 export const eliminationTalentRoom = async(talentRoom_id, setTalentRoom , setIsLoading) =>{
   try {

@@ -114,39 +114,32 @@ export default function StageCarousel({
       style={{
         width: "100%",
         alignItems: "center",
-        marginBottom: spacing(50),
+        marginBottom: spacing(26),
       }}
     >
 
 
       <View
-        className="items-center justify-center"
+        className="items-start center justify- center"
         style={{
           width: "95%",
-          marginBottom: spacing(34),
+          marginBottom: spacing(24),
           gap: spacing(4),
         }}
       >
         <View
-          className="flex-row items-center justify-center"
+          className="flex-row items-center justify- center"
           style={{
             gap: spacing(12),
             marginBottom: spacing(4),
           }}
         >
-          <View
-            style={{
-              // width: scale(18),
-              height: scale(1),
-              backgroundColor: "rgba(232,185,90,0.35)",
-            }}
-            className = "flex-1"
-          />
+    
 
           <Text
             className = "uppercase"
             style={{
-              fontSize: scale(16),
+              fontSize: scale(15),
               fontWeight: "800",
               letterSpacing: scale(0.8),
               color: "#E8B95A",
@@ -170,7 +163,7 @@ export default function StageCarousel({
           className="uppercase"
           style={{
             marginTop: spacing(5),
-            fontSize: scale(9),
+            fontSize: scale(11),
             fontWeight: "600",
             letterSpacing: scale(0.2),
             color: "rgba(255,255,255,0.80)",
@@ -223,138 +216,94 @@ export default function StageCarousel({
       </View>
 
        {/* BOTTOM PAGE INDICATOR */}
-       {totalPages > 1 && (
-          <View
-            style={{
-              width: "95%",
-              flexDirection: "row",
-              // alignItems: "end",
-              justifyContent: "space-between",
-              marginTop: spacing(28),
-              // gap: spacing(14),
-              // height: scale(64)
-            }}
-            className = " bg-[#1b1a1a]  py-3 px-3 rounded-xl items-end bo rder bor der-white"
-          >
-            {/* PREVIOUS */}
-            <Pressable
-              onPress={() => goToPage(-1)}
-              disabled={currentStage === 0}
-              hitSlop={8}
+      {totalPages > 1 && (
+        <View
+        style={{
+          width: "95%",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginTop: spacing(16),
+          paddingHorizontal: scale(3),
+          // paddingVertical: scale(13),
+          // backgroundColor: "#1b1a1a",
+          borderRadius: scale(12),
+        }}  >
+          {/* TITLE + PAGINATION DOTS */}
+          <View className="flex-row items-center flex-1">
+            <Text
               style={{
-                // width: scale(40),
-                // height: scale(38),
-                padding : scale(2) ,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: scale(7),
-                backgroundColor:
-                  currentStage === 0
-                    ? "rgba(255,255,255,0.025)"
-                    : "rgba(232,185,90,0.09)",
-                borderWidth: scale(0.7),
-                borderColor:
-                  currentStage === 0
-                    ? "rgba(255,255,255,0.26)"
-                    : "rgba(232,185,90,0.22)",
+                color: "#FFFFFF",
+                fontSize: scale(11),
+                fontWeight: "900",
+                letterSpacing: scale(1.2),
               }}
             >
-              <Ionicons
-                name="chevron-back"
-                size={scale(21)}
-                color={
-                  currentStage === 0
-                    ? "rgba(255,255,255,0.22)"
-                    : "#E8B95A"
-                }
-              />
-            </Pressable>
-
-            {/* DOTS AND PAGE COUNT */}
+              STAGES
+            </Text>
+        
             <View
+              className="flex-row items-center"
               style={{
-                alignItems: "center",
-                paddingBottom : scale(4),
-                gap: scale(16)
+                marginLeft: scale(14),
+                gap: scale(6),
               }}
-              className = "justify-end py -2 h- full flex-1 "  >
-              {/* <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: scale(8),
-                  marginBottom: spacing(5),
-                  // marginTop: scale(32)
-                }} >
-                {displayData.map((item, index) => (
-                  <View
-                    key={item._id.toString()}
+            >
+              {Array.from({ length: totalPages }).map((_, index) => {
+                const isActive = currentStage === index;
+        
+                return (
+                  <Pressable
+                    key={index}
+                    onPress={() => goToPage(index - currentStage)}
+                    hitSlop={7}
                     style={{
-                      width:
-                        index === currentStage
-                          ? scale(8)
-                          : scale(8),
-                      height: scale(10),
-                      borderRadius: scale(3),
-                      backgroundColor:
-                        index === currentStage
-                          ? "#E8B95A"
-                          : "rgba(255,255,255,0.22)",
+                      width: isActive ? scale(10) : scale(6),
+                      height: scale(6),
+                      borderRadius: scale(10),
+                      backgroundColor: isActive
+                        ? "#E8B95A"
+                        : "rgba(255,255,255,0.48)",
                     }}
                   />
-                ))}
-              </View> */}
-
-              <Text
-                style={{
-                  fontSize: scale(13),
-                  fontWeight: "800",
-                  letterSpacing: scale(1.3),
-                  color: "rgba(255,255,255,0.76)",
-                  fontVariant: ["tabular-nums"],
-                }}
-              >
-                <Text style={{ color: "#E8B95A" }}>
-                  {String(currentStage + 1)}
-                </Text>
-                {"  /  "}
-                {String(totalPages)}
-              </Text>
+                );
+              })}
             </View>
-
-            {/* NEXT */}
-            <Pressable
-              onPress={() => goToPage(1)}
-              disabled={currentStage === totalPages - 1}
-              hitSlop={8}
+          </View>
+     
+          {/* VIEW ALL STAGES */}
+          <Pressable
+            onPress={() => {
+              // Open your full stages list here
+            }}
+            hitSlop={8}
+            className="flex-row items-center"
+            style={{
+              paddingHorizontal: scale(11),
+              paddingVertical: scale(8),
+              borderRadius: scale(20),
+              backgroundColor: "rgba(232,185,90,0.11)",
+            }}
+          >
+            <Text
               style={{
-                padding : scale(2) ,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: scale(7),
-                backgroundColor:
-                  currentStage === totalPages - 1
-                    ? "rgba(255,255,255,0.025)"
-                    : "rgba(232,185,90,0.09)",
-                borderWidth: scale(0.7),
-                borderColor:
-                  currentStage === totalPages - 1
-                    ? "rgba(255,255,255,0.26)"
-                    : "rgba(232,185,90,0.22)",
+                color: "#E8B95A",
+                fontSize: scale(9),
+                fontWeight: "900",
+                letterSpacing: scale(0.8),
               }}
             >
-              <Ionicons
-                name="chevron-forward"
-                size={scale(21)}
-                color={
-                  currentStage === totalPages - 1
-                    ? "rgba(255,255,255,0.22)"
-                    : "#E8B95A"
-                }
-              />
-            </Pressable>
-          </View>
+              VIEW ALL
+            </Text>
+        
+            <Ionicons
+              name="arrow-forward"
+              size={scale(13)}
+              color="#E8B95A"
+              style={{ marginLeft: scale(6) }}
+            />
+          </Pressable>
+        </View>
         )}
     </View>
   );

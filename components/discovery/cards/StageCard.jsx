@@ -1,22 +1,18 @@
 
-
-import { Ionicons, MaterialCommunityIcons, } from "@expo/vector-icons";
 import React, { useMemo } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   Image,
-  Pressable,
 } from "react-native";
-import { countries, stageCenterImages, stageIcons } from "../../../utilities/TypeData";
 import { router } from "expo-router";
 import { useGlobalContext } from "../../../context/GlobalProvider";
 import CountryFlag from "../../common/CountryFlag";
-import TalentIcon from "../../custom/TalentIcon";
 import { arenaProfileAvatar, formatCount, talentAvatar } from "../../../helper";
 import TalentIconSelector from "../../common/talentIconSelector";
 import { LinearGradient } from "expo-linear-gradient";
+import MarqueeText from "../../playStage/custom/marqueeText";
 
 const normalizeId = (value) => {
   if (value === null || value === undefined) return "";
@@ -157,22 +153,9 @@ const StageCard = ({
                               : contestants.length > 0 ? contestants[0]?.user?.profileImage?.publicUrl 
                               : null
 
-  const participantProfile2 = contestants[1]?.user?.profileImage?.publicUrl || null
+  const participantProfile2 = participation.status == "ON STAGE" && participation.rank == 2 ? contestants[0]?.user?.profileImage?.publicUrl
+                              : contestants[1]?.user?.profileImage?.publicUrl || null
 
-  
-
-  const totalPerformances = () => {
-    let total = 0 ;
-    entry.contestants.map(c => {
-     total = total + c.performances.length
-  }) 
-  return total
-} 
- 
-
-
-  const visiblePerformances =
-    performances.slice(0, 2);
 
   const remainingCount = Math.max(
     performances.length - 2,
@@ -196,127 +179,16 @@ const StageCard = ({
       null
     );
   };
-
-  const stageProfileImage = participation.status ? user.profileImage.publicUrl :
-                            entry.contestants.length > 0 ?  entry.contestants[0].profileImage?.publicUrl :
-                            arenaProfileAvatar[entry.talentType.toLowerCase()]?.publicUrl
-
-  const statusConfig = {
-    "On Stage": {
-      icon: "mic",
-      label: "ON STAGE",
-      badgeClass:
-        "bg-green-500/15 border-green-500/20",
-    },
-
-    "In Queue": {
-      icon: "time-outline",
-      label: "IN QUEUE",
-      badgeClass:
-        "bg-yellow-500/15 border-yellow-500/20",
-    },
-
-    Eliminated: {
-      icon: "close-circle",
-      label: "ELIMINATED",
-      badgeClass:
-        "bg-red-500/15 border-red-500/20",
-    },
-  };
-
-  const status =
-    statusConfig[entry.status] ||
-    statusConfig["On Stage"];
-
- 
-  const hasRank =
-    entry.rank !== undefined &&
-    entry.rank !== null &&
-    entry.rank > 0;
-
-  const isWinner = entry.rank === 1;
-
-  const selectedContestant =  entry.contestants?.find(c => c.user_id === user?._id) ||
-                              entry.contestants[0] || null
-
   
 
-  const renderPerformance = (
-    performance,
-    index
-  ) => {
-    const imageUri =
-      getMediaUrl(performance?.thumbnail) ||
-      getMediaUrl(performance?.video);
 
-    const isLastVisible =
-      index === 1 &&
-      remainingCount > 0;
-
-    return (
-      <View
-        key={
-          performance?._id?.toString() ||
-          `${entry._id}_${index}`
-        }
-        activeOpacity={0.9}
-        style ={{
-          height :"86%"
-        }}
-        className=" flex-1 "
-      >
-        {imageUri ? (
-          <>
-          <Image
-            source={{ uri: imageUri }}
-            resizeMode="cover"
-            className="absolute rounded-xl inset-0 h-full w-full opacity-80"
-          />
-          </>
-        ) : (
-          <View className="flex-1 items-center justify-center bg-[#121111]">
-            <Ionicons
-              name="videocam-outline"
-              size={28}
-              color="rgba(255,255,255,0.35)"
-            />
-          </View>
-        )}
-
-   
-        {isLastVisible && (
-          <View className="absolute inset-0 items-center justify-center bg-black/55">
-            <Text className="text-[25px] font-extrabold tracking-[-0.5px] text-white">
-              +{remainingCount}
-            </Text>
-
-            <Text className="mt-[1px] text-[8px] font-extrabold tracking-[1px] text-yellow-500">
-              MORE
-            </Text>
-          </View>
-        )}
-
-      
-      </View>
-    );
-  };
-
-  
   return (
     <TouchableOpacity
       activeOpacity={0.94}
       onPress={() => 
         router.push({
-        pathname: "TalentContestRoom",
-        params: {
-            region: entry.region,
-            selectedTalent: entry.name,
-            startIntroduction: "false",
-            showGo: "true",
-            location: "contest",
-            contestant_id: selectedContestant?._id || null,
-            startPlayer : "true"
-        },
+          pathname: "/playStage",
+          params: { stage_id: entry._id },
         })
       }
       style={{
@@ -331,37 +203,11 @@ const StageCard = ({
         paddingBottom: spacing(6),
       }}
        className=" p-1 rounded-t-3xl bg-black border-l-2 border-r-2 border-t-2 border-[#252424] justify-center flex -1 flex-row  ">
-       
-
-
-        {/* {visiblePerformances.map(
-          renderPerformance
-        )}
-
-        {visiblePerformances.length === 0 && (
-          <View
-          style = {{
-            height : "86%"
-          }}
-           className="flex-1 items-center justify-center rounded-[13px] border border-white/[0.06] b g-[#171717]">
-             <Image
-                   source={{ uri: talentAvatar[entry.talentType.toLowerCase()]?.publicUrl }}
-                  resizeMode="contain"
-                  style={{
-                    height : "100%"
-                  }}
-                  className="opacity-80  w-full rounded-xl"
-               />
-           
-          </View>
-        )} */}
 
           <View
                   className="flex-row flex-1"
                   style={{
                     gap: spacing(6),
-                    // paddingVertical: spacing(6),
-
                   }}  >
                     <Image
                         source={{ uri:  talentAvatar[entry.talentType.toLowerCase()]?.publicUrl}}
@@ -370,7 +216,75 @@ const StageCard = ({
                           height : "100%"
                         }}
                         className="h- full w-full  rounded-xl"
-                        />  
+                    />  
+                    {participation.status && (
+                         <View
+                         style={{
+                           
+                           width: width * 0.3,
+                           height: scale(25),
+                           overflow: "hidden",
+                           borderRadius: scale(6),
+                           backgroundColor: "black",
+                           borderWidth: 0.6,
+                           borderColor: "rgba(214,173,92,0.25)",
+                           justifyContent: "center",
+                         }}
+                         className = "absolute  top-4 left-4"
+                       >
+                           {/* LEFT FADE */}
+                           <LinearGradient
+                             colors={[
+                               "rgba(10,10,10,0.95)",
+                               "rgba(10,10,10,0)",
+                             ]}
+                             start={{ x: 0, y: 0 }}
+                             end={{ x: 1, y: 0 }}
+                             pointerEvents="none"
+                             style={{
+                               position: "absolute",
+                               left: 0,
+                               top: 0,
+                               bottom: 0,
+                               width: scale(13),
+                               zIndex: 2,
+                             }}
+                           />
+           
+                           {/* RIGHT FADE */}
+                           <LinearGradient
+                             colors={[
+                               "rgba(10,10,10,0)",
+                               "rgba(10,10,10,0.95)",
+                             ]}
+                             start={{ x: 0, y: 0 }}
+                             end={{ x: 1, y: 0 }}
+                             pointerEvents="none"
+                             style={{
+                               position: "absolute",
+                               right: 0,
+                               top: 0,
+                               bottom: 0,
+                               width: scale(13),
+                               zIndex: 2,
+                             }}
+                           />
+           
+                           <MarqueeText
+                             text= {`YOU ARE ${participation.status}`}
+                             speed={30}
+                             gap={25}
+                             containerClassName="w-full justify-center"
+                             textClassName= {`text-${participation.status == "ON STAGE"? "green-200"
+                                                   :participation.status == "IN QUEUE"?"blue-400" :"red-200"} text-xs font-bold`}
+                             containerStyle={{
+                               height: scale(25),
+                               justifyContent: "center",
+                             }}
+                           />
+                       </View>
+           
+                    )}
           </View>
 
 
@@ -378,7 +292,7 @@ const StageCard = ({
             pointerEvents="none"
             colors={[
               "rgba(0,0,0,0.14)",
-              "rgba(0,0,0,0.34)",
+              "rgba(0,0,0,0.74)",
               "#000",
             ]}
             locations={[0, 0.63, 1]}
@@ -421,9 +335,10 @@ const StageCard = ({
                       padding: 1,
                       backgroundColor: "#181713",
                       borderWidth: 1,
-                      // borderColor: "#B8943D",
+                      borderColor: "#B8943D",
                       overflow: "hidden",
                     }} 
+                    className = "opacity-65"
                     // className = "z-0" 
                     >
                       { participantThumbnail1 && (
@@ -435,7 +350,7 @@ const StageCard = ({
                             height: "100%",
                             borderRadius: 8,
                           }}
-                          className = "opacity-65"
+                          // className = "opacity-85"
                         />
                       ) }
                   
@@ -451,7 +366,7 @@ const StageCard = ({
                       padding: 1,
                       backgroundColor: "#181713",
                       borderWidth: 1,
-                      // borderColor: "#B8943D",
+                      borderColor: "#B8943D",
                       overflow: "hidden",
                     }}
                     className = "opacity-65"
@@ -472,8 +387,6 @@ const StageCard = ({
                   {/* arena identity  */}
                   <View
                     style={{
-                      // borderRadius: 26,
-                      // padding: 3,
                       overflow: "hidden",
                       marginLeft : spacing(16)
                     }}
@@ -484,7 +397,7 @@ const StageCard = ({
                         numberOfLines={1}
                         style={{
                           color: "#F5F3ED",
-                          fontSize: scale(14),
+                          fontSize: contestants.length>1 ? scale(14) : scale(16),
                           // lineHeight: scale(33),
                           fontWeight: "900",
                           letterSpacing: -0.6,
@@ -496,7 +409,6 @@ const StageCard = ({
                       <View
                         style={{
                           paddingTop: 7,
-                          // height: scale(80),
                         }}
                         className = "flex-row justify-center  flex-1 items-end"
                         >
@@ -547,7 +459,7 @@ const StageCard = ({
                   gap : spacing(6)
                  }}
                 className = "flex-row gap -4" >
-                       {participantProfile1 ? ( 
+                        {participantProfile1 ? ( 
                         <View
                           style = {{
                             width : scale(78),
@@ -568,31 +480,28 @@ const StageCard = ({
                                   style={{
                                     color: "gold",
                                     fontSize: scale(11),
-                                    // lineHeight: scale(33),
                                     fontWeight: "600",
                                     letterSpacing: -0.6,
                                   }}
                                 >
-                                #{''} {participation.status ? participation.rank : 1}
+                                #{''} {participation.status == "ON STAGE" ? participation.rank : 1}
                                 </Text>
                                 <Text
                                   numberOfLines={1}
                                   style={{
                                     color: "white",
                                     fontSize: scale(8),
-                                    // lineHeight: scale(33),
                                     fontWeight: "600",
                                     letterSpacing: -0.6,
                                   }}
                                   className = "absolute top-2 right-5"
                                 >
-                                 {participation.status && "YOU"}
+                                 {participation.status == "ON STAGE" && "YOU"}
                                 </Text>
                           </View>
                           ):(
                             <View
                             style = {{
-                              // width : scale(78),
                               paddingVertical : scale(12)
                             }}
                             className = " flex-row flex-1 border  border-[gold]/25 rounded-3xl justify-center items-end gap-2" >
@@ -614,8 +523,6 @@ const StageCard = ({
                           {participantProfile2  && (
                           <View
                           style = {{
-                            // bottom : -spacing(15),
-                            // left:4,
                             width : scale(78),
                             paddingVertical : scale(8)
                           }}
@@ -634,12 +541,11 @@ const StageCard = ({
                                   style={{
                                     color: "gold",
                                     fontSize: scale(11),
-                                    // lineHeight: scale(33),
                                     fontWeight: "600",
                                     letterSpacing: -0.6,
                                   }}
                                 >
-                                # {participation .status && participation.rank == 2 ? "1" : "2"}  
+                                # {participation.status && participation.rank == 2 ? "1" : "2"}  
                                 </Text>
                           </View>
                           )}
@@ -647,21 +553,9 @@ const StageCard = ({
                          {contestants.length > 2 && (
                           <View
                           style = {{
-                            // bottom : -spacing(15),
-                            // left:4,
-                            // width : scale(76),
                             paddingVertical : scale(8)
                           }}
                           className = " flex-row border flex-1 border-[gold]/25 rounded-3xl justify-center items-center gap-2" >
-                              {/* <Image
-                                  source={{ uri: participantProfile2 }}
-                                  resizeMode="cover"
-                                  style={{
-                                    width: scale(25),
-                                    height: scale(25),
-                                  }}
-                                  className = " z-50 rounded-full"
-                                /> */}
                                 <Text
                                   numberOfLines={1}
                                   style={{
@@ -680,24 +574,12 @@ const StageCard = ({
                
                <View
                style = {{
-                // marginTop: "auto",
                 flex:1,
                 marginBottom : spacing(16),
                }}
                className = "justify-end "
                >
-                  {/* <Text
-                      numberOfLines={1}
-                      style={{
-                        color: "#fff",
-                        fontSize: scale(11),
-                        lineHeight: scale(22),
-                      }}
-                    >
-                      {entry.biography.trim() ||
-                        "Your biography will appear here. Introduce yourself and give visitors a sense of your arena."}
-                  </Text> */}
-
+          
                   <View
                   style = {{
                     marginTop : spacing(8),
@@ -725,10 +607,8 @@ const StageCard = ({
                           className = " flex-row flex-1 justify-start  between"
                           key={stat.label}>
                            <View
-                           // key={stat.label}
                            className="flex-row flex-1 items-center gap-2 justify-between">
-                          
-          
+                        
                             <View
                               style={{
                                 flexDirection: "row",
@@ -740,8 +620,6 @@ const StageCard = ({
                             >
                               <View
                                 style={{
-                                  // width: 29,
-                                  // height: 29,
                                   borderRadius: 10,
                                   alignItems: "center",
                                   justifyContent: "center",
@@ -754,10 +632,8 @@ const StageCard = ({
                                   numberOfLines={1}
                                   style={{
                                     color: "#F4F4F2",
-                                    fontSize: scale(8.5),
-                                    // lineHeight: spacing(16),
+                                    fontSize: scale(10),
                                     fontWeight: "500",
-                                    // letterSpacing: scale(0.25),
                                   }}  >
                                       {stat.label}
                                 </Text>
@@ -788,13 +664,8 @@ const StageCard = ({
                           </View>
                         ))}
                   </View>
-
-
-
                </View>
-               
         </View>
-
 
     </TouchableOpacity>
   );

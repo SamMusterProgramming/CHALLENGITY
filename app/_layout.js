@@ -8,6 +8,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { LoadingProvider } from '../context/loadingContext';
 import InAppNotification from '../components/notification/InAppNotification';
 import { useNotificationSetup } from '../notifications/useNotificationSetup';
+import GlobalVolumeController from '../components/volume/globalVolumeController';
 
 
 
@@ -35,11 +36,17 @@ export default function rootLayout() {
         <Stack.Screen name='TalentContestRoom' options={{ headerShown:false,unmountOnBlur: true}} />
         <Stack.Screen name='CreatePerformance' options={{ headerShown:false,unmountOnBlur: true}} />
         <Stack.Screen name='arenaPerformancePlayer' options={{ headerShown:false,unmountOnBlur: true}} />
+        <Stack.Screen name='playStage' options={{ headerShown:false,unmountOnBlur: true}} />
+
         {/* <Stack.Screen name='profile' options={{ headerShown:false,unmountOnBlur: true}} /> */}
 
       </Stack>
-         {/* 🚀 GLOBAL FOREGROUND BANNER */}
-     <InAppNotification />
+
+      {/* 🚀 GLOBAL FOREGROUND BANNER */}
+      <InAppNotification />
+
+      {/* GLOBAL SYSTEM VOLUME CONTROLLER */}
+      <GlobalVolumeController />
      </View>
      </LoadingProvider>
      </GlobalProvider>

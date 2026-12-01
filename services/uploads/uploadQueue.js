@@ -392,6 +392,158 @@ import {
   
       return preparedJob;
     };
+
+
+
+
+    /*
+    |-------------------------------------------------------------------------- 
+    | Stage Performance enqueue
+    |-------------------------------------------------------------------------- 
+    */
+
+    export const enqueueStagePerformanceUpload =
+    async ({
+      videoUri,
+      thumbnailUri,
+      stageId,
+      channel,
+      ownerId,
+      ownerEmail,
+      user_id,
+      name,
+      email,
+      city,
+      country,
+    }) => {
+
+      if (!videoUri) {
+        throw new Error("Video URI is required");
+      }
+
+      if (!thumbnailUri) {
+        throw new Error("Thumbnail URI is required");
+      }
+
+      if (!stageId) {
+        throw new Error("Stage ID is required");
+      }
+
+      if (!["stage", "queue" , "add"].includes(channel)) {
+        throw new Error("Channel must be stage or queue");
+      }
+
+      if (!ownerId || !ownerEmail) {
+        throw new Error("Owner ID and email are required");
+      }
+
+      if (!user_id) {
+        throw new Error("Contestant user ID is required");
+      }
+
+      const jobId = generateUploadJobId();
+
+      const jobDirectory = await getJobDirectory(jobId);
+
+      const videoExtension = getFileExtension(
+        videoUri,
+        ".mp4"
+      );
+
+      const thumbnailExtension = getFileExtension(
+        thumbnailUri,
+        ".jpg"
+      );
+
+      const persistentVideoUri =
+        `${jobDirectory}video${videoExtension}`;
+
+      const persistentThumbnailUri =
+        `${jobDirectory}thumbnail${thumbnailExtension}`;
+
+      let job;
+
+      try {
+
+        // Copy the selected files into persistent job storage.
+        await copyFileToUploadStorage(
+          videoUri,
+          persistentVideoUri
+        );
+
+        await copyFileToUploadStorage(
+          thumbnailUri,
+          persistentThumbnailUri
+        );
+
+        // Create the queue job.
+        job = await createUploadJob({
+          id: jobId,
+          type: UPLOAD_TYPE.STAGE_PERFORMANCE,
+          status: UPLOAD_STATUS.PENDING,
+          payload: {
+            // Destination
+            stageId,
+            channel,
+            // Upload authorization owner
+            ownerId,
+            ownerEmail,
+            // Contestant identity and profile
+            user_id,
+            name,
+            email,
+            city,
+            country,
+
+            // Persistent local files used by the worker
+            videoUri: persistentVideoUri,
+            thumbnailUri: persistentThumbnailUri,
+
+            // Backblaze results will be saved here by the handler
+            video: {
+              fileId: null,
+              fileName: null,
+            },
+
+            thumbnail: {
+              fileId: null,
+              fileName: null,
+            },
+          },
+        });
+
+      } catch (error) {
+
+        // Clean up any files copied before the error.
+        await deleteUploadFile(persistentVideoUri).catch(() => {});
+        await deleteUploadFile(persistentThumbnailUri).catch(() => {});
+        await deleteJobFiles(jobId).catch(() => {});
+
+        console.error(
+          `Failed to prepare Stage Performance upload: ${jobId}`,
+          error
+        );
+
+        throw error;
+      }
+
+      const preparedJob = await getUploadJob(jobId);
+
+      console.log(
+        "Stage Performance upload queued:",
+        jobId
+      );
+
+      notifyQueueListeners({
+        event: "enqueued",
+        job: preparedJob,
+        busy: true,
+      });
+
+      processUploadQueue();
+
+      return preparedJob;
+    };
   
   /*
   |--------------------------------------------------------------------------
@@ -882,8 +1034,8 @@ import {
       */
   
       if (
-        job.type ===
-        UPLOAD_TYPE.PERFORMANCE
+        job.type ===  UPLOAD_TYPE.PERFORMANCE ||
+        job.type === UPLOAD_TYPE.STAGE_PERFORMANCE
       ) {
         try {
           await cancelNativeUpload(

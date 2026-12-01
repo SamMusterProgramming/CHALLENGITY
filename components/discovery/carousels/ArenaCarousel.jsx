@@ -172,16 +172,16 @@ export default function ArenaCarousel({
       style={{
         width: "100%",
         alignItems: "center",
-        marginBottom: spacing(32),
+        marginBottom: spacing(26),
       }}
     >
 
 
        <View
-        className="items-center text-center justify-center"
+        className="items-start center text-center justify-center"
         style={{
           width: "95%",
-          marginBottom: spacing(34),
+          marginBottom: spacing(24),
           gap: spacing(4),
         }}
       >
@@ -192,19 +192,19 @@ export default function ArenaCarousel({
             gap: spacing(12),
             marginBottom: spacing(4),
           }}  >
-              <View
+              {/* <View
                 style={{
                   // width: scale(18),
                   height: scale(2),
                   backgroundColor: "rgba(232,185,90,0.35)",
                 }}
                 className = "flex-1"
-              />
+              /> */}
 
               <Text
                 className = "uppercase fl ex-1"
                 style={{
-                  fontSize: scale(16),
+                  fontSize: scale(15),
                   fontWeight: "900",
                   letterSpacing: scale(0.6),
                   color: "#E8B95A",
@@ -227,7 +227,7 @@ export default function ArenaCarousel({
           className = "uppercase flex- 1"
           style={{
             marginTop: spacing(5),
-            fontSize: scale(10),
+            fontSize: scale(11),
             fontWeight: "600",
             letterSpacing: scale(0.2),
             color: "rgba(255,255,255,0.80)",
@@ -290,133 +290,89 @@ export default function ArenaCarousel({
         {/* BOTTOM PAGE INDICATOR */}
         {totalPages > 1 && (
           <View
-            style={{
-              width: "95%",
-              flexDirection: "row",
-              // alignItems: "end",
-              justifyContent: "space-between",
-              marginTop: spacing(28),
-              // gap: spacing(14),
-              // height: scale(64)
-            }}
-            className = " bg-[#1b1a1a]  py-3 px-3 rounded-xl items-end bo rder bor der-white"
-          >
-            {/* PREVIOUS */}
-            <Pressable
-              onPress={() => goToPage(-1)}
-              disabled={currentIndex === 0}
-              hitSlop={8}
-              style={{
-                // width: scale(40),
-                // height: scale(38),
-                padding : scale(2) ,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: scale(7),
-                backgroundColor:
-                  currentIndex === 0
-                    ? "rgba(255,255,255,0.025)"
-                    : "rgba(232,185,90,0.09)",
-                borderWidth: scale(0.7),
-                borderColor:
-                  currentIndex === 0
-                    ? "rgba(255,255,255,0.26)"
-                    : "rgba(232,185,90,0.22)",
-              }}
-            >
-              <Ionicons
-                name="chevron-back"
-                size={scale(21)}
-                color={
-                  currentIndex === 0
-                    ? "rgba(255,255,255,0.22)"
-                    : "#E8B95A"
-                }
-              />
-            </Pressable>
-
-            {/* DOTS AND PAGE COUNT */}
-            <View
-              style={{
-                alignItems: "center",
-                paddingBottom : scale(4),
-                gap: scale(16)
-              }}
-              className = "justify-end py -2 h- full flex-1 "  >
-              {/* <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: scale(8),
-                  marginBottom: spacing(5),
-                  // marginTop: scale(32)
-                }} >
-                {displayData.map((item, index) => (
-                  <View
-                    key={item._id.toString()}
-                    style={{
-                      width:
-                        index === currentIndex
-                          ? scale(8)
-                          : scale(8),
-                      height: scale(10),
-                      borderRadius: scale(3),
-                      backgroundColor:
-                        index === currentIndex
-                          ? "#E8B95A"
-                          : "rgba(255,255,255,0.22)",
-                    }}
-                  />
-                ))}
-              </View> */}
-
+          style={{
+            width: "95%",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginTop: spacing(16),
+            paddingHorizontal: scale(3),
+            // paddingVertical: scale(13),
+            // backgroundColor: "#1b1a1a",
+            borderRadius: scale(12),
+          }}  >
+            {/* TITLE + PAGINATION DOTS */}
+            <View className="flex-row items-center flex-1">
               <Text
                 style={{
-                  fontSize: scale(13),
-                  fontWeight: "800",
-                  letterSpacing: scale(1.3),
-                  color: "rgba(255,255,255,0.76)",
-                  fontVariant: ["tabular-nums"],
+                  color: "#FFFFFF",
+                  fontSize: scale(11),
+                  fontWeight: "900",
+                  letterSpacing: scale(1.2),
                 }}
               >
-                <Text style={{ color: "#E8B95A" }}>
-                  {String(currentIndex + 1)}
-                </Text>
-                {"  /  "}
-                {String(totalPages)}
+                ARENAS
               </Text>
+
+              <View
+                className="flex-row items-center"
+                style={{
+                  marginLeft: scale(14),
+                  gap: scale(6),
+                }}
+              >
+                {Array.from({ length: totalPages }).map((_, index) => {
+                  const isActive = currentIndex === index;
+
+                  return (
+                    <Pressable
+                      key={index}
+                      onPress={() => goToPage(index - currentIndex)}
+                      hitSlop={7}
+                      style={{
+                        width: isActive ? scale(10) : scale(6),
+                        height: scale(6),
+                        borderRadius: scale(10),
+                        backgroundColor: isActive
+                          ? "#E8B95A"
+                          : "rgba(255,255,255,0.48)",
+                      }}
+                    />
+                  );
+                })}
+              </View>
             </View>
 
-            {/* NEXT */}
+            {/* VIEW ALL STAGES */}
             <Pressable
-              onPress={() => goToPage(1)}
-              disabled={currentIndex === totalPages - 1}
+              onPress={() => {
+                // Open your full stages list here
+              }}
               hitSlop={8}
+              className="flex-row items-center"
               style={{
-                padding : scale(2) ,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: scale(7),
-                backgroundColor:
-                  currentIndex === totalPages - 1
-                    ? "rgba(255,255,255,0.025)"
-                    : "rgba(232,185,90,0.09)",
-                borderWidth: scale(0.7),
-                borderColor:
-                  currentIndex === totalPages - 1
-                    ? "rgba(255,255,255,0.26)"
-                    : "rgba(232,185,90,0.22)",
+                paddingHorizontal: scale(11),
+                paddingVertical: scale(8),
+                borderRadius: scale(20),
+                backgroundColor: "rgba(232,185,90,0.11)",
               }}
             >
+              <Text
+                style={{
+                  color: "#E8B95A",
+                  fontSize: scale(9),
+                  fontWeight: "900",
+                  letterSpacing: scale(0.8),
+                }}
+              >
+                VIEW ALL
+              </Text>
+
               <Ionicons
-                name="chevron-forward"
-                size={scale(21)}
-                color={
-                  currentIndex === totalPages - 1
-                    ? "rgba(255,255,255,0.22)"
-                    : "#E8B95A"
-                }
+                name="arrow-forward"
+                size={scale(13)}
+                color="#E8B95A"
+                style={{ marginLeft: scale(6) }}
               />
             </Pressable>
           </View>

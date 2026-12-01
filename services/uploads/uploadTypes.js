@@ -3,6 +3,7 @@ export const UPLOAD_TYPE = {
     PROFILE: "profile",
     COVER: "cover",
     ARENA: "arena",
+    STAGE_PERFORMANCE: "stage_performance",
   };
   
   export const UPLOAD_STATUS = {

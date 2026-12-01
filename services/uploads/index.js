@@ -28,6 +28,7 @@ export {
   export {
     enqueueUploadJob,
     enqueuePerformanceUpload,
+    enqueueStagePerformanceUpload, // NEW
     enqueueProfileUpload,
     enqueueCoverUpload,
     isUploadQueueBusy,

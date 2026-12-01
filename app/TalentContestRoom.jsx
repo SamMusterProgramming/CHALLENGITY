@@ -1,13 +1,12 @@
 import { View, Text, Platform, TouchableOpacity, Image, useWindowDimensions, Dimensions, ActivityIndicator, TouchableWithoutFeedback, Animated } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router';
-import { addContestantToQue,  backInQueue,  createTalentRoom,  deleteContestantElimination,  deleteContestantQueue,  deleteContestantStage, deletePerformanceQueue, deletePerformanceStage, eliminationTalentRoom, getUserTalent, getUserTalentPerformances,  toggleFavouriteStage } from '../apiCalls';
+import { addContestantToQue,  backInQueue,  createTalentRoom,  deleteContestantElimination,  deleteContestantQueue,  deleteContestantStage,
+   deletePerformanceQueue, deletePerformanceStage, toggleFavouriteStage } from '../apiCalls';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEvent } from 'expo';
-import { icons } from '../constants';
-import SideBarLeft from '../components/talent/SideBarLeft';
-import SideBarRight from '../components/talent/SideBarRight';
+
 import { useGlobalContext } from '../context/GlobalProvider';
 import ProgresssBarVideo from '../components/custom/ProgresssBarVideo';
 import VolumeControl from '../components/custom/VolumeControl';

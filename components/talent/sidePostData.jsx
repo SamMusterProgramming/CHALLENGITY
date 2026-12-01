@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { icons } from '../../constants';
 import Countdown from '../custom/CountDown';
 import { FontAwesome, Ionicons } from '@expo/vector-icons';
-import { flagTalentPost, getPostData, likeTalentPost, voteTalentPost } from '../../apiCalls';
+import { flagTalentPost, getPostData, likeTalentPost, voteTalentPost } from '../../apiCalls/talents';
 
 import ChallengeAction from '../modal/ChallengeAction';
 import { router } from 'expo-router';

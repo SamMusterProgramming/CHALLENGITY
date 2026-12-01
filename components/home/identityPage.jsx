@@ -55,6 +55,7 @@ export default function IdentityPage({
     userFriends,
     userFollowers,
     userFollowings,
+    favouriteStages,
     spacing,
     scale,
   } = useGlobalContext();
@@ -187,6 +188,7 @@ export default function IdentityPage({
       userFriends,
       userFollowers,
       userFollowings,
+      favouriteStages,
       HERO_HEIGHT
     ]
   );
@@ -261,33 +263,7 @@ export default function IdentityPage({
               color="rgba(212, 175, 95, 0.75)"
             />
           </Pressable>
-      
-          {/* Right scroll-to-top button */}
-          {/* <Pressable
-            onPress={scrollToTop}
-            accessibilityRole="button"
-            accessibilityLabel="Scroll to top"
-            style={{
-              position: "absolute",
-              right: spacing(18),
-              bottom: spacing(68),
-              width: scale(42),
-              height: scale(42),
-              borderRadius: scale(21),
-              backgroundColor: "rgba(18, 19, 22, 0.58)",
-              borderWidth: 1,
-              borderColor: "rgba(212, 175, 95, 0.22)",
-              alignItems: "center",
-              justifyContent: "center",
-              zIndex: 100,
-            }}
-          >
-            <Ionicons
-              name="chevron-up"
-              size={scale(21)}
-              color="rgba(212, 175, 95, 0.75)"
-            />
-          </Pressable> */}
+    
         </>
         
       )}

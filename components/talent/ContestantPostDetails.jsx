@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { icons } from '../../constants';
 import Countdown from '../custom/CountDown';
 import { FontAwesome, Ionicons } from '@expo/vector-icons';
-import { flagTalentPost, getPostData, likeTalentPost, voteTalentPost } from '../../apiCalls';
+// import { flagTalentPost, getPostData, likeTalentPost, voteTalentPost } from '../../apiCalls';
 
 import ChallengeAction from '../modal/ChallengeAction';
 import { router } from 'expo-router';
@@ -17,6 +17,9 @@ import CommentButton from '../custom/commentButton';
 import ReportButton from '../custom/reportButton';
 import { LinearGradient } from 'expo-linear-gradient';
 import CountryFlag from 'react-native-country-flag';
+
+import { flagTalentPost, getPostData, getStageById, likeTalentPost, voteTalentPost } from "../../apiCalls/talents";
+
 
 export default function ContestantPostDetails({user,show , setOpenUserModal, width ,top ,bottom,left ,right,selectedContestant ,displayComment ,setDisplayComment,talentRoom
   ,setParticipationType  ,rank,handleRefresh, setIsExpired ,isExpired , isPlaying}) {
@@ -155,7 +158,7 @@ export default function ContestantPostDetails({user,show , setOpenUserModal, wid
                                             className="flex- 1  pr -2 flex-col justify-start  items-center gap-2 ">
                               <Image
                                  className = "rounded-full "
-                                 source={{ uri: selectedContestant.profileImage.publicUrl }}
+                                 source={{ uri: selectedContestant.user?.profileImage.publicUrl }}
                                  style={{
                                     width: height /15 ,
                                     height: height /15,

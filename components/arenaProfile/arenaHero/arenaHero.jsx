@@ -6,6 +6,7 @@ import TalentIcon from "../../custom/TalentIcon";
 import CountryFlag from "../../common/CountryFlag";
 import { useGlobalContext } from "../../../context/GlobalProvider";
 import TalentIconSelector from "../../common/talentIconSelector";
+import { talentAvatar } from "../../../helper";
 
 const GOLD = "#E6C66A";
 const GOLD_DARK = "#B8943D";
@@ -63,7 +64,7 @@ export const ArenaHero = memo(function ArenaHero({
         <View style={{ height: scale(280), position: "relative" }}>
           {!coverFailed && arena?.profileImage ? (
             <Image
-              source={{ uri: arena.coverImage?.publicUrl }}
+              source={{ uri: talentAvatar[arena.talentType.toLowerCase()]?.publicUrl }}
               onError={() => setCoverFailed(true)}
               resizeMode="cover"
               style={{
@@ -178,9 +179,9 @@ export const ArenaHero = memo(function ArenaHero({
                 // borderRadius: 26,
                 // padding: 3,
                 overflow: "hidden",
-                marginLeft : spacing(26)
+                // marginLeft : spacing(26)
               }}
-              className = "items-start justify-between"
+              className = "items-center flex-1 justify-between"
                   >
 
                 <Text
@@ -250,7 +251,7 @@ export const ArenaHero = memo(function ArenaHero({
 
       
 
-          <View style={{ marginBottom: spacing(16) , paddingRight:scale(24) }}>
+          <View style={{ marginBottom: spacing(16) , paddingRight:scale(0) }}>
                   {/* <Text
                     style={{
                       marginBottom: spacing(10),
@@ -289,10 +290,11 @@ export const ArenaHero = memo(function ArenaHero({
                     <View
                       style={{
                         flex: 1,
-                        height: "38%",
-                        backgroundColor: "rgba(255,1255,255,0.35)",
+                        height: "1",
+                        // backgroundColor: "gold",
                         marginLeft: spacing(8),
                       }}
+                       className = "bg-[gold]/30"
                     />
 
                   </View>
@@ -315,12 +317,12 @@ export const ArenaHero = memo(function ArenaHero({
                 flex: 1,
                 borderRadius: 14,
                 borderWidth: 1,
-                borderColor: "rgba(232,185,90,0.25)",
+                // borderColor: "rgba(232,185,90,0.25)",
                 paddingHorizontal: scale(16),
                 paddingVertical: scale(16),
                 // justifyContent: "space-center",
               }}
-              className = "justify-center "
+              className = "justify-center border-[gray]/40 "
             >
               <View 
               className = "flex-1"
@@ -433,10 +435,11 @@ export const ArenaHero = memo(function ArenaHero({
                 <View
                       style={{
                         flex: 1,
-                        height: "38%",
-                        backgroundColor: "rgba(255,1255,255,0.35)",
+                        height: 1,
+                        // backgroundColor: "gold",
                         marginLeft: spacing(8),
                       }}
+                       className = "bg-[gold]/30"
                     />
               </View>
 
@@ -679,17 +682,42 @@ export const ArenaHero = memo(function ArenaHero({
                         setOpenArenaAlertModal(true);
                     }}
                     style={{
-                        borderRadius: 12,
+                        borderRadius: scale(18),
                         backgroundColor: uploadPerformanceLoading
                         ? "#9A7620"
                         : "#E9B908",
                         justifyContent: "center",
                         alignItems: "center",
                         flexDirection: "row",
-                        marginTop: scale(44)
+                        marginTop: scale(24)
                     }}
                     className="w-[100%] self-center py-4 p x-8"
                     >
+
+
+                    <LinearGradient
+                        colors={[
+                          "#FFF1A5",
+                          "#F4C542",
+                          "#DDA21C",
+                        ]}
+                        start={{
+                          x: 0,
+                          y: 0,
+                        }}
+                        end={{
+                          x: 1,
+                          y: 1,
+                        }}
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          bottom: 0,
+                          left: 0,
+                          right: 0,
+                          borderRadius: scale(18),
+                        }}
+                      />
                     {uploadPerformanceLoading ? (
                         <>
                         <ActivityIndicator
@@ -711,22 +739,19 @@ export const ArenaHero = memo(function ArenaHero({
                         </>
                     ) : (
                         <>
-                        <Ionicons
-                            name="add"
-                            size={scale(15)}
-                            color="#111"
-                        />
+                       
                     
                         <Text
                             style={{
                             marginLeft: 7,
                             color: "#111",
                             fontSize: scale(12),
-                            fontWeight: "900",
-                            letterSpacing: 1.1,
+                            fontWeight: "800",
+                            letterSpacing: 0.8,
                             }}
+                            className = "uppercase"
                         >
-                            Add Performance
+                            Add  Performance
                         </Text>
                         </>
                     )}
@@ -734,6 +759,19 @@ export const ArenaHero = memo(function ArenaHero({
                 )}
 
         </View>
+
+        <View
+            style={{
+              flex: 1,
+              height: 1,
+              // backgroundColor: "gold",
+              marginTop: spacing(26),
+              marginHorizontal:spacing(16)
+            }}
+            className = "bg-[gold]/30"
+          />
+
+            
       </View>
     );
   });

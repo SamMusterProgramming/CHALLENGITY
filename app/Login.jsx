@@ -12,29 +12,20 @@ import {  images } from '../constants';
 import { router } from 'expo-router';
 import {  loadLoginHint, login,  loginAnonymouslyUser,  resendVerification, saveLoginHint, signUp,  waitForUser } from '../services/userServices';
 import { getFirebaseErrorMessage } from '../utilities/firebaseEroors';
-import ErrorMessage from '../components/custom/errorMessage';
-import GoogleButton from '../components/custom/googleButton';
 import { auth } from '../firebase/client';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLoading } from '../context/loadingContext';
 import { useFonts } from 'expo-font';
 import { signInWithGoogle } from '../services/googleLogin';
-
 import {
   BebasNeue_400Regular,
 } from "@expo-google-fonts/bebas-neue";
-
 import {
   Montserrat_400Regular,
   Montserrat_600SemiBold,
 } from "@expo-google-fonts/montserrat";
-import { getUserCountry } from '../utilities/userGeoLocation';
-import CreateAccountModal from '../components/modal/createAccountModal';
 import { registerForPushNotificationsAsync } from '../utilities/registerForPushNotifications';
-import { Keyboard } from 'react-native';
-import * as NavigationBar from "expo-navigation-bar";
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
 import LoginSection from '../components/auth/loginSection';
 import RegisterSection from '../components/auth/registerSection';
 import { BASE_URL, saveToken } from '../apiCalls/config';
@@ -52,11 +43,6 @@ export default function Login() {
   const [isFetching, setIsFetching] = useState(false);
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false);
-  // const [form, setForm] = useState({
-  //   email: "samcoeur2013@gmail.com",
-  //   password: 'Samir@2024',
-  // });
-
   const [openCreateAcctModal , setOpenCreateAcctModal] = useState(false)
   const [error, setError] = useState("");
   const [messageColor, setMessageColor] = useState("pink");
@@ -429,31 +415,6 @@ export default function Login() {
   }, [selectedSection])
   
 
-// return (
-//   <SafeAreaView className="flex-1 justify-start w-full bg-[#050505]">
-
-//     <View className="h-[260px] w-full">
-//       <Image
-//         source={images.hero}
-//         resizeMode="cover"
-//         className="abso lute w-full h-full"
-//       />  
-//     </View>
-//     {selectedSection == "login" && (
-//        <LoginSection
-//        form={form} setForm = {setForm} showPassword ={showPassword} setShowPassword ={setShowPassword} height={height} sendVerification={sendVerification}
-//        handleLogin = {handleLogin} handleAnonymousLogin = {handleAnonymousLogin} handleGoogleLogin ={handleGoogleLogin}
-//        error={error} messageColor = {messageColor} width={width} verification={verification} setSelectedSection={setSelectedSection}/>
-//     )}
-//      {selectedSection == "register" && (
-//        <RegisterSection   
-//        form={form} setForm = {setForm} showPassword ={showPassword} setShowPassword ={setShowPassword} height ={height}
-//        handleSignUp= {handleSignUp} handleAnonymousLogin = {handleAnonymousLogin} handleGoogleLogin ={handleGoogleLogin}
-//        error={error} messageColor = {messageColor} width={width} verification={verification} setSelectedSection={setSelectedSection}/>
-//     )}
-      
-//   </SafeAreaView>
-// );
 
 return (
   <SafeAreaView

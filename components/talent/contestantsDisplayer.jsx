@@ -1,500 +1,642 @@
+
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useEffect, useRef } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
 import {
   View,
   Text,
-  Dimensions,
   Animated,
-  Image
+  Image,
+  PanResponder,
+  useWindowDimensions,
+  Pressable,
 } from "react-native";
+
+import {
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react-native";
+
 import { getInition } from "../../helper";
+import { useGlobalContext } from "../../context/GlobalProvider";
 
-const { width ,height} = Dimensions.get("window");
+// ------------------------------------
+// CONFIG
+// ------------------------------------
 
-const ITEM_SIZE = Math.round(width / 3);
-const SPACING = 20;
-const SNAP = Math.round(ITEM_SIZE + SPACING);
+const CARD_GAP = 14;
+const HORIZONTAL_PADDING = 10;
+const CARD_HEIGHT = 172;
+
+const HANDLE_HEIGHT = 42;
+const AUTO_HIDE_DELAY = 45000;
+
+const COLORS = {
+  white: "#F5F6F8",
+  muted: "#C1CAD5",
+  gold: "#E7CB83",
+};
+
+// ------------------------------------
+// COMPONENT
+// ------------------------------------
 
 export default function ContestantsDisplayer({
   contestants = [],
   selectedContestant,
   setSelectedContestant,
-  show
+  show,
 }) {
+  const { width, height } = useWindowDimensions();
+  const { scale } = useGlobalContext();
 
-  const flatList = useRef(null);
-  const scrollX = useRef(new Animated.Value(0)).current;
+  const availableWidth = width - HORIZONTAL_PADDING * 2;
 
-  const translateY = useRef(new Animated.Value(0)).current;
-  const opacityAnim = useRef(new Animated.Value(1)).current;
+  const CARD_WIDTH =
+    (availableWidth - CARD_GAP * 2) / 3;
+
+  const ITEM_SIZE = CARD_WIDTH + CARD_GAP;
+
+  const CAROUSEL_HEIGHT = CARD_HEIGHT + 24;
+  const SCALED_HANDLE_HEIGHT = scale(HANDLE_HEIGHT);
+
+  // Total distance required to move the entire panel above screen.
+  const OFFSCREEN_DISTANCE =
+    CAROUSEL_HEIGHT + SCALED_HANDLE_HEIGHT + 50;
+
+  // ------------------------------------
+  // STATE
+  // ------------------------------------
+
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const isExpandedRef = useRef(false);
+  const previousShow = useRef(show);
+
+  // ------------------------------------
+  // ANIMATED VALUES
+  // ------------------------------------
+
+  // Start collapsed. If show is false, start completely off-screen.
+  const translateY = useRef(
+    new Animated.Value(
+      show ? -CAROUSEL_HEIGHT : -OFFSCREEN_DISTANCE
+    )
+  ).current;
+
+  const cardsOpacity = useRef(new Animated.Value(0)).current;
+
+  const hideTimer = useRef(null);
+
+  // ------------------------------------
+  // TIMER
+  // ------------------------------------
+
+  const clearHideTimer = useCallback(() => {
+    if (hideTimer.current) {
+      clearTimeout(hideTimer.current);
+      hideTimer.current = null;
+    }
+  }, []);
+
+  // ------------------------------------
+  // ANIMATION HELPERS
+  // ------------------------------------
+
+  const stopAnimations = useCallback(() => {
+    translateY.stopAnimation();
+    cardsOpacity.stopAnimation();
+  }, [translateY, cardsOpacity]);
+
+  // Expand or collapse the contestant cards.
+  const animateCarousel = useCallback(
+    (expanded) => {
+      stopAnimations();
+
+      Animated.parallel([
+        Animated.spring(translateY, {
+          toValue: expanded ? 0 : -CAROUSEL_HEIGHT,
+          damping: 24,
+          stiffness: 125,
+          mass: 0.85,
+          overshootClamping: true,
+          useNativeDriver: true,
+        }),
+
+        Animated.timing(cardsOpacity, {
+          toValue: expanded ? 1 : 0,
+          duration: expanded ? 260 : 190,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    },
+    [
+      stopAnimations,
+      translateY,
+      cardsOpacity,
+      CAROUSEL_HEIGHT,
+    ]
+  );
+
+  // ------------------------------------
+  // COLLAPSE
+  // ------------------------------------
+
+  const hideCarousel = useCallback(() => {
+    clearHideTimer();
+
+    if (!isExpandedRef.current) return;
+
+    isExpandedRef.current = false;
+    setIsExpanded(false);
+
+    animateCarousel(false);
+  }, [clearHideTimer, animateCarousel]);
+
+  // ------------------------------------
+  // EXPAND
+  // ------------------------------------
+
+  const showCarousel = useCallback(() => {
+    if (!show) return;
+
+    clearHideTimer();
+
+    if (!isExpandedRef.current) {
+      isExpandedRef.current = true;
+      setIsExpanded(true);
+
+      animateCarousel(true);
+    }
+
+    hideTimer.current = setTimeout(() => {
+      hideCarousel();
+    }, AUTO_HIDE_DELAY);
+  }, [
+    show,
+    clearHideTimer,
+    animateCarousel,
+    hideCarousel,
+  ]);
+
+  // ------------------------------------
+  // AUTO COLLAPSE
+  // ------------------------------------
+
+  const startHideTimer = useCallback(() => {
+    clearHideTimer();
+
+    hideTimer.current = setTimeout(() => {
+      hideCarousel();
+    }, AUTO_HIDE_DELAY);
+  }, [clearHideTimer, hideCarousel]);
+
+  // ------------------------------------
+  // HANDLE TOGGLE
+  // ------------------------------------
+
+  const toggleCarousel = useCallback(() => {
+    if (isExpandedRef.current) {
+      hideCarousel();
+    } else {
+      showCarousel();
+    }
+  }, [hideCarousel, showCarousel]);
+
+  // ------------------------------------
+  // EXTERNAL SHOW / HIDE
+  // ------------------------------------
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(translateY, {
-        toValue: !show? -120 : 0,
-        duration: 380,
+    // Do not animate on initial mount.
+    if (previousShow.current === show) return;
+
+    previousShow.current = show;
+
+    clearHideTimer();
+    stopAnimations();
+
+    // Always collapse before hiding or restoring.
+    isExpandedRef.current = false;
+    setIsExpanded(false);
+
+    cardsOpacity.setValue(0);
+
+    if (!show) {
+      // STEP 1: Collapse the cards and leave the handle.
+      Animated.spring(translateY, {
+        toValue: -CAROUSEL_HEIGHT,
+        damping: 24,
+        stiffness: 125,
+        mass: 0.85,
+        overshootClamping: true,
         useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (!finished) return;
+
+        // STEP 2: Move the entire component above the screen.
+        Animated.timing(translateY, {
+          toValue: -OFFSCREEN_DISTANCE,
+          duration: 300,
+          useNativeDriver: true,
+        }).start();
+      });
+
+      return;
+    }
+
+    // show === true
+    // Bring the handle back, keeping the cards collapsed.
+    Animated.spring(translateY, {
+      toValue: -CAROUSEL_HEIGHT,
+      damping: 24,
+      stiffness: 125,
+      mass: 0.85,
+      overshootClamping: true,
+      useNativeDriver: true,
+    }).start();
+  }, [
+    show,
+    CAROUSEL_HEIGHT,
+    OFFSCREEN_DISTANCE,
+    translateY,
+    cardsOpacity,
+    clearHideTimer,
+    stopAnimations,
+  ]);
+
+  // ------------------------------------
+  // CLEANUP
+  // ------------------------------------
+
+  useEffect(() => {
+    return () => {
+      clearHideTimer();
+      stopAnimations();
+    };
+  }, [clearHideTimer, stopAnimations]);
+
+  // ------------------------------------
+  // SWIPE GESTURE
+  // ------------------------------------
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+
+        onMoveShouldSetPanResponder: (_, gesture) =>
+          Math.abs(gesture.dy) > Math.abs(gesture.dx),
+
+        onPanResponderTerminationRequest: () => false,
+
+        onPanResponderRelease: (_, gesture) => {
+          const { dy, vy } = gesture;
+
+          // Swipe UP: collapse the carousel.
+          if (dy < -18 || vy < -0.45) {
+            hideCarousel();
+            return;
+          }
+
+          // Swipe DOWN: expand the carousel.
+          if (dy > 18 || vy > 0.45) {
+            showCarousel();
+            return;
+          }
+
+          // Tap: toggle.
+          toggleCarousel();
+        },
       }),
+    [hideCarousel, showCarousel, toggleCarousel]
+  );
 
-      Animated.timing(opacityAnim, {
-        toValue: !show ? 0 : 1,
-        duration: 280,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [show]);
+  // ------------------------------------
+  // CONTESTANT CARD
+  // ------------------------------------
 
+  const renderItem = ({ item }) => {
+    const isSelected =
+      item._id === selectedContestant?._id;
 
+    const isFirstPlace = item.rank === 1;
 
-  // const renderItem = ({ item, index }) => {
-   
-  //   const inputRange = [
-  //     (index - 1) * SNAP,
-  //     index * SNAP,
-  //     (index + 1) * SNAP,
-  //   ];
-
-  //   // cinematic transforms
-  //   const scale = scrollX.interpolate({
-  //     inputRange,
-  //     outputRange: [0.82, 1.0, 0.82],
-  //     extrapolate: "clamp",
-  //   });
-
-  //   const opacity = scrollX.interpolate({
-  //     inputRange,
-  //     outputRange: [0.28, 1, 0.28],
-  //     extrapolate: "clamp",
-  //   });
-
-  //   const rotate = scrollX.interpolate({
-  //     inputRange,
-  //     outputRange: ["18deg", "0deg", "-18deg"],
-  //     extrapolate: "clamp",
-  //   });
-
-  //   const blur = scrollX.interpolate({
-  //     inputRange,
-  //     outputRange: [12, 0, 12],
-  //     extrapolate: "clamp",
-  //   });
-
-  //   return (
-  //     <Animated.View
-  //       className = "items-center  justify-center"
-  //       style={{
-  //         width: ITEM_SIZE,
-  //         marginHorizontal: SPACING / 2,
-  //         alignItems: "center",
-  //         transform: [
-  //           // { translateY },
-  //           { scale },
-  //           { rotate },
-  //         ],
-  //         opacity,
-  //       }} >
-  //       {/* glow */}
-  //       <Animated.View
-  //         className = "items-center justify-center"
-  //         style={{
-  //           position: "absolute",
-  //           width: ITEM_SIZE + 10,
-  //           height: ITEM_SIZE + 10,
-  //           borderRadius: 999,
-  //           backgroundColor: "rgba(255,255,255,0.12)",
-  //           opacity: scale,
-  //         }}  />
-
-  //       {/* avatar */}
-  //       <Image
-  //         source={{ uri: item.profileImage.publicUrl }}
-  //       //   blurRadius={index === 0 ? 0 : 2}
-  //         style={{
-  //           width: ITEM_SIZE,
-  //           height: ITEM_SIZE,
-  //           borderRadius: 999,
-  //           borderWidth: item.rank === 1 ? 3 : 2,
-  //           borderColor:
-  //             item.rank === 1
-  //               ? "#FFD700"
-  //               : "rgba(255,255,255,0.25)",
-  //         }}
-  //       />
-  //     </Animated.View>
-  //   );
-  // };
-
-  const renderItem = ({ item, index }) => {
-
-    const inputRange = [
-      (index - 1) * SNAP,
-      index * SNAP,
-      (index + 1) * SNAP,
-    ];
-  
-    // cinematic transforms
-    const scale = scrollX.interpolate({
-      inputRange,
-      outputRange: [0.62, 1.0, 0.62],
-      extrapolate: "clamp",
-    });
-  
-    const opacity = scrollX.interpolate({
-      inputRange,
-      outputRange: [0.28, 1, 0.28],
-      extrapolate: "clamp",
-    });
-  
-    // const rotate = scrollX.interpolate({
-    //   inputRange,
-    //   outputRange: ["18deg", "0deg", "-18deg"],
-    //   extrapolate: "clamp",
-    // });
-  
     return (
-  
-      <Animated.View
-        className="items-center justify-center"
+      <View
         style={{
-          width: ITEM_SIZE ,
-          height: ITEM_SIZE -10 ,
-          marginHorizontal: SPACING / 2,
-          transform: [
-            { scale },
-            // { rotate },
-          ],
-          opacity,
+          width: ITEM_SIZE,
+          height: CARD_HEIGHT,
+          paddingRight: CARD_GAP,
         }}
       >
-  
-        {/* CINEMATIC GLOW */}
-        <Animated.View
-          className="absolute items-center  justify-center"
-          style={{
-            width: ITEM_SIZE  ,
-            height: ITEM_SIZE -10 ,
-            borderRadius: 15,
-            // backgroundColor:
-            //   item.rank === 1
-            //     ? "rgba(255,215,0,0.18)"
-            //     : "rgba(0,0,0,0.18)",
-            opacity: scale,
+        <Pressable
+          onPress={() => {
+            setSelectedContestant(item);
+
+            // Collapse after selecting a contestant.
+            setTimeout(() => {
+              hideCarousel();
+            }, 2500);
           }}
-        />
-  
-        {/* AVATAR WRAPPER */}
-        <View
-          className="items-center p- 4 justify-center"
+          className="flex-1 items-center"
           style={{
-            width: ITEM_SIZE - 65 ,
-            height: ITEM_SIZE - 65,
+            borderRadius: 8,
+            overflow: "hidden",
+            elevation: isSelected ? 6 : 2,
           }}
         >
-            {/* PROFILE IMAGE */}
-            <Image
-              source={{
-                uri: item.profileImage.publicUrl
-              }}
-              style={{
-                // width: ITEM_SIZE,
-                // height: ITEM_SIZE,
-                borderRadius: 999,
-                borderWidth:
-                  item.rank === 1 ? 3 : 2,
-                borderColor:
-                  item.rank === 1
-                    ? "#FFD700"
-                    : "rgba(255,255,255,0.22)",
-              }}
-              className ="flex- 1 w-[100%] h-[100%]"
-            />
-        </View>
-
+          {/* PROFILE AREA */}
           <View
-            className="
-              absolute
-              bottom-0 [-15]
-              left -[0]
-              px-2
-              py-2
-              w-[80%]
-              rounded-[5px]
-              bo rder
-              border-white/10
-              bg- [black]/40
-              items-center
-            "
-          >
-            <Text
-            numberOfLines={1}
-              className="
-                text-white
-                font-black
-                tracking-[0.4px]
-                w-[100%]
-                text-center
-                uppercase
-              "
-              style={{
-                fontSize: width / 47,
-              }}
-            >
-              {item?.name}
-            </Text>
-          </View>
-  
-          {/* TOP RIGHT — RANK */}
-          {/* <View
-            className="
-              absolute
-              flex-row
-              gap -3
-              top-0 [-15]
-              rig ht-[-6]
-              min -w -[42px]
-              px-2
-              py-[4px]
-              rounded-md
-              items-center
-              justify-center
-              bor der
-            "
+            className="w-full items-center justify-between"
             style={{
-              backgroundColor:
-                item.rank < 4
-                  ? "rgba(255,215,0,0.16)"
-                  : "rgba(0,0,0,0.72)",
-  
-              borderColor:
-                item.rank < 4
-                  ? "rgba(255,215,0,0.25)"
-                  : "rgba(255,255,255,0.08)",
+              height: scale(106),
+              backgroundColor: isSelected
+                ? "rgba(10,20,32,0.22)"
+                : "rgba(5,12,21,0.22)",
             }}
           >
-  
-            <Text
-              className="
-                font-black
-                trac king-[1px]
-                text-[white]
-              "
-              style={{
-                fontSize: width / 60,
-               
-              }}
-            >
-              {item.rank < 2 ? "TOP " + item.rank :"RANK " + item.rank}  .{'  '}
-            </Text>
+            {/* NAME */}
+            <View className="w-full items-center justify-center px-2">
+              <Text
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                style={{
+                  color: COLORS.white,
+                  fontSize: 10,
+                  fontWeight: "600",
+                  letterSpacing: 0.45,
+                  textAlign: "center",
+                }}
+              >
+                {item?.user?.name || "Contestant"}
+              </Text>
+            </View>
 
-            <Text
-              className="
-               font-black
-                trac king-[1px]
-                text-[white]
-              "
+            {/* AVATAR */}
+            <View
+              className="rounded-3xl overflow-hidden items-center justify-center"
               style={{
-                fontSize: width / 60,
+                width: "75%",
+                height: scale(80),
               }}
             >
-               VOTES {item?.votes || 0}
-            </Text>
-  
-          </View> */}
-      
-          <Text
-              className="
-                font-black
-                trac king-[1px]
-                text-[white]
-                absolute top-2 left-6
-              "
-              style={{
-                fontSize: width / 40,
-               
-              }}
-            >
-            {item.rank } {''}
-              {/* {item.rank < 2 ? "👑 " :"👑 " }   */}
-                <Text
-                  className="
-                    font-black
-                    text-[white]
-                    
-                  "
+              {item?.user?.profileImage?.publicUrl ? (
+                <Image
+                  source={{
+                    uri: item.user.profileImage.publicUrl,
+                  }}
+                  resizeMode="cover"
                   style={{
-                    fontSize: width / 40,
-                  
+                    width: "100%",
+                    height: "100%",
+                  }}
+                />
+              ) : (
+                <Text
+                  style={{
+                    color: COLORS.white,
+                    fontSize: 21,
+                    fontWeight: "800",
                   }}
                 >
-                  {item.rank < 2 ? "👑 " :"👑 " }  
+                  {getInition(
+                    item?.user?.name || item?.name || "?"
+                  )}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          {/* RANK AND VOTES */}
+          <View className="flex-row flex-1 w-[70%] self-center justify-between items-center">
+            <View className="rounded-lg">
+              <Text
+                style={{
+                  color: isFirstPlace ? "#F1DEB1" : COLORS.white,
+                  fontSize: scale(8),
+                  fontWeight: "900",
+                  textShadowColor: "#000",
+                  textShadowRadius: 5,
+                }}
+              >
+                # {item.rank || "-"}
               </Text>
-          </Text>
-          <Text
-              className="
-               font-black
-                trac king-[1px]
-                text-[white]
-                absolute top-2 right-6
-              "
-              style={{
-                fontSize: width / 40,
-              }}
-            >
-               ⭐  {item?.votes || 0}
-          </Text>
-  
-  
-          {/* GOLD DOT FOR #1 */}
-          {item.rank <= 3 && (
+            </View>
+
+            <View className="flex-row items-center justify-center self-center">
+              <Text
+                style={{
+                  color: COLORS.muted,
+                  fontSize: scale(8),
+                  fontWeight: "600",
+                  letterSpacing: 0.7,
+                  textShadowColor: "#000",
+                  textShadowRadius: 4,
+                }}
+              >
+                VOTES
+              </Text>
+
+              <Text
+                style={{
+                  color: COLORS.white,
+                  fontSize: scale(8.5),
+                  fontWeight: "700",
+                  marginLeft: 6,
+                  textShadowColor: "#000",
+                  textShadowRadius: 5,
+                }}
+              >
+                {(item?.votes || 0).toLocaleString()}
+              </Text>
+            </View>
+          </View>
+
+          {/* SELECTED INDICATOR */}
+          {isSelected && (
             <View
-              className="
-                absolute
-                bottom-[50%]
-                right-2
-                w-[6px]
-                h-[6px]
-                rounded-full
-                bg-[#FFD700]
-              "
+              className="absolute bottom-0 rounded-full"
               style={{
-                shadowColor: "#FFD700",
-                shadowOpacity: 0.9,
-                shadowRadius: 8,
-                shadowOffset: {
-                  width: 0,
-                  height: 0,
-                },
+                width: scale(32),
+                height: 2,
+                backgroundColor: "#C0C0C0",
               }}
             />
           )}
-  
-    
-  
-      </Animated.View>
+        </Pressable>
+      </View>
     );
   };
 
-  if(!show) return null ; 
+  // ------------------------------------
+  // MAIN RENDER
+  // ------------------------------------
+
+  if (!contestants.length) return null;
 
   return (
     <Animated.View
-      // pointerEvents={!show ? "none" : "auto"}
+      pointerEvents="box-none"
+      className="absolute top-0 left-0 right-0"
       style={{
-        // width: "100%",
-        // height:height/6,
-        alignItems: "center",
-        // marginTop: 18,
-        top:0,
-        opacity: opacityAnim,
+        zIndex: 20,
+        elevation: 20,
         transform: [{ translateY }],
       }}
-       className ="absolute w-full "
     >
+      {/* --------------------------------
+          CONTESTANT CAROUSEL
+      -------------------------------- */}
 
-      <LinearGradient
-           pointerEvents="none"
-           colors={[  "rgba(0,0,0,0.95)" , "transparent" ]}
-                style={{
-                 position: "absolute",
-                 top : 0,
-                 alignSelf: "center",
-                 width: width,
-                 height:  height/2,
-                 borderRadius: 0,
-               }}
-      />   
-      {/* selected contestant title */}
-      <View
-       style={{
-        // width: "100%",
-        height:width /3
-      }}
-      className = "flex-1 w-full  justify-start items-center">
-            <Animated.FlatList
-                ref={flatList}
-                data={contestants}
-                horizontal
-                keyExtractor={(item) => item._id}
-                snapToInterval={SNAP}
-                decelerationRate="fast"
-                // disableIntervalMomentum
-                pagingEnabled={false}
-                bounces={false}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{
-                paddingHorizontal: width / 2 - SNAP /2,
-                alignItems: "center",
-                justifyContent : "center"
-                }}
-                renderItem={renderItem}
-                // onMomentumScrollEnd={(e) => {
-                // const index = Math.round(
-                //     e.nativeEvent.contentOffset.x / SNAP
-                // );
-                // const contestant = contestants[index];
-                // if (contestant !== selectedContestant) {
-                //     setSelectedContestant({...contestant});
-                // }
-                // }}
-                onMomentumScrollEnd={(e) => {
-
-                  const index = Math.round(
-                      e.nativeEvent.contentOffset.x / SNAP
-                  );
-          
-                  const contestant = contestants[index];
-          
-                  if (contestant !== selectedContestant) {
-                      setSelectedContestant({ ...contestant });
-                  }
-                }}
-                onScroll={Animated.event(
-                [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-                {
-                    useNativeDriver: true,
-                }
-                )}
-                scrollEventThrottle={16}
-                initialScrollIndex={selectedContestant.rank-1}
-                getItemLayout={(data, index) => ({
-                    length: SNAP,
-                    offset: SNAP * index,
-                    index,
-                })}
-            />
-      </View>
-{/* 
-      <View
-        className = "w- full px-4 p-2 bg-primary/40 rounded-2xl items-center"
+      <Animated.View
+        pointerEvents={isExpanded && show ? "auto" : "none"}
         style={{
-        //   marginBottom: 22,
+          width: "100%",
+          height: CAROUSEL_HEIGHT,
+          opacity: cardsOpacity,
+        }}
+      >
+        {/* CINEMATIC STAGE SHADE */}
+        <LinearGradient
+          pointerEvents="none"
+          colors={[
+            "rgba(5,8,13,0.76)",
+            "rgba(5,8,13,0.84)",
+            "rgba(5,8,13,0.55)",
+            "transparent",
+          ]}
+          locations={[0, 0.45, 0.75, 1]}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: height / 3,
+          }}
+        />
+
+        {/* CONTESTANT LIST */}
+        <View
+          style={{
+            width: "100%",
+            height: CAROUSEL_HEIGHT,
+            paddingTop: 12,
+          }}
+        >
+          <Animated.FlatList
+            data={contestants}
+            horizontal
+            keyExtractor={(item) => item._id}
+            renderItem={renderItem}
+            showsHorizontalScrollIndicator={false}
+            bounces={false}
+            overScrollMode="never"
+            decelerationRate="normal"
+            contentContainerStyle={{
+              paddingHorizontal: HORIZONTAL_PADDING,
+              alignItems: "center",
+            }}
+          />
+        </View>
+      </Animated.View>
+
+      {/* --------------------------------
+          PERMANENT SWIPE HANDLE
+      -------------------------------- */}
+
+      <View
+        {...panResponder.panHandlers}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={
+          isExpanded
+            ? "Swipe up or tap to hide contestants"
+            : "Swipe down or tap to show contestants"
+        }
+        accessibilityHint="Controls the visibility of the contestants carousel"
+        style={{
+          width: "100%",
+          height: SCALED_HANDLE_HEIGHT,
+          overflow: "hidden",
+          borderBottomLeftRadius: 32,
+          borderBottomRightRadius: 32,
           alignItems: "center",
-        }} >
-        <Text
-        className = "font-bebas tracking-widest"
+          justifyContent: "center",
+          elevation: 12,
+        }}
+      >
+        <LinearGradient
+          pointerEvents="none"
+          colors={[
+            "rgba(15,22,32,0.68)",
+            "rgba(8,13,21,0.69)",
+          ]}
           style={{
-            color: "white",
-            fontSize: width/40,
-            fontWeight: "900",
-            // letterSpacing: 0.5,
+            position: "absolute",
+            width: "100%",
+            height: "100%",
+          }}
+        />
+
+        <View
+          pointerEvents="none"
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            marginTop: 5,
+            gap: 8,
           }}
         >
-          { getInition(selectedContestant?.name)}
-        </Text>
+          {isExpanded ? (
+            <ChevronUp
+              size={scale(17)}
+              color="white"
+              strokeWidth={3}
+            />
+          ) : (
+            <ChevronDown
+              size={scale(17)}
+              color="white"
+              strokeWidth={3}
+            />
+          )}
 
-        <Text
-          style={{
-            color: "rgba(255,255,255,0.8)",
-            marginTop: 4,
-            fontSize:  width/49,
-            fontWeight: "700",
-          }}
-        >
-          {selectedContestant?.rank <4 ? "TOP" : "RANK"} {selectedContestant?.rank} {"  "}•{"  "}
-           VOTES {selectedContestant?.votes || 0}
-        </Text>
-      </View> */}
+          <Text
+            style={{
+              color: "white",
+              fontSize: scale(9),
+              fontWeight: "600",
+              letterSpacing: 1.6,
+            }}
+          >
+            {isExpanded
+              ? "Swipe up to hide"
+              : "Swipe down to view"}
+          </Text>
 
+          {isExpanded ? (
+            <ChevronUp
+              size={scale(15)}
+              color="white"
+              strokeWidth={3}
+            />
+          ) : (
+            <ChevronDown
+              size={scale(15)}
+              color="white"
+              strokeWidth={3}
+            />
+          )}
+        </View>
+      </View>
     </Animated.View>
   );
 }

@@ -29,7 +29,7 @@ export default function UploadVideoButton({
       style={{
         // width: "50%",
         // height: 62,
-        borderRadius: 22,
+        borderRadius: 8,
         backgroundColor: "#111111",
         borderWidth: 1,
         borderColor: "rgba(255,255,255,0.08)",
@@ -44,7 +44,7 @@ export default function UploadVideoButton({
         },
         elevation: 8,
       }}
-      className ="flex-col items-center p-4"
+      className ="flex-col items-center p-2"
     >
 
       {/* GOLD GLOW */}
@@ -87,7 +87,7 @@ export default function UploadVideoButton({
 
           <MaterialCommunityIcons
             name="video-plus"
-            size={36}
+            size={32}
             color="#D4AF37"
           />
 

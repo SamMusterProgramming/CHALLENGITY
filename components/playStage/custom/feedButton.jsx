@@ -11,28 +11,28 @@ export default function FeedButton({ feedCount, onPress }) {
 
   <Pressable
       onPress={onPress}
-      className ="w- [25%] rounded-full p- 3"
+      className ="w-[33%]  "
       style={{
         alignItems: "center",
         justifyContent: "center", 
          height : scale(40) ,
-        width :scale(40) ,
+        // width :scale(40) ,
         // backgroundColor:postData.comments.find(c => c.commenter_id == user._id)?"rgba(255, 213, 128,0.15)":"rgba(255,255,255,0.15)" // "rgba(255,215,0,0.15)",
       }}
     >
 
     <Animated.View
-        className= "justify-start gap-2 items-center"
+        className= "flex-row flex-1 justify-center gap-2 items-center"
         style={{
-          flexDirection: "col",
+          // flexDirection: "col",
           transform: [{ scale: scaleAnim }],
         }}
       >
 
         <MaterialCommunityIcons
           name="comment-multiple"
-          size={scale(25)}
-          color="white"
+          size={scale(19)}
+          color="#C47B45"
         />
 
         <Text

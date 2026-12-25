@@ -57,7 +57,6 @@ export default function ArenaPerformancePlayer() {
     selectedPostId,
     type,
     arena,
-
   } = useLocalSearchParams();
 
   const [posts, setPosts] = useState([]);
@@ -111,15 +110,15 @@ export default function ArenaPerformancePlayer() {
     };
   }, [arenaPosts, selectedPostId]);
 
-  useEffect(() => {
-    if (
-      !posts.length ||
-      !flatListRef.current ||
-      initialIndex < 0 ||
-      initialIndex >= posts.length
-    ) {
-      return;
-    }
+    useEffect(() => {
+      if (
+        !posts.length ||
+        !flatListRef.current ||
+        initialIndex < 0 ||
+        initialIndex >= posts.length
+      ) {
+        return;
+      }
 
     requestAnimationFrame(() => {
       flatListRef.current?.scrollToIndex({
@@ -148,12 +147,9 @@ export default function ArenaPerformancePlayer() {
     if (loadingMoreSpotlight || !hasMoreSpotlight) {
       return;
     }
-
     setLoadingMoreSpotlight(true);
-
     try {
       let res = null;
-
       switch (type) {
         case "global":
           res = await getGlobalSpotlightPerformances(
@@ -174,28 +170,32 @@ export default function ArenaPerformancePlayer() {
           break;
 
         default:
+          // res = await getGlobalSpotlightPerformances(1
+          //   globalSpotlightPage
+          // );
           break;
       }
 
       const performances = res?.data?.performances || [];
-
+      // console.log(performances)
       if (!performances.length) {
         setHasMoreSpotlight(false);
         return;
       }
 
-      const newPosts = performances.map(item => ({
-        ...item,
-        arena_id: item.arena._id,
-        arenaName: item.arena.arenaName,
-        talentType: item.arena.talentType,
-        region: item.arena.region,
-        profileImage: item.owner.profileImage,
-        owner_id: item.owner._id,
-      }));
+      // const newPosts = performances.map(item => ({
+      //   ...item
+      //   // ,
+      //   // arena_id: item.arena._id,
+      //   // arenaName: item.arena.arenaName,
+      //   // talentType: item.arena.talentType,
+      //   // region: item.arena.region,
+      //   // profileImage: item.owner.profileImage,
+      //   // owner_id: item.owner._id,
+      // }));
 
       setGlobalSpotlightPage(prev => prev + 1);
-      setPosts(prev => [...prev, ...newPosts]);
+      setPosts(prev => [...prev, ...performances]);
     } catch (error) {
       console.log(error);
     } finally {
@@ -215,7 +215,6 @@ export default function ArenaPerformancePlayer() {
         user={user}
         onVideoEnd={() => {
           const nextIndex = index + 1;
-
           if (nextIndex < posts.length) {
             flatListRef.current?.scrollToIndex({
               index: nextIndex,

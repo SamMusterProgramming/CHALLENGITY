@@ -102,7 +102,7 @@ export default function ProfileTopBar({
     <View
       className="absolute left-0 right-0 top-0 z-50"
       style={{
-        height: topInset + spacing(56),
+        height: topInset + spacing(66),
       }}
       pointerEvents="box-none"
     >
@@ -124,7 +124,7 @@ export default function ProfileTopBar({
       {/* ====================================================== */}
 
       <View
-        className="flex-1 flex-row items-center justify-between"
+        className="flex-1 w-full flex-row items-center justify-between"
         style={{
           paddingTop: topInset,
         //   paddingHorizontal: spacing(14),
@@ -136,17 +136,13 @@ export default function ProfileTopBar({
         {/* BACK                                                 */}
         {/* ==================================================== */}
 
-        {/* <Animated.View
-          style={{
-            opacity: buttonOpacity,
-          }}
-        > */}
           <TouchableOpacity
             activeOpacity={0.8}
+            hitSlop={6}
             onPress={()=>{
                 router.back()
             }}
-            className="items-center self-center p-2 b g-white justify-center rounded-full "
+            className="items-start w-[20%] self-center b g-white justify-center rounded-full "
             // style={{
             //   width: scale(40),
             //   height: scale(40),
@@ -154,11 +150,11 @@ export default function ProfileTopBar({
           >
                 <MaterialCommunityIcons
                     name="chevron-left"
-                    size={scale(32)}
+                    size={scale(42)}
                     color="#F4C542"
                     />
           </TouchableOpacity>
-        {/* </Animated.View> */}
+       
 
         {/* ==================================================== */}
         {/* TITLE                                                */}
@@ -166,7 +162,7 @@ export default function ProfileTopBar({
 
         <Animated.Text
           numberOfLines={1}
-          className="absolute left-0 right-0 text-center text-[#F4C542]"
+          className="w-[60%] text-center text-[#F4C542]"
           style={{
             opacity: titleOpacity,
             transform: [
@@ -177,38 +173,14 @@ export default function ProfileTopBar({
             fontSize: scale(15),
             fontWeight: "800",
             letterSpacing: scale(1),
-            top: topInset + spacing(18),
+            // top: topInset + spacing(18),
           }}
           pointerEvents="none"
         >
           {user?.name?.toUpperCase() || "PROFILE"}
         </Animated.Text>
 
-        {/* ==================================================== */}
-        {/* SETTINGS                                             */}
-        {/* ==================================================== */}
-
-        {/* <Animated.View
-          style={{
-            opacity: buttonOpacity,
-          }}
-        >
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => onPress()}
-            className="items-center justify-center "
-            style={{
-              width: scale(40),
-              height: scale(40),
-            }}
-          >
-            <MaterialCommunityIcons
-              name="cog-outline"
-              size={scale(31)}
-              color="#F4C542"
-            />
-          </TouchableOpacity>
-        </Animated.View> */}
+        <View className = "w-[20%]" />
 
       </View>
     </View>

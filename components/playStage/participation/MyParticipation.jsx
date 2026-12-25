@@ -1,3 +1,4 @@
+
 import React, {
     useCallback,
     useEffect,
@@ -25,8 +26,10 @@ import JoinStage from "./joinStage";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { backInQueue, deleteContestantElimination, deleteContestantQueue, deleteContestantStage, deletePerformanceQueue, deletePerformanceStage } from "../../../apiCalls/stages";
 import MarqueeText from "../custom/marqueeText";
-import { talentAvatar } from "../../../helper";
+import { getTimeLapse, talentAvatar } from "../../../helper";
 import { getUserTalent } from "../../../apiCalls/talents";
+import EntryMenu from "../footer/entryMenu";
+import { router } from "expo-router";
 
   
   const getId = value => {
@@ -77,7 +80,10 @@ import { getUserTalent } from "../../../apiCalls/talents";
     volume = 1,
     setSelectedContestant ,
     userPerformances,
-    height 
+    height ,
+    isPlaying, 
+    setIsPlaying,
+    setSelection
   }) {
     const { width} = useWindowDimensions();
   
@@ -91,10 +97,16 @@ import { getUserTalent } from "../../../apiCalls/talents";
   
     const [joinStage, setJoinStage] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
-    const [isPlaying, setIsPlaying] = useState(false);
+    // const [isPlaying, setIsPlaying] = useState(false);
     const [channel , setChannel] = useState("")
     const [performanceToDelete, setPerformanceToDelete] = useState(userPerformances.length ? userPerformances[0] : null)
     const carouselRef = useRef(null);
+    const [participantMenuOpen, setParticipantMenuOpen] = useState(false);
+    const participantMenuAnimation = useRef(new Animated.Value(0)).current;
+    const participantActionAnimations = useRef([
+      new Animated.Value(0),
+      new Animated.Value(0),
+    ]).current;
   
     // --------------------------------------------------
     // PARTICIPATION
@@ -163,7 +175,8 @@ import { getUserTalent } from "../../../apiCalls/talents";
       },
     };
   
-    const currentStatus = statusConfig[status];
+    const rank = activeContestant ?.rank || null
+    const voteCount = activeContestant?.voteCount || 0
   
     // --------------------------------------------------
     // COLLECT ALL USER PERFORMANCES
@@ -226,7 +239,6 @@ import { getUserTalent } from "../../../apiCalls/talents";
     useEffect(() => {
       setActiveIndex(0);
       setIsPlaying(false);
-  
       requestAnimationFrame(() => {
         carouselRef.current?.scrollToOffset({
           offset: 0,
@@ -272,7 +284,7 @@ import { getUserTalent } from "../../../apiCalls/talents";
     useEffect(() => {
       const animation = Animated.parallel([
         Animated.timing(topAnimation, {
-          toValue: isPlaying ? 1 : 0,
+          toValue: isPlaying || joinStage ? 1 : 0,
           duration: 350,
           easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
@@ -290,6 +302,64 @@ import { getUserTalent } from "../../../apiCalls/talents";
   
       return () => animation.stop();
     }, [isPlaying, joinStage, topAnimation, bottomAnimation]);
+
+    useEffect(() => {
+      if (isPlaying) {
+        setParticipantMenuOpen(false);
+      }
+    }, [isPlaying]);
+
+    useEffect(() => {
+      const shouldOpen = participantMenuOpen && !isPlaying;
+
+      const panelAnimation = Animated.timing(participantMenuAnimation, {
+        toValue: shouldOpen ? 1 : 0,
+        duration: 280,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      });
+
+      const itemAnimations = participantActionAnimations.map(
+        (animation, index) =>
+          Animated.timing(animation, {
+            toValue: shouldOpen ? 1 : 0,
+            duration: 230,
+            delay: shouldOpen ? 90 + index * 110 : 0,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          })
+      );
+
+      const animation = Animated.parallel([
+        panelAnimation,
+        Animated.parallel(itemAnimations),
+      ]);
+
+      animation.start();
+
+      return () => animation.stop();
+    }, [
+      participantMenuOpen,
+      isPlaying,
+      participantMenuAnimation,
+      participantActionAnimations,
+    ]);
+
+    const participantMenuHeight = participantMenuAnimation.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0, scale(108)],
+    });
+
+    const participantMenuOpacity = participantMenuAnimation.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0, 1],
+    });
+
+    const participantMenuArrowRotation = participantMenuAnimation.interpolate({
+      inputRange: [0, 1],
+      outputRange: ["0deg", "-90deg"],
+    });
+
   
     const topOverlayStyle = {
       opacity: topAnimation.interpolate({
@@ -503,10 +573,6 @@ import { getUserTalent } from "../../../apiCalls/talents";
       };
       
 
-    const commentCount =
-      currentPerformance?.comments?.length ??
-      myContestant?.comments?.length ??
-      0;
   
     const hasPerformances = performances.length > 0;
   
@@ -529,6 +595,7 @@ import { getUserTalent } from "../../../apiCalls/talents";
           }}
         >
           {PlayerSlot && uri ? (
+            <>
             <PlayerSlot
               key={getPerformanceKey(item, index)}
               uri={uri}
@@ -540,7 +607,22 @@ import { getUserTalent } from "../../../apiCalls/talents";
                 }
               }}
             />
-          ) : (
+            {isPlaying  && !joinStage && (
+                <LinearGradient
+                  pointerEvents="none"
+                  colors={["transparent","rgba(0,0,0,0.7)", "rgba(0,0,0,0.9)"]}
+                  style={{
+                    position: "absolute",
+                    bottom: 0,
+                    alignSelf: "center",
+                    width,
+                    height: !isPlaying ? height /1.5 : height/4,
+                    borderRadius: 0,
+                  }}
+                />
+              )}
+            </>
+            ) : (
             <View
               style={{
                 position: "absolute",
@@ -572,6 +654,37 @@ import { getUserTalent } from "../../../apiCalls/talents";
               </Text>
             </View>
           )}
+            {/* TOP GRADIENT */}
+        {!isPlaying && hasPerformances && (
+        <LinearGradient
+            pointerEvents="none"
+            colors={["rgba(0,0,0,0.97)", "rgba(0,0,0,0.7)", "transparent"]}
+            style={{
+            position: "absolute",
+            top: 0,
+            alignSelf: "center",
+            width,
+            height: height /2,
+            borderRadius: 0,
+            }}
+        />
+        )}
+
+           {/* nottom GRADIENT */}
+        {!isPlaying  && hasPerformances &&  (
+          <LinearGradient
+            pointerEvents="none"
+            colors={["transparent","rgba(0,0,0,0.7)", "rgba(0,0,0,0.95)"]}
+            style={{
+              position: "absolute",
+              bottom: 0,
+              alignSelf: "center",
+              width,
+              height: !isPlaying ? height /1.5 : height/4,
+              borderRadius: 0,
+            }}
+          />
+        )}
   
           {PlayerSlot && uri && isActive && (
             <Pressable
@@ -610,7 +723,124 @@ import { getUserTalent } from "../../../apiCalls/talents";
         </View>
       );
     };
-  
+
+
+
+    const menuActions = [
+      {
+        key: "stage",
+        icon:
+          status === "active"
+            ? "account-remove-outline"
+            : status === "queued"
+              ? "account-clock-outline"
+              : status === "eliminated"
+                ? "account-off-outline"
+                : "account-plus-outline",
+        onPress: () => {
+          switch (status) {
+            case "active":
+              return actionType("DeleteContestantStage");
+            case "queued":
+              return actionType("DeleteContestantQueue");
+            case "eliminated":
+              return actionType("DeleteContestantElimination");
+            case "not-participating":
+              return actionType(canJoinStage ? "JoinStage" : "JoinQueue");
+            default:
+              return;
+          }
+        },
+        buttonData: () => {
+          switch (status) {
+            case "active":
+              return { text: "RESIGN", color: "#101216" };
+            case "queued":
+              return { text: "LEAVE QUEUE", color: "#101216" };
+            case "eliminated":
+              return { text: "DELETE ALL", color: "#101216" };
+            case "not-participating":
+              return {
+                text: canJoinStage ? "JOIN STAGE" : "JOIN QUEUE",
+                color: "#101216",
+              };
+            default:
+              return { text: "STAGE", color: "#101216" };
+          }
+        },
+        lineGuardienColor: () => {
+          switch (status) {
+            case "active":
+            case "queued":
+            case "eliminated":
+              return ["#D98282", "#C65F63", "#A94349"];
+            case "not-participating":
+              return canJoinStage
+                ? ["#DDA21C", "#F4C542", "#DDA21C"]
+                : ["#7299C4", "#547FAF", "#3E6595"];
+            default:
+              return ["#DDA21C", "#F4C542", "#DDA21C"];
+          }
+        },
+      },
+      {
+        key: "performance",
+        icon:
+          status === "eliminated"
+            ? "account-arrow-left-outline"
+            : status === "not-participating"
+              ? canJoinStage
+                ? "account-plus-outline"
+                : "account-clock-outline"
+              : "video-plus-outline",
+        onPress: () => {
+          switch (status) {
+            case "active":
+              return actionType("update");
+            case "queued":
+              return actionType("qupdate");
+            case "eliminated":
+              return actionType("backInQueue");
+            case "not-participating":
+              return actionType(canJoinStage ? "JoinStage" : "JoinQueue");
+            default:
+              return;
+          }
+        },
+        buttonData: () => {
+          switch (status) {
+            case "active":
+            case "queued":
+              return { text: "ADD PERFORMANCE", color: "#101216" };
+            case "eliminated":
+              return { text: "REJOIN QUEUE", color: "#101216" };
+            case "not-participating":
+              return {
+                text: canJoinStage ? "JOIN STAGE" : "JOIN QUEUE",
+                color: "#101216",
+              };
+            default:
+              return { text: "ADD PERFORMANCE", color: "#101216" };
+          }
+        },
+        lineGuardienColor: () => {
+          switch (status) {
+            case "active":
+            case "queued":
+              return ["#FFF1A5", "#F4C542", "#DDA21C"];
+            case "eliminated":
+              return ["#7299C4", "#547FAF", "#3E6595"];
+            case "not-participating":
+              return canJoinStage
+                ? ["#FFF1A5", "#F4C542", "#DDA21C"]
+                : ["#7299C4", "#547FAF", "#3E6595"];
+            default:
+              return ["#FFF1A5", "#F4C542", "#DDA21C"];
+          }
+        },
+      },
+    ];
+
     // --------------------------------------------------
     // RENDER
     // --------------------------------------------------
@@ -638,6 +868,7 @@ import { getUserTalent } from "../../../apiCalls/talents";
             channel = { channel }
           />
         )}
+
   
         {/* VIDEO CAROUSEL */}
   
@@ -667,65 +898,26 @@ import { getUserTalent } from "../../../apiCalls/talents";
               backgroundColor: "#000000",
             }}
           />
-        ) : (
+          ) : (
             !joinStage && (
                 <View
                 style={{
                   flex: 1,
                   width: width,
-                  backgroundColor: "#090A0D",
+                //   backgroundColor: "#090A0D",
                   alignItems: "center",
                   justifyContent: "center",
                 //   paddingHorizontal: 25,
-                  paddingVertical: 30,
-                  overflow: "hidden",
+                //   paddingVertical: 30,
+                //   overflow: "hidden",
                 }}  >
-                {/* TALENT COVER */}
-                <Image
-                  source={{
-                    uri: talentAvatar[stage.talentType?.toLowerCase()]?.publicUrl,
-                  }}
-                  resizeMode="cover"
-                  style={{
-                    position: "absolute",
-                    width: "100%",
-                    height: "100%",
-                    opacity: 0.30,
-                  }}
-                />
-              
-                {/* DARK OVERLAY */}
-                <View
-                  pointerEvents="none"
-                  style={{
-                    position: "absolute",
-                    top: "20%",
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    backgroundColor: "rgba(5,6,9,0.45)",
-                  }}
-                />
-              
-     
-              
-                <Text
-                  style={{
-                    color: "#D9B66A",
-                    fontSize: 11,
-                    fontWeight: "900",
-                    letterSpacing: 2,
-                    marginBottom: 15,
-                  }}
-                >
-                  THE SPOTLIGHT AWAITS
-                </Text>
+
               
                 {/* MAIN WELCOME */}
-                <Text
+                {/* <Text
                   style={{
                     color: "#F5E8C9",
-                    fontSize: scale(23),
+                    fontSize: scale(18),
                     fontWeight: "900",
                     textAlign: "center",
                     lineHeight: 39,
@@ -740,7 +932,7 @@ import { getUserTalent } from "../../../apiCalls/talents";
                 <Text
                   style={{
                     color: "#D6AD5C",
-                    fontSize: scale(23),
+                    fontSize: scale(18),
                     fontWeight: "900",
                     textAlign: "center",
                     lineHeight: 39,
@@ -748,20 +940,20 @@ import { getUserTalent } from "../../../apiCalls/talents";
                   }}
                 >
                   Your Moment.
-                </Text>
+                </Text> */}
               
                 {/* STAGE DETAILS */}
                 <View
                   style={{
                     alignItems: "center",
-                    marginTop: scale(23),
+                    marginBottom: scale(23),
                     paddingHorizontal: 15,
                   }}
                 >
                   <Text
                     style={{
                       color: "#FFFFFF",
-                      fontSize: scale(18),
+                      fontSize: scale(25),
                       fontWeight: "800",
                       textAlign: "center",
                     }}
@@ -769,7 +961,7 @@ import { getUserTalent } from "../../../apiCalls/talents";
                     {stage?.name || "Competition Stage"}
                   </Text>
               
-                  <View
+                  {/* <View
                     style={{
                       flexDirection: "row",
                       alignItems: "center",
@@ -802,210 +994,202 @@ import { getUserTalent } from "../../../apiCalls/talents";
                     >
                       {stage?.region || "YOUR REGION"}
                     </Text>
-                  </View>
+                  </View> */}
                 </View>
               
-                {/* GOLD DIVIDER */}
-                <View
+                <Image
+                  source={{
+                    uri: talentAvatar[stage.talentType?.toLowerCase()]?.publicUrl,
+                  }}
+                  resizeMode="cover"
                   style={{
-                    width: 75,
-                    height: 1,
-                    backgroundColor: "rgba(214,173,92,0.55)",
-                    marginTop: 27,
-                    marginBottom: 23,
+                    // position: "absolute",
+                    width: "90%",
+                    height: scale(180),
+                    // opacity: 0.80,
                   }}
                 />
-              
-                {/* INVITATION */}
-                <View
-                style = {{
-                    paddingHorizontal : spacing(16)
-                }} >
-              
-                    <Text
-                    style={{
-                        color: "#fff",
-                        fontSize: scale(12),
-                        textAlign: "center",
-                        lineHeight: 22,
-                        marginTop: 12,
-                        paddingHorizontal: 5,
-                    }}
-                    >
-                    Join talented contestants from your region, showcase your skills,
-                    compete for recognition, and let your performance speak for itself.
-                    </Text>
-                </View>
+
                 {/* CONTESTANT CAPACITY */}
                 <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    marginTop: 30,
-                    marginBottom : scale(80),
-                    paddingHorizontal: 20,
-                    paddingVertical: 12,
-                    borderWidth: 1,
-                    borderColor: "rgba(214,173,92,0.28)",
-                    borderRadius: 30,
-                    backgroundColor: "rgba(214,173,92,0.07)",
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: "#D6AD5C",
-                      fontSize: 13,
-                      fontWeight: "900",
-                    }}
-                  >
-                    {activeCount}
-                  </Text>
-              
-                  <Text
-                    style={{
-                      color: "#B5AA98",
-                      fontSize: 12,
-                      marginHorizontal: 5,
-                    }}
-                  >
-                    /
-                  </Text>
-              
-                  <Text
-                    style={{
-                      color: "#D6AD5C",
-                      fontSize: 13,
-                      fontWeight: "900",
-                    }}
-                  >
-                    {maxContestants}
-                  </Text>
-              
-                  <Text
-                    style={{
-                      color: "#fff",
-                      fontSize: 11,
-                      marginLeft: 8,
-                      letterSpacing: 0.8,
-                    }}
-                  >
-                    STAGE PARTICIPANTS
-                  </Text>
+                style = {{
+                    marginTop: scale(25),
+                }}
+                className = "flex-row items-center w-[90%] gap-2 justify-between">
+                          <View
+                            style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            flexWrap: "wrap",
+                            gap: 9,
+                            borderWidth: 1,
+                            borderColor: "rgba(214,173,92,0.28)",
+                            borderRadius: 30,
+                            backgroundColor: "rgba(214,173,92,0.07)",
+                            paddingHorizontal: 20,
+                            paddingVertical: 12,
+                            }}
+                        >
+                            <Text
+                            style={{
+                                color: "#D6AD5C",
+                                fontSize: scale(12),
+                                fontWeight: "800",
+                                letterSpacing: 1,
+                            }}
+                            >
+                            {stage?.talentType || "TALENT"}
+                            </Text>
+                    
+                            <Text style={{ color: "#806B48" }}>✦</Text>
+                    
+                            <Text
+                            style={{
+                                color: "#D6AD5C",
+                                fontSize: scale(12),
+                                fontWeight: "800",
+                                letterSpacing: 1,
+                            }}
+                            >
+                            {stage?.region || "YOUR REGION"}
+                            </Text>
+                        </View>
+                        <View
+                        style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            paddingHorizontal: 20,
+                            paddingVertical: 12,
+                            borderWidth: 1,
+                            borderColor: "rgba(214,173,92,0.28)",
+                            borderRadius: 30,
+                            backgroundColor: "rgba(214,173,92,0.07)",
+                        }}
+                        >
+                        <Text
+                            style={{
+                            color: "#D6AD5C",
+                            fontSize: 13,
+                            fontWeight: "900",
+                            }}
+                        >
+                            {activeCount}
+                        </Text>
+                    
+                        <Text
+                            style={{
+                            color: "#B5AA98",
+                            fontSize: 12,
+                            marginHorizontal: 5,
+                            }}
+                        >
+                            /
+                        </Text>
+                    
+                        <Text
+                            style={{
+                            color: "#D6AD5C",
+                            fontSize: 13,
+                            fontWeight: "900",
+                            }}
+                        >
+                            {maxContestants}
+                        </Text>
+                    
+                        <Text
+                            style={{
+                            color: "#fff",
+                            fontSize: 11,
+                            marginLeft: 8,
+                            letterSpacing: 0.8,
+                            }}
+                        >
+                            STAGE CONTESTANTS
+                        </Text>
+                        </View>
                 </View>
+                <Pressable
+                    onPress={() => {
+                      setParticipantMenuOpen(false);
+                      menuActions[0].onPress();
+                    }}
+                    accessibilityRole="button"
+                    // accessibilityLabel={button.text}
+                    style={{
+                      width: "90%",
+                      height: scale(38),
+                      borderRadius: scale(12),
+                      overflow: "hidden",
+                      marginTop : spacing(25),
+                      marginBottom : scale(90),
+                    }}
+                  >
+                    <LinearGradient
+                      colors ={menuActions[0].lineGuardienColor()}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={{
+                        flex: 1,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        paddingHorizontal: spacing(8),
+                        borderRadius: scale(12),
+                      }}
+                    >
+                      <MaterialCommunityIcons
+                        name={menuActions[0].icon}
+                        size={scale(19)}
+                        color={menuActions[0].buttonData().color}
+                        style={{ marginRight: spacing(7) }}
+                      />
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.78}
+                        style={{
+                          color: menuActions[0].buttonData().color,
+                          fontSize: scale(10),
+                          fontWeight: "900",
+                          letterSpacing: 0.45,
+                          textAlign: "center",
+                        }}
+                      >
+                        {menuActions[0].buttonData().text}
+                      </Text>
+                    </LinearGradient>
+                  </Pressable>
               
-                
               </View>
           )
         )}
   
-        {/* TOP GRADIENT */}
+      
   
-        {!isPlaying && hasPerformances && (
-          <LinearGradient
-            pointerEvents="none"
-            colors={["rgba(0,0,0,1)", "transparent"]}
-            style={{
-              position: "absolute",
-              top: 0,
-              alignSelf: "center",
-              width,
-              height: height /2,
-              borderRadius: 0,
-            }}
-          />
-        )}
-  
-        {/* BOTTOM GRADIENT */}
-  
-        {!isPlaying && !joinStage && (
-          <LinearGradient
-            pointerEvents="none"
-            colors={["transparent", "rgba(0,0,0,1)"]}
-            style={{
-              position: "absolute",
-              bottom: 0,
-              alignSelf: "center",
-              width,
-              height: hasPerformances ? height / 1.5 : height/4,
-              borderRadius: 0,
-            }}
-          />
-        )}
+      
 
-        {/* header participation */}
-
-
-        <Animated.View
-          pointerEvents={isPlaying ? "none" : "box-none"}
-          style={[
-            {
-              position: "absolute",
-              top: scale(0),
-              width,
-            //   paddingTop: spacing(45),
-              paddingHorizontal: 20,
-              paddingBottom: 24,
-              zIndex: 10,
-              elevation: 10,
-            },
-            topOverlayStyle,
-          ]}
-        >
-            <View className="flex-row w-full justify-between items-end">
-                <Text
-                  style={{ fontSize: scale(16) }}
-                  className="text-gold mt-4 font-black"
-                >
-                  MY PARTICIPATION
-                </Text>
-  
-                <Pressable
-                  onPress={() => {
-                    setIsPlaying(false);
-                    onClose?.();
-                  }}
-                  hitSlop={12}
-                  style={{
-                    backgroundColor: "rgba(255,255,255,0.14)",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    // borderWidth: 1,
-                    // borderColor: "rgba(255,255,255,0.25)",
-                  }}
-                  className="rounded-full"
-                >
-                  <MaterialCommunityIcons
-                        name="close"
-                        size={scale(25)}
-                        color="#FFFFFF"
-                        />
-                </Pressable>
-            </View>
-
-        </Animated.View>
-  
-   
   
         {/* performance  OVERLAY */}
-  
         {hasPerformances && (
           <Animated.View
             pointerEvents={isPlaying ? "none" : "box-none"}
             style={[
               {
                 position: "absolute",
-                bottom: scale(178),
+                top: scale(95),
                 left: 0,
-                right: 0,
+                // right: 0,
                 paddingHorizontal: 20,
-                paddingTop: 35,
+                // paddingTop: 35,
                 paddingBottom: 35,
                 zIndex: 10,
                 elevation: 10,
               },
-              bottomOverlayStyle,
+              topOverlayStyle,
             ]}
+            className = "w-[100%]"
           >
             {/* PERFORMANCE INFORMATION */}
   
@@ -1014,551 +1198,490 @@ import { getUserTalent } from "../../../apiCalls/talents";
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "flex-end",
-                marginBottom: spacing(12),
+                marginBottom: spacing(3),
               }}
             >
               <View
-                className="w-[30%]"
-                style={{ paddingRight: 12 }}
+                className="flex-row justify-between w-full items-center "
+                // style={{ paddingRight: 12 }}
               >
-                <Text
-                  style={{ fontSize: scale(8) }}
-                  className="text-gray-400 font-bold mt-1"
-                >
-                  {formatDate(currentPerformance?.date)}
-                </Text>
-  
-                <Text
-                  style={{ fontSize: scale(8) }}
-                  className="text-gold text-[10px] font-black mt-3 tracking-wide"
-                >
-                  PERFORMANCE{"   "}
-                  <Text
-                    style={{ fontSize: scale(8) }}
-                    className="text-white font-extrabold"
-                  >
-                    {activeIndex + 1} / {performances.length}
-                  </Text>
-                </Text>
-              </View>
-  
-              {performances.length > 0 && (
                 <View
-                  style={{
-                    flexDirection: "row",
-                    // alignItems: "center",
-                    justifyContent: "center",
-                    gap: 6,
-                    paddingHorizontal: spacing(16),
-                    paddingVertical: spacing(10),
-                  }}
-                  className="w-[40%] items-end h-full"
-                >
-                  {performances.map((_, dotIndex) => (
-                    <View
-                      key={dotIndex}
-                      style={{
-                        width: dotIndex === activeIndex ? 13 : 6,
-                        height: 6,
-                        borderRadius: 10,
-                        backgroundColor:
-                          dotIndex === activeIndex
-                            ? "gold"
-                            : "rgba(255,255,255,0.4)",
-                      }}
-                    />
-                  ))}
+                className = "w-[30%]">
+                    <Text
+                    style={{ fontSize: scale(9) }}
+                    className="text-gold text-[10px] font-black tracking-wide"  >
+                        <Text
+                            style={{ fontSize: scale(8) , fontWeight : "600"}}
+                            className="text-white fon t-extrabold"
+                        >
+                        PERFORMANCES  {activeIndex + 1} / {performances.length}
+                        </Text>
+                    </Text>
                 </View>
-              )}
-  
-              {currentPerformance && (
-                <View className="w-[30%] flex-row justify-end">
-                  <Pressable
-                    onPress={
-                        () => {
-                            switch (status) {
-                                case "active":
-                                    if(performanceCount == 1)  actionType("DeleteContestantStage1")
-                                    else actionType("DeletePerformanceStage")
-                                    break;
-                                case "queued":
-                                    if(performanceCount == 1) actionType("DeleteContestantQueue1")
-                                        else actionType("DeletePerformanceQueue")
-                                    break;
-                                default:
-                                    break;
+                <View
+                    style={{
+                        flexDirection: "row",
+                        justifyContent: "center",
+                        gap: 6,
+                        paddingHorizontal: spacing(16),
+                        paddingVertical: spacing(10),
+                    }}
+                    className=" items-center flex-1 "
+                    >
+                    {performances.map((_, dotIndex) => (
+                        <View
+                        key={dotIndex}
+                        style={{
+                            width: dotIndex === activeIndex ? 7 : 7,
+                            height: 7,
+                            borderRadius: 10,
+                            backgroundColor:
+                            dotIndex === activeIndex
+                                ? "gold"
+                                : "rgba(255,255,255,0.4)",
+                        }}
+                        />
+                    ))}
+                </View>
+                <View
+                className = "w-[30%] flex-row justify-end">
+                    <Text
+                        style={{ fontSize: scale(9) , fontWeight : "600" }}
+                        className="text-white fon t -bold mt- 1"    >
+                        posted {' '}
+                        <Text
+                            style={{ fontSize: scale(9) , fontWeight : "500" }}
+                            className="text-gray-400 fon t -bold mt- 1"    >
+                                {getTimeLapse(currentPerformance?.date)} {' ago'}
+                        </Text>
+                    </Text>
+                </View>
+              </View>
+             
+            </View>
+
+            {currentPerformance && (
+            <View
+            className="items-center w-full flex-row justify-center "
+                >
+                    <Pressable
+                        hitSlop={12}
+                        onPress={
+                            () => {
+                                switch (status) {
+                                    case "active":
+                                        if(performanceCount == 1)  actionType("DeleteContestantStage1")
+                                        else actionType("DeletePerformanceStage")
+                                        break;
+                                    case "queued":
+                                        if(performanceCount == 1) actionType("DeleteContestantQueue1")
+                                            else actionType("DeletePerformanceQueue")
+                                        break;
+                                    default:
+                                        break;
+                                }
                             }
                         }
-                    }
-                    style={{
-                      backgroundColor: "rgba(190,50,75,0.75)",
-                      borderRadius: 9,
-                      paddingHorizontal: spacing(16),
-                      paddingVertical: spacing(10),
-                    }}
-                  >
-                    <Text className="text-white text-[10px] font-black">
-                      DELETE
-                    </Text>
-                  </Pressable>
-                </View>
-              )}
+                        style={{
+                        }}
+                        className = "items-center " >
+                       
+                        <MaterialCommunityIcons
+                        name="trash-can-outline"
+                        size={scale(20)}
+                        color="#E05252"
+                        />
+                    </Pressable>
             </View>
+            )}
   
           </Animated.View>
         )}
 
 
-
-
-        {/* FIXED BOTTOM OVERLAY */}
-  
+        {/* top display */}
         <Animated.View
           pointerEvents={isPlaying ? "none" : "box-none"}
           style={[
             {
               position: "absolute",
-              bottom:0,
+              top : scale(16),
               width,
-            //   paddingTop: spacing(45),
-              
-              paddingBottom: scale(20),
+              paddingHorizontal : scale(16),
               zIndex: 10,
-              elevation: 10,
             },
-            bottomOverlayStyle,
-          ]}  >
+            topOverlayStyle,
+          ]}
+          className="  absolute  w-full items-start"  >
 
-            <View className="flex -1 rounded-t-3xl">
-
-            <LinearGradient
-            colors={["#00601F", "#E2BD68", "#00601F"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={{
-                height: 3.5,
-                width: "100%",
-            }}
-            />
-
-        
-              {/* STAGE INFORMATION */}
-              <View
-                style={{ marginTop: scale(16) ,paddingHorizontal: scale(16), }}
-                className="w-full "
-              >
-                <View className="w-full flex-row items-end justify-between">
-                
-                  <View className="items-start justify-between">
-                    <Text
-                      style={{ fontSize: scale(16) }}
-                      className="text-white font-black"
-                    >
-                      {stage?.name || "Competition Stage"}
-                    </Text>
-  
-                    <View className="flex-row self-center justify-end gap-8 mt-6 items-end">
-                     
-                      <View className="flex-col gap-3 items-center">
-                         <TalentIconSelector
-                            code={stage?.talentType}
-                            size={scale(35)}
-                            />
-                        <Text
-                          style={{ fontSize: scale(10) ,fontWeight:"700" }}
-                          className="text-white/90 uppercase"
-                        >
-                          {stage?.talentType || "Talent"}
-                        </Text>
-                      </View>
-  
-                      <View className="flex-col gap-3 items-center">
-                        <CountryFlag
-                          code={stage?.region}
-                          size={scale(32)}
-                        />
-                         <Text
-                          style={{ fontSize: scale(10) ,fontWeight:"700" }}
-                          className="text-white/90"
-                        >
-                          {stage?.region || "Region"}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-  
-                  <View className="items-end w-[40%]  justify-end">
-
-                    <View
-                    className = "flex- 1 w-full">
-                    {status === "active" && (
-                    <Pressable
-                        onPress={
-                            () => actionType("DeleteContestantStage")
-                        }
-                        style={{
-                            borderRadius: scale(18),
-                            // paddingHorizontal: 13,
-                            paddingVertical: scale(10),
-                        }}
-                        className="w-full items-center bor der-[red]/60"
-                        >
-                            <LinearGradient
-                                colors={[
-                                    "#D98282",
-                                    "#C65F63",
-                                    "#A94349",
-                                ]}
-                                start={{
-                                    x: 0,
-                                    y: 0,
-                                }}
-                                end={{
-                                    x: 1,
-                                    y: 1,
-                                }}
-                                style={{
-                                    position: "absolute",
-                                    top: 0,
-                                    bottom: 0,
-                                    left: 0,
-                                    right: 0,
-                                    borderRadius: scale(18),
-                                }}
-                                />
-                        <Text
-                            style={{
-                            fontSize: scale(10),
-                            fontWeight: "700",
-                            }}
-                            className="text-black"
-                        >
-                            RESIGN 
-                        </Text>
-                        </Pressable>
-                    )}
-        
-                   
-        
-                    {status === "queued" && (
-                        <Pressable
-                        onPress={
-                            () => actionType("DeleteContestantQueue")
-                        }
-                        style={{
-                            backgroundColor: "rgba(255,255,255,0.13)",
-                            borderRadius: scale(18),
-                            paddingVertical: scale(12),
-                        }}
-                        className="w-full items-center bor der-[red]/60"
-                        >
-                        <LinearGradient
-                            colors={[
-                                "#D98282",
-                                "#C65F63",
-                                "#A94349",
-                            ]}
-                            start={{
-                                x: 0,
-                                y: 0,
-                            }}
-                            end={{
-                                x: 1,
-                                y: 1,
-                            }}
-                            style={{
-                                position: "absolute",
-                                top: 0,
-                                bottom: 0,
-                                left: 0,
-                                right: 0,
-                                borderRadius: scale(18),
-                            }}
-                            />
-                        <Text
-                        style={{
-                            fontSize: scale(10),
-                            fontWeight: "700",
-                            }}
-                         className="text-black te xt-[10px] fo nt-black">
-                            LEAVE QUEUE
-                        </Text>
-                        </Pressable>
-                        )}
-
-
-                       {( status === "eliminated") && (
-                        <Pressable
-                        onPress={
-                            () => {
-                                actionType("DeleteContestantElimination")
-                            
-                            }
-                        }
-                        style={{
-                            borderRadius: scale(18),
-                            paddingVertical: scale(12),
-                        }}
-                        className="bo rder items-center bor der-[red]/50"
-                        >
-                            <LinearGradient
-                                    colors={[
-                                        "#D98282",
-                                        "#C65F63",
-                                        "#A94349",
-                                    ]}
-                                    start={{
-                                        x: 0,
-                                        y: 0,
-                                    }}
-                                    end={{
-                                        x: 1,
-                                        y: 1,
-                                    }}
-                                    style={{
-                                        position: "absolute",
-                                        top: 0,
-                                        bottom: 0,
-                                        left: 0,
-                                        right: 0,
-                                        borderRadius: scale(18),
-                                    }}
-                            />
-                            <Text
-                                style={{
-                                fontSize: scale(10),
-                                fontWeight: "700",
-                                }}
-                                className="text-black"
-                            >
-                                Delete All
-                            </Text>
-                        </Pressable>
-                    )}
-                    </View>
-
-                    <View
-                        style={{
-                            // marginTop: spacing(11),
-                            width: "90%",
-                            overflow: "hidden",
-                            borderRadius: 4,
-                            marginTop  : scale(16) ,
-                            height: scale(25),
-                        }}
-                        className = "self-center items-center justify-center"
-                        >
-                        <MarqueeText
-                            text= {currentStatus.label}
-                            speed={30}
-                            gap={25}
-                            containerClassName="w-full "
-                            textClassName="text-gold text-xs font-semibold"
-                            containerStyle={{
-                            height: scale(25),
-                            color : currentStatus.color
-                            }}
-                        />
-                    </View>
-  
-                    <View className="flex-row self-center justify-between gap-4 w-[90%] items-center">
-                      <View className="flex-row">
-                        <Text
-                          style={{ fontSize: scale(12) }}
-                          className="text-white/80"
-                        >
-                          Rank {myContestant?.rank}
-                        </Text>
-                      </View>
-  
-                      <View className="flex-row">
-                        <Text
-                          style={{ fontSize: scale(12) }}
-                          className="text-white/80"
-                        >
-                          Votes {myContestant?.voteCount}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                </View>
-              </View>
-           
-  
-            {/* TOP ACTION BUTTONS */}
-  
             <View
-              style={{
-                flexDirection: "row",
-                gap: 8,
-                marginTop: spacing(20),
-                paddingHorizontal: scale(16)
-              }}
-              className="justify-between"
-            >
-              {(status === "active" ||
-                status === "queued" ) && (
-                <Pressable
-                  onPress={
-                    () => {
-                        switch (status) {
-
-                            case "active":
-                               return   actionType("update")
-                               break;
-                            case "queued":
-                                return actionType("qupdate")
-                                break;
-                        
-                            default:
-                                break;
-                        }
-                  
-                    }
-                  }
-                  style={{
-                    borderRadius: scale(18),
-                    paddingVertical: scale(12),
-                  }}
-                  className="border w-full items-center border-gold/50"
-                >
-                  
-                  <LinearGradient
-                    colors={[
-                      "#FFF1A5",
-                      "#F4C542",
-                      "#DDA21C",
-                    ]}
-                    start={{
-                      x: 0,
-                      y: 0,
-                    }}
-                    end={{
-                      x: 1,
-                      y: 1,
-                    }}
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      borderRadius: scale(18),
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: scale(12),
-                      fontWeight: "700",
-                    }}
-                    className="text-black"
-                  >
-                     Add Performance
-                  </Text>
-                </Pressable>
-              )}
-
-
-              {status === "not-participating" && (
-                <Pressable
-                      onPress={
-                        () => {
-                         if(canJoinStage) actionType("JoinStage")
-                         if(!canJoinStage) actionType("JoinQueue")
-                      }}
-                      style={{
-                        borderRadius: scale(18),
-                        paddingVertical: scale(12),
-                      }}
-                      className="border w-full items-center border-gold/50"
-                    >
-                
-                      <LinearGradient
-                        colors={
-                            canJoinStage
-                            ? [ "#FFF1A5", "#F4C542", "#DDA21C" ]
-                            : [ "#7299C4", "#547FAF", "#3E6595" ]
-                            }
-                        start={{
-                          x: 0,
-                          y: 0,
-                        }}
-                        end={{
-                          x: 1,
-                          y: 1,
-                        }}
+            className = "flex-row flex-1">
+                <View
+                        className="items-center p-[2px] justify-center overflow-hidden"
                         style={{
-                          position: "absolute",
-                          top: 0,
-                          bottom: 0,
-                          left: 0,
-                          right: 0,
-                          borderRadius: scale(18),
+                            width: scale(45),
+                            height: scale(45),
+                            borderRadius: 999,
+                            backgroundColor: "gold",
                         }}
+                        >
+                    
+                            <Image
+                            source={{ uri : user.profileImage?.publicUrl }}
+                            resizeMode="cover"
+                            style={{
+                                width: "100%",
+                                height: "100%",
+                                borderRadius : 999
+                            }}
+                            />
+                    
+                </View>
+
+                <View
+                className="flex-1 h-full items-start justify-end"
+                style={{
+                    marginLeft: scale(16),
+                    height :spacing(50)
+                }}
+                >
+                <View
+                className = "flex-row justify-start w-full items-center">
+                    <Text
+                        numberOfLines={1}
+                        style={{
+                        color: "white",
+                        fontSize: scale(14),
+                        fontWeight: "800",
+                        letterSpacing: 0.15,
+                        }}
+                    >
+                        {user.name}  {'   '}
+                    </Text>
+                    <Text
+                        numberOfLines={1}
+                        style={{
+                        color: "#c0c0c0",
+                        fontSize: scale(13),
+                        fontWeight: "600",
+                        letterSpacing: 0.15,
+                        }}
+                    >
+                        {user.country} {' '}
+                    </Text>
+                    <CountryFlag code={user.country} size={17} />
+                </View>
+
+                {/* RANK + VOTES */}
+                
+                {status !== "not-participating" ? (
+            
+                <View 
+                style = {{
+                    marginTop: scale(10)
+                }}
+                className="flex-row  ">
+                        <Text
+                        style={{
+                            color: "gold",
+                            fontSize: scale(10),
+                            fontWeight: "600",
+                            letterSpacing: 0.4,
+                        }}
+                        >
+                        {rank > 3 ? "RANK" : "TOP"}{" "}
+                        {rank}
+                        </Text>
+
+                        <View className="h-1 w-1 bg-white rounded-full self-center mx-3" />
+
+                        <Text
+                        style={{
+                            color: "pink",
+                            fontSize:  scale(10),
+                            fontWeight: "600",
+                            letterSpacing: 0.4,
+                        }}
+                        >
+                        VOTES {voteCount.toLocaleString()} 
+                        </Text>
+                        <Text
+                        style={{
+                            color: "white",
+                            fontSize: scale(10),
+                            fontWeight: "600",
+                            // letterSpacing: 0.3,
+                        }}
+                        >
+                    {' '} |  {performanceCount === 1
+                            ? "POST"
+                            : "POSTS"} {' '} {performanceCount}
+                        </Text>
+                    </View>
+                    ):(
+                    <View 
+                    style = {{
+                        marginTop: scale(10)
+                    }}
+                    className="flex-row  ">
+                         <Text
+                            style={{
+                                color: "white",
+                                fontSize: scale(10),
+                                fontWeight: "500",
+                                letterSpacing: 0.4,
+                            }}
+                            >
+                            JOIN THE STAGE TO COMPETE 
+                        </Text>
+                    </View>
+                    )}
+
+                </View>
+      
+                <Pressable
+                  onPress={() => {
+                    if(status === "not-participating" ) setSelection("stage")
+                    setParticipantMenuOpen(current => !current)
+                   }
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    participantMenuOpen
+                      ? "Close participation actions"
+                      : "Open participation actions"
+                  }
+                  hitSlop={scale(6)}
+                  style={{
+                    width: scale(48),
+                    height: scale(50),
+                    marginLeft: spacing(8),
+                    borderRadius: scale(14),
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: participantMenuOpen
+                      ? "rgba(196,123,69,0.18)"
+                      : "rgba(255,255,255,0.07)",
+                    borderWidth: 1,
+                    borderColor: participantMenuOpen
+                      ? "rgba(196,123,69,0.45)"
+                      : "rgba(255,255,255,0.10)",
+                  }}
+                >
+                  <Animated.View
+                    style={{
+                      transform: [
+                        { rotate: participantMenuArrowRotation },
+                      ],
+                    }}
+                  >
+                    <MaterialCommunityIcons
+                      name="keyboard-return"
+                      size={scale(23)}
+                      color={participantMenuOpen ? "#C47B45" : "#E0E3E9"}
+                    />
+                  </Animated.View>
+                </Pressable>
+                
+            </View>
+
+        </Animated.View>
+
+        {/* PARTICIPANT ACTION MENU */}
+        <Animated.View
+          pointerEvents={
+            participantMenuOpen && !isPlaying ? "auto" : "none"
+          }
+          style={{
+            position: "absolute",
+            top: scale(85),
+            left: scale(16),
+            right: scale(16),
+            height: participantMenuHeight,
+            opacity: participantMenuOpacity,
+            overflow: "hidden",
+            zIndex: 20,
+            elevation: 20,
+            borderRadius: scale(16),
+            backgroundColor: "rgba(10,13,19,0.77)",
+            borderWidth: 1,
+            borderColor: "rgba(255,255,255,0.10)",
+            paddingHorizontal: spacing(8),
+            paddingTop: spacing(8),
+            paddingBottom: spacing(8),
+            transform: [
+              {
+                translateY: participantMenuAnimation.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [-scale(9), 0],
+                }),
+              },
+            ],
+          }}
+        >
+          <LinearGradient
+            pointerEvents="none"
+            colors={[
+              "rgba(196,123,69,0.13)",
+              "rgba(196,123,69,0.025)",
+              "transparent",
+            ]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+            }}
+          />
+
+          <View
+            style={{
+              flex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: spacing(8),
+            }}
+          >
+            {menuActions.map((item, index) => {
+              const button = item.buttonData();
+              const colors = item.lineGuardienColor();
+              const itemAnimation = participantActionAnimations[index];
+
+              return (
+                <Animated.View
+                  key={item.key}
+                  style={{
+                    flex: 1,
+                    opacity: itemAnimation,
+                    transform: [
+                      {
+                        translateY: itemAnimation.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [scale(10), 0],
+                        }),
+                      },
+                      {
+                        scale: itemAnimation.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [0.97, 1],
+                        }),
+                      },
+                    ],
+                  }}
+                >
+                  <Pressable
+                    onPress={() => {
+                      setParticipantMenuOpen(false);
+                      item.onPress();
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={button.text}
+                    style={{
+                      width: "100%",
+                      height: scale(38),
+                      borderRadius: scale(12),
+                      overflow: "hidden",
+                    }}
+                  >
+                    <LinearGradient
+                      colors={colors}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={{
+                        flex: 1,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        paddingHorizontal: spacing(8),
+                        borderRadius: scale(12),
+                      }}
+                    >
+                      <MaterialCommunityIcons
+                        name={item.icon}
+                        size={scale(15)}
+                        color={button.color}
+                        style={{ marginRight: spacing(7) }}
                       />
                       <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.78}
                         style={{
-                          fontSize: scale(12),
+                          color: button.color,
+                          fontSize: scale(9),
                           fontWeight: "700",
+                          letterSpacing: 0.45,
+                          textAlign: "center",
                         }}
-                        className="text-black" >
-                           {canJoinStage ? "JOIN STAGE" : "JOIN QUEUE"}
+                      >
+                        {button.text}
                       </Text>
+                    </LinearGradient>
                   </Pressable>
-                 )}
-
-                {status === "eliminated" && (
-                        <Pressable
-                        onPress={
-                            () => actionType("backInQueue")
-                        }
-                        style={{
-                            backgroundColor: "#7042D8",
-                            borderRadius: scale(18),
-                            paddingHorizontal: 13,
-                            paddingVertical: scale(12),
-                        }}
-                        className="border items-center w-full bor der-[blue]/60"
-                        >
-                            <LinearGradient
-                                colors={[
-                                    "#7299C4",
-                                    "#547FAF",
-                                    "#3E6595",
-                                ]}
-                                start={{
-                                    x: 0,
-                                    y: 0,
-                                }}
-                                end={{
-                                    x: 1,
-                                    y: 1,
-                                }}
-                                style={{
-                                    position: "absolute",
-                                    top: 0,
-                                    bottom: 0,
-                                    left: 0,
-                                    right: 0,
-                                    borderRadius: scale(18),
-                                }}
-                                />
-                        <Text
-                        style={{
-                            fontSize: scale(10),
-                            fontWeight: "700",
-                            }}
-                         className="text-black tex t-[10px] fo nt-black">
-                            REJOIN QUEUE
-                        </Text>
-                        </Pressable>
-                    )}
-               
-
-            
-            </View>
+                </Animated.View>
+              );
+            })}
           </View>
+
+          <Pressable
+                    onPress={() => {
+                    //   setParticipantMenuOpen(false);
+                    //   item.onPress();
+                    setSelection("stage")
+                    }}
+                    accessibilityRole="button"
+                    style={{
+                      width: "50%",
+                      height: scale(38),
+                      borderRadius: scale(12),
+                      overflow: "hidden",
+                      marginTop : spacing(16)
+                    }}
+                  >
+                    <LinearGradient
+                      colors={["gray", "black" , "black"]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={{
+                        flex: 1,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        paddingHorizontal: spacing(8),
+                        borderRadius: scale(12),
+                      }}
+                    >
+                      <MaterialCommunityIcons
+                        name="arrow-left"
+                        size={scale(15)}
+                        color={"white"}
+                        style={{ marginRight: spacing(7) }}
+                      />
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.78}
+                        style={{
+                          color: "white",
+                          fontSize: scale(9),
+                          fontWeight: "700",
+                          letterSpacing: 0.45,
+                          textAlign: "center",
+                        }}
+                      >
+                        BACK TO STAGE
+                      </Text>
+                    </LinearGradient>
+            </Pressable>
         </Animated.View>
+
+
+
+
 
     
       </View>

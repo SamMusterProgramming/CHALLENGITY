@@ -175,7 +175,7 @@ import { addArenaPostComment,
 
     //viewing the post
     useEffect(()=>{
-    if(item.owner_id.toString() === user._id || !isVisible) return ; 
+    if(item.owner?._id?.toString() === user._id || !isVisible) return ; 
     const timer = setTimeout(()=>{
         registerView(item._id)
     },3000);

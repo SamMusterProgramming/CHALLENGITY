@@ -62,11 +62,11 @@ export function concatenateAndSortByDate(arr1, arr2, dateKey) {
     } else if (minutes < 60) {
       return  `${minutes} Min`;
     } else if (hours < 24) {
-      return `${hours} H`;
+      return `${hours} Hr`;
     } else if (days < 30) {
       return `${days} D `;
     } else if (months < 12) {
-      return `${months} M`;
+      return `${months} Mo`;
     } else {
       return `${years} Y`;
     }

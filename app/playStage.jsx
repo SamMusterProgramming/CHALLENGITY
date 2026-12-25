@@ -1,7 +1,7 @@
 
 import { View, useWindowDimensions } from 'react-native'
 import React, { useEffect,  useState } from 'react'
-import {  useLocalSearchParams } from 'expo-router';
+import {  router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGlobalContext } from '../context/GlobalProvider';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -10,6 +10,7 @@ import { useLoading } from '../context/loadingContext';
 import { getLikerEntry, getStageById, getVoterEntry, likeForContestant, toggleFavouriteStage, voteForContestant } from "../apiCalls/stages";
 import CentralContestantPlayer from '../components/playStage/performances/centralContestantPlayer';
 import ContestantsDisplayer from '../components/playStage/contestants/contestantsDisplayer';
+import BottomContestantDisplayer from '../components/playStage/contestants/bottomContestantDisplayer';
 import StageMenu from '../components/playStage/footer/stageMenu';
 import SidePostData from '../components/playStage/post/sidePostData';
 import PerformancePlayerSlot from '../components/playStage/performances/performancePlayerSlot';
@@ -21,6 +22,8 @@ import {
 import MyParticipation from '../components/playStage/participation/MyParticipation';
 import FeedModal from '../components/playStage/feeds/feeedModal';
 import { getUserTalent } from '../apiCalls/talents';
+import StageActionBar from '../components/playStage/contestants/menu/StageActionBar';
+import ContestantSelectorSheet from '../components/playStage/contestants/modal/ContestantSelectorSheet';
 
 
 export default function PlayStage() {
@@ -29,14 +32,13 @@ const {user ,
        favouriteStages , 
        openShare,
        setFavouriteStages , 
-       showActionConfirmation ,setUserTalents } = useGlobalContext()
+       showActionConfirmation ,setUserTalents , scale, spacing} = useGlobalContext()
 
 const { stage_id } =  useLocalSearchParams(); 
 const [stageData , setStageData] = useState(null)
 const [isLoading ,setIsLoading] = useState(true)
 const [isPlaying, setIsPlaying] = useState(false);
 const [isFavourite, setIsFavourite] = useState(false);
-
 
 const [displayComment,setDisplayComment] = useState(false)
 const [selectedContestant, setSelectedContestant] = useState(null); 
@@ -49,12 +51,16 @@ const [likerEntry , setLikerEntry] = useState(null)
 const [data,setData] = useState(null)
 const [selection , setSelection] = useState("stage")
 
-
 const [openFeedModal,setOpenFeedModal] = useState(false)
+const [refresh,setRefresh] = useState(false)
+
+const [menuOpen, setMenuOpen] = useState(false);
+const [selectorOpen, setSelectorOpen] = useState(false);
+
 const { showLoading, hideLoading } = useLoading();
 
 const SCREEN_HEIGHT = height - insets.top
-const MENU_HEIGHT =  SCREEN_HEIGHT / 3.8
+const MENU_HEIGHT =  spacing(185) // SCREEN_HEIGHT / 4.4
 const STAGE_HEIGHT = SCREEN_HEIGHT -  MENU_HEIGHT 
 const CARD_DIMENSION = (STAGE_HEIGHT) / 15
 
@@ -91,38 +97,59 @@ useEffect(() => {
 
 
 
+
 useEffect(() => {
   const updateData = async() =>{
-          if(!stageData) return ; 
-          const activeContestant =  
-                     stageData?.contestants?.find( contestant => contestant.user_id === user._id)
-                  || stageData?.contestants[0] || null;
-          if(!selectedContestant)  setSelectedContestant(activeContestant)
-          else {
-            const contestant = stageData.contestants.find( c => c._id === selectedContestant._id)
-            setSelectedContestant(contestant)
-          }
-          const d = []
-          stageData?.contestants.forEach((p , index) => {
-              d.push({...p,rank:index + 1})
-          })
-          setData([...d])  
-          const parti = d.find (p => p.user_id === user._id) || null
-          setUserParticipation(parti)
-
-          const voter = await getVoterEntry(stage_id , user._id)
-          setVoterEntry(voter)
-
-          const liker = await getLikerEntry(stage_id , user._id)
-          setLikerEntry(liker)
-
-          const isFavourite = favouriteStages.some(f => f._id.toString() === stageData._id.toString())  
-          setIsFavourite(isFavourite)
-
-          setIsLoading(false);
-          }
+    const activeContestant =  
+               stageData?.contestants?.find( contestant => contestant.user_id === user._id)
+            || stageData?.contestants[0] || null;
+    if(!selectedContestant)  setSelectedContestant(activeContestant)
+    else {
+      const contestant = stageData.contestants.find( c => c._id === selectedContestant._id)
+      setSelectedContestant(contestant)
+    }
+    const d = stageData?.contestants
+    // stageData?.contestants.forEach((p , index) => {
+    //     d.push({...p,rank:index + 1})
+    // })
+    setData([...stageData?.contestants])  
+    const parti = d.find (p => p.user_id === user._id) || null
+    setUserParticipation(parti)
+  
+    const voter = await getVoterEntry(stage_id , user._id)
+    setVoterEntry(voter)
+  
+    const liker = await getLikerEntry(stage_id , user._id)
+    setLikerEntry(liker)
+  
+    const isFavourite = favouriteStages.some(f => f._id.toString() === stageData._id.toString())  
+    setIsFavourite(isFavourite)
+    
+    setIsLoading(false);
+    }
+  if(!stageData) return ; 
   updateData()
-}, [stageData])
+}, [stageData ])
+
+
+useEffect(() => {
+  if(!refresh) return ; 
+  const updateData =  async() => {
+    try {
+      const stageData =  await getStageById(stage_id)
+      setStageData(stageData)
+    } catch (error) {
+      console.log("Error loading Stage:", error);
+    } 
+    finally {
+      setTimeout(() => {
+        setRefresh(false)
+      }, 1000);
+    }
+  }
+  updateData()
+}, [refresh])
+
 
 useEffect(() => {
     if(!stageData) return ;
@@ -138,64 +165,18 @@ const toggleFavourite  = async() => {
   await toggleFavouriteStage(user._id,{stage_id:stageData._id},setFavouriteStages)
 }
 
-const handleVote = async()=> {
+const handleVote = async(contestant = selectedContestant)=> {
   try {
 
-    if (!stage_id || !selectedContestant?._id) {
+    if (!stage_id || !contestant?._id) {
       console.log("Missing stageId or contestant ID");
       return;
     }
 
-    const res = await voteForContestant(
+    await voteForContestant(
       stage_id,
-      selectedContestant._id
+      contestant._id , setStageData
     );
-
-    const previousPostId = voterEntry?.post_id?.toString();
-    const currentPostId = selectedContestant._id.toString();
-
-    setStageData(prevStage => ({
-      ...prevStage,
-      contestants: prevStage.contestants.map(contestant => {
-        const contestantId = contestant._id.toString();
-    
-        // First vote: increment selected contestant
-        if (!previousPostId && contestantId === currentPostId) {
-          return {
-            ...contestant,
-            voteCount: (contestant.voteCount || 0) + 1,
-          };
-        }
-    
-        // Remove vote: decrement selected contestant
-        if (previousPostId === currentPostId && contestantId === currentPostId) {
-          return {
-            ...contestant,
-            voteCount: Math.max(0, (contestant.voteCount || 0) - 1),
-          };
-        }
-    
-        // Change vote: decrement previous contestant
-        if (previousPostId !== currentPostId && contestantId === previousPostId) {
-          return {
-            ...contestant,
-            voteCount: Math.max(0, (contestant.voteCount || 0) - 1),
-          };
-        }
-    
-        // Change vote: increment new contestant
-        if (previousPostId !== currentPostId && contestantId === currentPostId) {
-          return {
-            ...contestant,
-            voteCount: (contestant.voteCount || 0) + 1,
-          };
-        }
-    
-        return contestant;
-      }),
-    }));
-
-    // setVoterEntry(res);
    
   } catch (error) {
     console.error("Vote error:", error);
@@ -298,6 +279,7 @@ const confirmations = {
 const actionType = (type) => {
   const confirmation = confirmations[type];
   if (!confirmation) return;
+  // setIsPlaying(false)
   showActionConfirmation({
     title: "Confirm Action",
     message: confirmation.message,
@@ -307,8 +289,26 @@ const actionType = (type) => {
   });
 };
 
+// menu action
+const menuActionType = {
+  contestantSelector: () => setSelectorOpen(true),
+  myParticipation: () => {
+            setSelection("participation")
+            setMenuOpen(false)
+          },
+  backToStage: () => {
+              setSelection("stage")
+              setMenuOpen(false)
+            },
+  favouriteAction: () =>   (!isFavourite)? actionType("addFavourite"):actionType("removeFavourite"),  
+  shareStage: () => handleShare(),
+  refreshStage: () => setRefresh(true),
+  close: () => router.back(),
+};
 
-
+const handleMenuAction = (type) => {
+  menuActionType[type]?.();
+};
 
 useEffect(() => {
   let mounted = true;
@@ -406,6 +406,9 @@ useEffect(() => {
   };
 }, [stage_id, user._id]);
 
+useEffect(() => {
+  if(isPlaying) setMenuOpen(false)
+}, [isPlaying])
 
 
 
@@ -430,6 +433,9 @@ return (
         PlayerSlot={PerformancePlayerSlot}
         userPerformances = {userParticipation?.performances || []}
         height={height - insets.top}
+        setIsPlaying={setIsPlaying}
+        isPlaying={isPlaying}
+        setSelection = {setSelection}
       />
     ) : (
       <View className="flex-1 w-full h-full flex-row justify-center items-center bg-black">
@@ -451,6 +457,7 @@ return (
               width={width}
               height={height - insets.top}
               user={user}
+              menuOpen = {menuOpen}
             />
 
             <SidePostData
@@ -466,9 +473,9 @@ return (
               handleLike={handleLike}
               handleShare = {handleShare}
               height={4 * CARD_DIMENSION}
-              bottom={MENU_HEIGHT + height / 8}
+              bottom={MENU_HEIGHT + height / 6}
               setOpenFeedModal={setOpenFeedModal}
-              isPlaying={isPlaying}
+              isPlaying={isPlaying || menuOpen}
             />
 
             <ContestantsDisplayer
@@ -483,11 +490,12 @@ return (
               onPress = {handleVote}
               actionType= {actionType}
             />
-             <ContestantsDisplayer
+
+             <BottomContestantDisplayer
               show={isPlaying}
               contestants={data}
               setSelectedContestant={setSelectedContestant}
-              position='B'
+              position ='B'
               selectedContestant={selectedContestant}
               voterEntry={voterEntry}
               setVoterEntry={setVoterEntry}
@@ -498,17 +506,7 @@ return (
           </View>
         )}
 
-        {!isPlaying && (
-          <StageMenu
-            height={MENU_HEIGHT}
-            width={width}
-            actionType={actionType}
-            isFavourite={isFavourite}
-            stage={stageData}
-            setStageData={setStageData}
-            setOpenParticipationModal={() => setSelection("participation")}
-          />
-        )}
+          
 
         {openFeedModal && (
         <FeedModal
@@ -518,11 +516,63 @@ return (
           user = {user}
           height={height - MENU_HEIGHT}
           onClose={() => setOpenFeedModal(false)}
-
         />
         )}
+
         </View>
-    )}
+      )}
+
+       {/* BOTTOM SHEET */}
+       {selectorOpen && (
+        <ContestantSelectorSheet
+          visible={selectorOpen}
+          contestants = {data}
+          selectedContestant={selectedContestant}
+          voterEntry={voterEntry}
+          onSelect={contestant => {
+            setSelectedContestant(contestant);
+            setMenuOpen(false)
+            setSelection("stage")
+          }}
+          onVoteSelect={(contestant) => {
+              setSelectedContestant(contestant);
+              handleVote(contestant);
+              setSelection("stage")
+              setSelectorOpen(false)
+          }}
+          onClose={() => setSelectorOpen(false)}
+        />
+        )}
+
+      <StageActionBar
+          isPlaying={!menuOpen}
+          isFavourite={isFavourite}
+          refresh = {refresh}
+          insets={insets}
+          MENU_HEIGHT={MENU_HEIGHT}
+          scale={scale}
+          spacing={spacing}
+          menuOpen = {menuOpen} 
+          setMenuOpen = {setMenuOpen}
+          handleMenuAction = {handleMenuAction}
+        />
+
+        {!isPlaying && (
+          <StageMenu
+            height={MENU_HEIGHT}
+            width={width}
+            actionType={actionType}
+            refresh = {refresh}
+            setRefresh = {setRefresh}
+            selection = {selection}
+            isFavourite={isFavourite}
+            stage={stageData}
+            setStageData={setStageData}
+            setOpenParticipationModal={() => setSelection("participation")}
+            menuOpen = {menuOpen} 
+            setMenuOpen = {setMenuOpen}
+          />
+        )}
 
   </View>
 )

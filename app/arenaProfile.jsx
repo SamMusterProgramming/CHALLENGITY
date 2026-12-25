@@ -433,10 +433,14 @@ export default function ArenaPage() {
 
       const posts = (arena.posts ?? []).map((p) => ({
         ...p,
+        arena: {
         arenaName: arena.arenaName,
         talentType: arena.talentType,
         region: arena.region,
         profileImage: arena.profileImage,
+        },owner : {
+          
+        }
       }));
 
       const selected = posts.find(

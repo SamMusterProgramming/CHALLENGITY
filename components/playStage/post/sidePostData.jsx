@@ -29,13 +29,13 @@ export default function SidePostData({  user,
   const sidebarAnimation = useRef(new Animated.Value( show ? 0 :  width )).current;
   const horizontalAnimation = useRef(new Animated.Value(0)).current;
 
-useEffect(() => {
-  Animated.timing(horizontalAnimation, {
-    toValue: isPlaying ? width + 100 : 0,
-    duration: 400,
-    useNativeDriver: true,
-  }).start();
-}, [isPlaying, width]);
+  useEffect(() => {
+    Animated.timing(horizontalAnimation, {
+      toValue: isPlaying ? width + 100 : 0,
+      duration: 400,
+      useNativeDriver: true,
+    }).start();
+  }, [isPlaying, width]);
 
   useEffect(() => {
     Animated.timing(sidebarAnimation, {
@@ -45,33 +45,19 @@ useEffect(() => {
       useNativeDriver: true,
     }).start();
   }, [show]);
-
-
-//   useEffect(() => {
-//    Animated.timing(verticalAnimation, {
-//     //  toValue: isPlaying ? bottom - height/4 : 0, 
-//      duration: 400,
-//      useNativeDriver: true,
-//    }).start();
-//  }, [isPlaying]);
-
-
-
-
-
-
    
-   if(!show || ! selectedContestant) return null ;
+  if(!show || ! selectedContestant) return null ;
  
   return (
  
           <Animated.View
-             className = " absolute px- 4 flex-row justify-start gap-2 items-end  "
+             className = " absolute  flex-row justify-between  items-center  "
              style={[
                {
                   opacity:1,
-                  bottom: bottom ,
-                  right:0,
+                  top: scale(105) ,
+                  left:scale(40),
+                  right : scale(40)
                }
                , 
                { transform: [{ translateX: horizontalAnimation }] }]}>
@@ -81,8 +67,8 @@ useEffect(() => {
                           colors={[
                             "rgba(0,0,0,0.25)",
                             "rgba(0,0,0,0.25)",
-                            "rgba(0,0,0,0.15)",
-                            "transparent",
+                            "rgba(0,0,0,0.25)",
+                            "rgba(0,0,0,0.25)",
                           ]}
                           locations={[0, 0.4, 0.75, 1]}
                           start={{ x: 1, y: 0.5 }}
@@ -90,14 +76,14 @@ useEffect(() => {
                           style={{
                             position: "absolute",
                             right: 0,
-                            top: -10,
-                            bottom: -height * 0.04,
-                            width: scale(40),
+                            top: 0,
+                            bottom: 0,
+                            width: "100%",
                             borderRadius : scale(18)
                           }}
                         />
                         <View
-                        className ="flex- 1 bg -white flex-col gap-8 rounded-md  justify-evenly items-center">
+                        className ="flex-1 self- center flex-row px-6 rounded-md  justify-between items-center">
                            
                             <LikeButton
                                width = {width} height={height}

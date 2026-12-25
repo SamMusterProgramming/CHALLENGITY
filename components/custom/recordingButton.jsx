@@ -103,20 +103,20 @@ import React, {
                 scale: pulseAnim,
               },
             ],
-            shadowColor: "#D4AF37",
-            shadowOpacity: glowAnim,
-            shadowRadius: 24,
-            shadowOffset: {
-              width: 0,
-              height: 0,
-            },
-            elevation: 12,
+            // shadowColor: "#D4AF37",
+            // shadowOpacity: glowAnim,
+            // shadowRadius: 24,
+            // shadowOffset: {
+            //   width: 0,
+            //   height: 0,
+            // },
+            // elevation: 12,
           }}
         >
           <View
             style={{
-              width: width * 0.15,
-              height: width * 0.15,
+              // width: width * 0.15,
+              // height: width * 0.15,
               borderRadius: 999,
               backgroundColor: "#0A0A0A",
               borderWidth: 1,

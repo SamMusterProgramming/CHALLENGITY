@@ -1,4 +1,3 @@
-
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Svg, {
@@ -9,7 +8,6 @@ import Svg, {
 } from "react-native-svg";
 
 const GOLD = "rgb(212,175,30)";
-
 
 // ─────────────────────────────────────────────
 // SEARCH
@@ -29,6 +27,7 @@ export const SearchIcon = ({ size = 34, color = GOLD }) => {
         r="11.5"
         stroke={color}
         strokeWidth="2.2"
+        vectorEffect="non-scaling-stroke"
       />
 
       <Path
@@ -36,11 +35,11 @@ export const SearchIcon = ({ size = 34, color = GOLD }) => {
         stroke={color}
         strokeWidth="2.2"
         strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
       />
     </Svg>
   );
 };
-
 
 // ─────────────────────────────────────────────
 // FOLLOWING — two thin outlined people

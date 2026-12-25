@@ -45,6 +45,7 @@ import { voteForContestant } from "../../../apiCalls/stages";
     selectedContestant,
     setSelectedContestant,
     scrollToIndex,
+    menuOpen,
     volume = 1,
   }) {
     const flatList = useRef(null);
@@ -287,7 +288,7 @@ import { voteForContestant } from "../../../apiCalls/stages";
                 )}
   
                 {!isPlaying && (
-                  <LinearGradient
+                <LinearGradient
                     pointerEvents="none"
                     colors={["transparent", "rgba(0,0,0,1)"]}
                     style={{
@@ -295,11 +296,33 @@ import { voteForContestant } from "../../../apiCalls/stages";
                       bottom: 0,
                       alignSelf: "center",
                       width,
-                      height: height / 1.1,
+                      height: height / 1,
                       borderRadius: 0,
                     }}
-                  />
+                />
                 )}
+                  
+                {!isPlaying && (
+                <LinearGradient
+                    colors={[
+                      "rgba(0, 0, 0, 0.95)",
+                      "rgba(0, 0, 0, 0.85)",
+                      "rgba(0, 0, 0, 0.45)",
+                      "rgba(0, 0, 0, 0)",
+                    ]}
+                    locations={[0, 0.35, 0.65, 1]}
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: height/3,
+                      zIndex: 20,
+                    }}
+                    pointerEvents="none"
+                />
+                )}
+
   
                 {/* PLAY / PAUSE */}
                 {active && (
@@ -343,23 +366,17 @@ import { voteForContestant } from "../../../apiCalls/stages";
         />
   
         {/* PERFORMANCE INFORMATION */}
-        {activePerformance && !isPlaying && (
+        {activePerformance && !isPlaying && !menuOpen &&(
           <View
             pointerEvents="box-none"
             style={{
               position: "absolute",
-              bottom: height / 3.3,
+              bottom: scale(190),
               left: 22,
               right: 22,
               zIndex: 50,
             }}
           >
-            <View
-            className ="flex-row z-50 justify-between items-center">
-                
-              
-
-            </View>
   
             <View
               style={{
@@ -367,20 +384,12 @@ import { voteForContestant } from "../../../apiCalls/stages";
               }}
               className="flex-row justify-between items-center"
             >
-              <View className="flex-row gap-2">
-                <Text
-                  style={{
-                    color: "#c0c0c0",
-                    fontSize: scale(9),
-                  }}
-                >
-                  Performances
-                </Text>
-  
+              <View className="w-[20%] flex-row gap-2">
                 <Text
                   style={{
                     color: "white",
-                    fontSize: scale(10),
+                    fontSize: scale(8.5),
+                    fontWeight : "900"
                   }}
                 >
                   {safeActiveIndex + 1} OF {total}
@@ -409,8 +418,8 @@ import { voteForContestant } from "../../../apiCalls/stages";
                       }}
                       hitSlop={8}
                       style={{
-                        width: active ? 10 : 6,
-                        height: 6,
+                        width: active ? 7 : 7,
+                        height: 7,
                         borderRadius: 10,
                         backgroundColor: active
                           ? COLORS.gold
@@ -421,8 +430,8 @@ import { voteForContestant } from "../../../apiCalls/stages";
                 })}
               </View>
   
-              <View className="flex-row gap-2">
-                <Text
+              <View className="flex-row w-[20%] justify-end gap- 2">
+                {/* <Text
                   style={{
                     color: COLORS.muted,
                     fontSize: 10,
@@ -433,14 +442,15 @@ import { voteForContestant } from "../../../apiCalls/stages";
                     : safeActiveIndex === 0
                     ? " · Latest"
                     : " · Previous "}
-                </Text>
+                </Text> */}
   
                 <Text
                   style={{
                     color: COLORS.white,
-                    fontSize: 11,
-                    fontWeight: "600",
+                    fontSize: scale(8.5),
+                    fontWeight : "900"
                   }}
+                  className = "uppercase"
                 >
                   {activePerformance.date
                     ? `${getTimeLapse(activePerformance.date)} ago`

@@ -12,8 +12,6 @@ export default function IdentityHero({
   const { spacing } = useGlobalContext();
 
   const coverImage =
-    user?.cover_img ||
-    user?.coverImage?.url ||
     user?.coverImage?.publicUrl;
 
   return (

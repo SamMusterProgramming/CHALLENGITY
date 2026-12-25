@@ -330,7 +330,7 @@ export default function DiscoveryPage({ onScroll }) {
             ItemSeparatorComponent={() => (
               <View
                 style={{
-                  paddingVertical: spacing(16),
+                  paddingVertical: spacing(6),
                   width: "90%",
                 }}
               />

@@ -197,7 +197,8 @@ const COLORS = {
             "Some changes weren't submitted",
             `We couldn't submit your ${failedNames}. Your remaining selections are preserved so you can retry.`
           );
-        } else {
+        } 
+        else {
           Alert.alert(
             "Changes submitted",
             "Your selected images have been added to the upload queue."

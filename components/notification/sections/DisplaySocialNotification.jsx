@@ -1,376 +1,659 @@
-import React, { useEffect, useState } from 'react';
-import { 
-  View, Text, Image, TouchableOpacity, useWindowDimensions 
-} from 'react-native';
-import { router } from 'expo-router';
-import { useGlobalContext } from '../../../context/GlobalProvider';
-import { acceptFriendRequest, deleteUserNotification, getNotificationByUser, getUserById, removeFriendRequest, updateNotificationByUser } from '../../../apiCalls';
-import { countries, stageIcons } from '../../../utilities/TypeData';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  Image,
+  Pressable,
+} from "react-native";
+import Svg, {
+  Path,
+  Defs,
+  LinearGradient,
+  Stop,
+} from "react-native-svg";
+import { router } from "expo-router";
+import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 
+import { useGlobalContext } from "../../../context/GlobalProvider";
+import { countries } from "../../../utilities/TypeData";
 
-export default function DisplaySocialNotification({ notification, setNotifications, user }) {
+import {
+  deleteUserNotification,
+  getNotificationByUser,
+  updateNotificationByUser,
+} from "../../../apiCalls/notifications";
 
-  const { width, height } = useWindowDimensions();
-  const { userFriendData, setUserFriendData  } = useGlobalContext();
+import {
+  acceptFriendRequest,
+  removeFriendRequest,
+} from "../../../apiCalls/user";
+
+const GOLD = "#E8B95A";
+const BRIGHT_GOLD = "#FFE3A3";
+const MUTED = "#A0A0A6";
+
+export default function DisplaySocialNotification({
+  notification,
+  setNotifications,
+  user,
+}) {
+  const {
+    userFriendData,
+    setUserFriendData,
+    scale,
+    userFriends,
+    setUserFriends,
+    setUserFriendRequestsReceived,
+  } = useGlobalContext();
+
   const [isRead, setIsRead] = useState(notification.is_read);
-  const [showDelete, setShowDelete] = useState(false);
   const [not, setNot] = useState(null);
-  const [profile , setProfile] = useState(null)
 
-  // Animate layout changes
-  const toggleDelete = () => {
-    setShowDelete(!showDelete);
-    
-  };
+  const s = (value) =>
+    typeof scale === "function" ? scale(value) : value;
 
-  const markAsRead = () => {
-    if (!isRead) {
-      setIsRead(true);
-      updateNotificationByUser(notification._id, setNot);
-    }
-  };
+  const metadata = notification.metadata || {};
+  const presentation = notification.presentation || {};
+
+  const region = countries.find(
+    (country) => country.code === metadata.sender_region
+  );
+
+  const imageUri =
+    presentation.image ||
+    user?.profileImage?.publicUrl ||
+    null;
 
   useEffect(() => {
-     if(not){
-      getNotificationByUser(user._id, setNotifications);
-      setNot(null)
-     }
-  }, [not])
-  
+    setIsRead(notification.is_read);
+  }, [notification.is_read]);
+
+  // REFRESH NOTIFICATIONS
+  useEffect(() => {
+    if (!user?._id) return;
+
+    getNotificationByUser(user._id, setNotifications);
+
+    if (not) setNot(null);
+  }, [not, userFriends]);
+
+  // MARK AS READ
+  const markAsRead = () => {
+    if (isRead) return;
+
+    setIsRead(true);
+    updateNotificationByUser(notification._id, setNot);
+  };
+
+  // DELETE NOTIFICATION
+  const deleteNotification = () => {
+    deleteUserNotification(notification._id, setNot);
+
+    setNotifications((previous) =>
+      previous.filter((item) => item._id !== notification._id)
+    );
+  };
+
+  // NOTIFICATION ACTION
   const handleAction = () => {
     markAsRead();
+
     switch (notification.type) {
-      case 'followers':
+      case "followers":
+      case "friend_request_accepted":
+      case "friend_request_accepted_byou":
+      case "friend_request":
         router.push({
-          pathname: 'FSinstantChallengeDisplayer',
-          params: { challenge_id: notification.content.challenge_id }
+          pathname: "/ProfileScreen",
+          params: {
+            profile_id: notification.sender_id,
+            arena_id: null,
+          },
         });
         break;
-      case 'friend_request_accepted':
-            getUserById(notification.sender_id , setProfile)
-            break;
-      case 'friend_request_accepted_byou':
-            getUserById(notification.sender_id , setProfile)
-            break;
-      case 'friend_request':
-            getUserById(notification.sender_id , setProfile)
+
       default:
         break;
     }
   };
 
-  useEffect(() => {
-    if(!profile) return ;
-    router.push({
-        pathname: "/ProfileScreen",
-        params: {
-          userProfile: JSON.stringify(
-            profile
-          ),
-          arena_id : null // selectedArena._id
-        },
-    });
-  }, [profile])
-  
-
-  const deleteNotification = () => {
-    deleteUserNotification(notification._id, setNot);
-    setNotifications(prev => prev.filter(n => n._id !== notification._id));
+  // ACCEPT FRIEND REQUEST
+  const acceptFRequest = async () => {
+    await acceptFriendRequest(
+      notification.sender_id,
+      user._id,
+      setUserFriends,
+      setUserFriendRequestsReceived
+    );
   };
 
-  useEffect(() => {
-    if (showDelete) {
-      const timer = setTimeout(() => setShowDelete(false), 5000); // hide after 5s
-      return () => clearTimeout(timer);
-    }
-  }, [showDelete]);
+  // DECLINE FRIEND REQUEST
+  const denyFriendRequest = () => {
+    markAsRead();
 
-  const acceptFRequest =()=>{
-    const rawBody ={
-      user_id:user._id,
-      _id:notification._id
-    }
-    acceptFriendRequest(notification.sender_id,rawBody,setUserFriendData)
-  }
+    const rawBody = {
+      _id: notification.sender_id,
+    };
 
-  const denyFriendRequest =()=>{
-    markAsRead() ;
-    const rawBody ={
-      _id:notification.sender_id,
-    }
-    removeFriendRequest(user._id,rawBody,setUserFriendData)
-  }
+    removeFriendRequest(
+      user._id,
+      rawBody,
+      setUserFriendData
+    );
+  };
 
-  useEffect(() => {
-    getNotificationByUser(user._id,setNotifications)
-  }, [not,userFriendData])
+  // --------------------------------------------------
+  // VISUAL STATE — SAME AS ARENA / STAGE
+  // --------------------------------------------------
 
+  const current = isRead
+    ? {
+        background: "#202025",
+        border: "rgba(160,160,166,0.18)",
+        title: "#B8B8BE",
+        subtitle: "#85858D",
+        message: "#9999A1",
+        accent: "#92939D",
+        curve: "#777781",
+        shadow: "#000000",
+        iconBackground: "#292930",
+        iconBorder: "rgba(160,160,166,0.2)",
+        glow: 0,
+      }
+    : {
+        background: "#211B15",
+        border: "rgba(232,185,90,0.42)",
+        title: "#FFE3A3",
+        subtitle: "#D0B77F",
+        message: "#D0C2AA",
+        accent: GOLD,
+        curve: BRIGHT_GOLD,
+        shadow: "#A87535",
+        iconBackground: "rgba(232,185,90,0.09)",
+        iconBorder: "rgba(232,185,90,0.48)",
+        glow: 0.24,
+      };
+
+  const gradientId = `socialNotification-${String(
+    notification?._id || "item"
+  ).replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
+  // --------------------------------------------------
+  // SVG NOTIFICATION DESIGN — SAME AS ARENA / STAGE
+  // --------------------------------------------------
+
+  const NotificationDecoration = () => (
+    <Svg
+      width="100%"
+      height="100%"
+      viewBox="0 0 400 120"
+      preserveAspectRatio="none"
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+      }}
+    >
+      <Defs>
+        <LinearGradient
+          id={`${gradientId}-base`}
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="1"
+        >
+          <Stop
+            offset="0"
+            stopColor={isRead ? "#303038" : "#302E35"}
+          />
+          <Stop
+            offset="0.48"
+            stopColor={current.background}
+          />
+          <Stop
+            offset="1"
+            stopColor={isRead ? "#19191E" : "#171411"}
+          />
+        </LinearGradient>
+
+        <LinearGradient
+          id={`${gradientId}-shine`}
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="1"
+        >
+          <Stop
+            offset="0"
+            stopColor="#FFFFFF"
+            stopOpacity={isRead ? "0.035" : "0.11"}
+          />
+          <Stop
+            offset="0.45"
+            stopColor="#FFFFFF"
+            stopOpacity={isRead ? "0.008" : "0.025"}
+          />
+          <Stop
+            offset="1"
+            stopColor="#FFFFFF"
+            stopOpacity="0"
+          />
+        </LinearGradient>
+
+        <LinearGradient
+          id={`${gradientId}-selected`}
+          x1="0"
+          y1="0"
+          x2="1"
+          y2="1"
+        >
+          <Stop
+            offset="0"
+            stopColor="#75552E"
+            stopOpacity={isRead ? "0.08" : "1"}
+          />
+          <Stop
+            offset="0.45"
+            stopColor="#332416"
+            stopOpacity={isRead ? "0.04" : "1"}
+          />
+          <Stop
+            offset="1"
+            stopColor="#171411"
+            stopOpacity={isRead ? "0.02" : "1"}
+          />
+        </LinearGradient>
+
+        <LinearGradient
+          id={`${gradientId}-edge`}
+          x1="0"
+          y1="0"
+          x2="1"
+          y2="1"
+        >
+          <Stop offset="0" stopColor="#FFF0C2" />
+          <Stop offset="0.25" stopColor="#FFD77F" />
+          <Stop offset="0.58" stopColor="#C58A3D" />
+          <Stop offset="0.85" stopColor="#FFE4A0" />
+          <Stop offset="1" stopColor="#B77A32" />
+        </LinearGradient>
+
+        <LinearGradient
+          id={`${gradientId}-trail`}
+          x1="0"
+          y1="0"
+          x2="1"
+          y2="0"
+        >
+          <Stop
+            offset="0"
+            stopColor={current.curve}
+            stopOpacity="0"
+          />
+          <Stop
+            offset="0.35"
+            stopColor={current.curve}
+            stopOpacity={isRead ? "0.12" : "0.65"}
+          />
+          <Stop
+            offset="0.78"
+            stopColor={current.curve}
+            stopOpacity={isRead ? "0.2" : "0.9"}
+          />
+          <Stop
+            offset="1"
+            stopColor={current.curve}
+            stopOpacity={isRead ? "0.08" : "0.4"}
+          />
+        </LinearGradient>
+      </Defs>
+
+      <Path
+        d="M0 0H400V120H0Z"
+        fill={`url(#${gradientId}-base)`}
+      />
+
+      <Path
+        d="M0 0H400V120H0Z"
+        fill={`url(#${gradientId}-shine)`}
+      />
+    </Svg>
+  );
+
+  // --------------------------------------------------
+  // UI
+  // --------------------------------------------------
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      onPress={handleAction}
-      style ={{
+    <View
+      style={{
+        marginHorizontal: s(8),
+        marginBottom: s(9),
+        position: "relative",
       }}
-      className={`mx-1 mb-4 rounded-xl z-50  border overflow-hidden ${
-        isRead
-          ? "bg-[#111111] border-white/5"
-          : "bg-[#17120A] border-[#F4C542]/25"
-      }`}
+    >
+      <View
+        style={{
+          borderRadius: s(19),
+          borderWidth: 1,
+          borderColor: current.border,
+          backgroundColor: current.background,
+          overflow: "hidden",
+          shadowColor: current.shadow,
+          shadowOpacity: current.glow,
+          shadowRadius: s(9),
+          shadowOffset: {
+            width: 0,
+            height: s(3),
+          },
+          elevation: isRead ? 0 : 3,
+        }}
       >
-      {/* Gold Accent */}
-      {!isRead && (
-        <View className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#F4C542]" />
-      )}
-      {!isRead && (
-        <View className="absolute left -0 top-0 bott om-0 w-[100%] h-[3px] bg-[#F4C542]" />
-      )}
-      
-      <View className="flex-row items-center px-4 py-4">
-         {/* Thumbnail */}
-         <View className="ml- 4">
-          <Image
-            source={{
-              uri:
-                notification.presentation.image ||
-                user.profileImage.publicUrl,
-            }}
-            resizeMode="cover"
-            className="w-20 h-20 rounded-full border border-[#F4C542]/20"
-          />
-        </View>
-       
-        {/* Content */}
-        <View className="flex-1 h-20 ml-4">
-  
-          <View className="flex-row items-center">
-            
-            <Text
-              numberOfLines={1}
-              className="text-white font-extrabold mr-4"
-              style={{
-                fontSize: width / 27,
-              }}
-            >
-              {notification.metadata.sender_name} 
-            </Text>
-            {!isRead && (
-              <View className="flex-row ml-4 rounded-full b g-[#F4C542]" >
-                 <View className="w-2 h-2 ml-4 rounded-full bg-[#F4C542]" />
-                 <Text
-                    numberOfLines={1}
-                    className="text-white pb-2  font-extrabold ml-2"
-                    style={{
-                        fontSize: width / 47,
-                    }}
-                    >
-                              New
-                  </Text>
-              </View>
-            )}
-            {/* <Text
-              style={{
-                fontSize: width / 32,
-              }}
-            >
-              {stageIcons[notification.metadata.stageName]}
-            </Text> */}
-          </View>
-  
-          <Text
-            className="text-[#F4C542] font-bold mt-2"
+        <NotificationDecoration />
+
+        {/* TOP REFLECTION */}
+
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: s(15),
+            right: s(15),
+            height: 1,
+            backgroundColor: isRead
+              ? "rgba(255,255,255,0.035)"
+              : "rgba(255,240,194,0.24)",
+          }}
+        />
+
+        {/* NOTIFICATION CONTENT */}
+
+        <View
+          style={{
+            minHeight: s(87),
+            flexDirection: "row",
+            alignItems: "center",
+            paddingLeft: s(12),
+            paddingRight: s(8),
+            paddingVertical: s(10),
+          }}
+        >
+          <Pressable
+            onPress={handleAction}
+            className="flex-1 flex-row items-center"
             style={{
-              fontSize: width / 32,
+              minWidth: 0,
             }}
           >
-            {
-              countries.find(
-                c =>
-                  c.code ===
-                  notification.metadata.sender_region
-              )?.name || "united states"
-            }
-           {" "}
-           {
-              countries.find(
-                c =>
-                  c.code ===
-                  notification.metadata.sender_region
-              )?.flag || countries.find(
-                c =>
-                  c.code === 'US'
-              )?.flag
-            }
-          </Text>
-  
-          <Text
-            numberOfLines={2}
-            className="text-zinc-300 mt-auto"
-            style={{
-              fontSize: width / 36,
-              lineHeight: 19,
-            }}
-          >
-            {notification.presentation.text}
-          </Text>
+            {/* PROFILE IMAGE */}
 
-
-          <TouchableOpacity
-                  onPress={toggleDelete}
+            <View
+              style={{
+                position: "relative",
+                width: s(59),
+                height: s(59),
+                borderRadius: s(999),
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: current.iconBackground,
+                borderWidth: 1,
+                borderColor: current.iconBorder,
+                shadowColor: current.accent,
+                shadowOpacity: current.glow,
+                shadowRadius: s(6),
+                shadowOffset: {
+                  width: 0,
+                  height: 0,
+                },
+              }}
+            >
+              {imageUri ? (
+                <Image
+                  source={{ uri: imageUri }}
+                  resizeMode="cover"
                   style={{
-                    // width: width/18,
-                    // height: width/18,
-                    // borderRadius: 999,
-                    justifyContent:
-                      "center",
-                    alignItems:
-                      "center",
-                    // backgroundColor:
-                    //   "#1d1d1d",
+                    width: s(55),
+                    height: s(55),
+                    borderRadius: s(999),
+                    backgroundColor: "#292D32",
                   }}
-                  className ="p-4 absolute -top-4 -right-4"
-                >
-                  <MaterialCommunityIcons
-                    name="menu"
-                    size={22}
-                    color="#F4C542"
-                  />
-            </TouchableOpacity>
-       
-            
-              {/* FLOATING MENU */}
-              {showDelete && (
-                  <View
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      right: 32,
-                      // width: width -153,
-                      backgroundColor:
-                        "#161616",
-                      borderRadius: 5,
-                      borderWidth: 1,
-                      borderColor:
-                        "#2d2d2d",
-                      overflow: "hidden",
-                      zIndex: 1,
-                      shadowColor: "#000",
-                      shadowOffset: {
-                        width: 0,
-                        height: 6,
-                      },
-                      shadowOpacity: 0.3,
-                      shadowRadius: 10,
-                      elevation: 12,
-                      zIndex: 1,
-               
-                    }}
-                    className = "py-2"
-                  >
-                    {/* MARK READ */}
-                    <TouchableOpacity
-                      onPress={() => {
-                        markAsRead();
-                        setShowDelete(false);
-                      }}
-                      style={{
-                        paddingVertical: 7,
-                        paddingHorizontal: 14,
-                        zIndex: 1,
-                      }}
-                      className = "px-6"
-                    >
-                      <Text
-                        style={{
-                          color: "#fff",
-                          fontWeight: "600",
-                          fontSize:width/34
-                        }}
-                      >
-                        ✓ Mark as Read
-                      </Text>
-                    </TouchableOpacity>
-                    <View
-                      style={{
-                        height: 1,
-                        backgroundColor:
-                          "#2d2d2d",
-                      }}
-                    />
-                    <View
-                      style={{
-                        height: 1,
-                        backgroundColor:
-                          "#2d2d2d",
-                      }}
-                    />
-  
-                    {/* DELETE */}
-                    <TouchableOpacity
-                      onPress={() => {
-                        setShowDelete(false);
-                        deleteNotification();
-                      }}
-                      style={{
-                        paddingVertical: 7,
-                        paddingHorizontal: 14,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: "#f87171",
-                          fontWeight: "700",
-                          fontSize:width/34
-                        }}
-                      >
-                        🗑 Delete
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-           
-        </View>
-            
-      </View>
-
-      {notification.type == "friend_request" && (
-      <View className="flex-row items-center mt-4 mb-4 px-4">
-            <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={acceptFRequest}
-            className="flex-row flex-1 h-10 rounded-xl bg-[#F4C542] items-center justify-center"
-            >
-                <Ionicons
-                    name="checkmark"
-                    size={18}
-                    color="#000"
                 />
-                <Text className="ml-2 text-black font-bold">
-                    Accept
-                </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={denyFriendRequest}
-            className="flex-row flex-1 h-10 ml-3 rounded-xl bg-[#171717] border border-white/10 items-center justify-center"
+              ) : (
+                <MaterialCommunityIcons
+                  name="account"
+                  size={s(25)}
+                  color={current.accent}
+                />
+              )}
+
+              {/* UNREAD INDICATOR */}
+
+              {/* {!isRead && (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: -s(4),
+                    right: -s(4),
+                    width: s(10),
+                    height: s(10),
+                    borderRadius: s(5),
+                    backgroundColor: GOLD,
+                    borderWidth: 1.5,
+                    borderColor: "#211B15",
+                    shadowColor: GOLD,
+                    shadowOpacity: 0.8,
+                    shadowRadius: s(5),
+                    elevation: 3,
+                  }}
+                />
+              )} */}
+            </View>
+
+            {/* NOTIFICATION INFORMATION */}
+
+            <View
+              style={{
+                flex: 1,
+                minWidth: 0,
+                marginLeft: s(14),
+                paddingRight: s(5),
+                justifyContent: "center",
+              }}
             >
-            <Ionicons
+              {/* TITLE */}
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                }}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: current.title,
+                    fontSize: s(12),
+                    fontWeight: "800",
+                    letterSpacing: 0.15,
+                    flexShrink: 1,
+                  }}
+                >
+                  {metadata.sender_name || "Someone"}
+                </Text>
+
+                <MaterialCommunityIcons
+                  name="account-multiple-outline"
+                  size={s(13)}
+                  color={current.accent}
+                  style={{
+                    marginLeft: s(6),
+                  }}
+                />
+              </View>
+
+              {/* REGION */}
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  marginTop: s(4),
+                }}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: current.subtitle,
+                    fontSize: s(10),
+                    fontWeight: "600",
+                  }}
+                >
+                  {region?.name || "United States"}
+                  {" "}
+                  {region?.flag ||
+                    countries.find(
+                      (country) => country.code === "US"
+                    )?.flag}
+                </Text>
+              </View>
+
+              {/* MESSAGE */}
+
+              <Text
+                numberOfLines={2}
+                style={{
+                  color: current.message,
+                  fontSize: s(10.5),
+                  lineHeight: s(14),
+                  marginTop: s(5),
+                  opacity: isRead ? 0.72 : 0.95,
+                }}
+              >
+                {presentation.text || "New social activity"}
+              </Text>
+            </View>
+          </Pressable>
+
+          {/* DELETE ACTION */}
+
+          <Pressable
+            onPress={deleteNotification}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Delete notification"
+            style={{
+              width: s(56),
+              height: s(40),
+              alignItems: "center",
+              justifyContent: "center",
+              marginLeft: s(3),
+              borderLeftWidth: 1,
+              borderLeftColor: isRead
+                ? "rgba(160,160,166,0.12)"
+                : "rgba(255,228,160,0.16)",
+            }}
+          >
+            <View
+              style={{
+                width: s(29),
+                height: s(29),
+                borderRadius: s(10),
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: isRead
+                  ? "rgba(160,160,166,0.07)"
+                  : "rgba(232,185,90,0.09)",
+                borderWidth: 1,
+                borderColor: isRead
+                  ? "rgba(160,160,166,0.16)"
+                  : "rgba(232,185,90,0.22)",
+              }}
+            >
+              <MaterialCommunityIcons
+                name="trash-can-outline"
+                size={s(16)}
+                color={isRead ? MUTED : BRIGHT_GOLD}
+              />
+            </View>
+          </Pressable>
+        </View>
+
+        {/* FRIEND REQUEST ACTIONS */}
+
+        {notification.type === "friend_request" && (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              paddingHorizontal: s(12),
+              paddingBottom: s(11),
+              gap: s(9),
+            }}
+          >
+            <Pressable
+              onPress={acceptFRequest}
+              accessibilityRole="button"
+              accessibilityLabel="Accept friend request"
+              className="flex-1 flex-row items-center justify-center rounded-xl"
+              style={{
+                height: s(36),
+                backgroundColor: "rgba(232,185,90,0.18)",
+                borderWidth: 1,
+                borderColor: "rgba(232,185,90,0.45)",
+              }}
+            >
+              <Ionicons
+                name="checkmark"
+                size={s(17)}
+                color={GOLD}
+              />
+
+              <Text
+                style={{
+                  color: "#FFF0CD",
+                  fontSize: s(11),
+                  fontWeight: "700",
+                  marginLeft: s(5),
+                }}
+              >
+                Accept
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={denyFriendRequest}
+              accessibilityRole="button"
+              accessibilityLabel="Decline friend request"
+              className="flex-1 flex-row items-center justify-center rounded-xl"
+              style={{
+                height: s(36),
+                backgroundColor: "rgba(255,255,255,0.035)",
+                borderWidth: 1,
+                borderColor: "rgba(255,255,255,0.10)",
+              }}
+            >
+              <Ionicons
                 name="close"
-                size={18}
-                color="#fff"
-            />
-            <Text className="ml-2 text-white font-semibold">
+                size={s(17)}
+                color="#D0CFD2"
+              />
+
+              <Text
+                style={{
+                  color: "#D0CFD2",
+                  fontSize: s(11),
+                  fontWeight: "600",
+                  marginLeft: s(5),
+                }}
+              >
                 Decline
-            </Text>
-            </TouchableOpacity>
+              </Text>
+            </Pressable>
+          </View>
+        )}
       </View>
-      )}
-         {!isRead && (
-              <View className="absolute bottom-4 right-6 w-2 h-2 rounded-full bg-[#F4C542]" />
-            )}
-     
-    </TouchableOpacity>
+    </View>
   );
 }

@@ -1,22 +1,29 @@
+
+import React, { useEffect, useState, useMemo } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
-  useWindowDimensions,
   Pressable,
 } from "react-native";
-import React, { useEffect, useState, useMemo } from "react";
-import { useGlobalContext } from "../../context/GlobalProvider";
-// import {
-//   acceptFriendRequest,
-//   friendRequest,
-//   getFriendshipStatus,
-//   getNotificationByUser,
-//   removeFriendRequest,
-//   unfriendRequest,
-// } from "../../apiCalls";
+import Svg, {
+  Path,
+  Circle,
+  Defs,
+  LinearGradient,
+  Stop,
+} from "react-native-svg";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { acceptFriendRequest, denyFriendRequest, friendRequest, getFriendshipStatus, removeFriendRequest, unfriendRequest } from "../../apiCalls/user";
+
+import { useGlobalContext } from "../../context/GlobalProvider";
+import {
+  acceptFriendRequest,
+  denyFriendRequest,
+  friendRequest,
+  getFriendshipStatus,
+  removeFriendRequest,
+  unfriendRequest,
+} from "../../apiCalls/user";
 import { getNotificationByUser } from "../../apiCalls/notifications";
 
 export default function FriendButton({ userProfile }) {
@@ -27,12 +34,11 @@ export default function FriendButton({ userProfile }) {
     notifications,
     setNotifications,
     userFriendRequestsSent,
-    setUserFriendRequestsSent , 
-    setUserFriendRequestsReceived ,
-    scale, spacing
+    setUserFriendRequestsSent,
+    setUserFriendRequestsReceived,
+    scale,
+    spacing,
   } = useGlobalContext();
-
-  const { width } = useWindowDimensions();
 
   const [status, setStatus] = useState(null);
   const [exist, setExist] = useState(null);
@@ -87,14 +93,17 @@ export default function FriendButton({ userProfile }) {
 
   const sendFriendRequest = async () => {
     if (loading) return;
+
     try {
       setLoading(true);
+
       await friendRequest(
         user._id,
         userProfile._id,
         setUserFriendRequestsSent,
         setExist
       );
+
       setStatus("pending");
     } catch (error) {
       console.error("sendFriendRequest error:", error);
@@ -108,11 +117,13 @@ export default function FriendButton({ userProfile }) {
 
     try {
       setLoading(true);
+
       await removeFriendRequest(
         user._id,
         userProfile._id,
         setUserFriendRequestsSent
       );
+
       setStatus("add");
     } catch (error) {
       console.error("cancelFriendRequest error:", error);
@@ -126,19 +137,18 @@ export default function FriendButton({ userProfile }) {
 
     try {
       setLoading(true);
+
       await acceptFriendRequest(
         userProfile._id,
         user._id,
-        setUserFriends ,
-        setUserFriendRequestsReceived,
+        setUserFriends,
+        setUserFriendRequestsReceived
       );
 
       setStatus("friends");
+      setMenuOpen(false);
     } catch (error) {
-      console.error(
-        "acceptFriendRequest error:",
-        error
-      );
+      console.error("acceptFriendRequest error:", error);
     } finally {
       setLoading(false);
     }
@@ -149,18 +159,17 @@ export default function FriendButton({ userProfile }) {
 
     try {
       setLoading(true);
+
       await denyFriendRequest(
         userProfile._id,
         user._id,
-        setUserFriendRequestsReceived,
+        setUserFriendRequestsReceived
       );
 
       setStatus("add");
+      setMenuOpen(false);
     } catch (error) {
-      console.error(
-        "denyFriendRequest error:",
-        error
-      );
+      console.error("denyFriendRequest error:", error);
     } finally {
       setLoading(false);
     }
@@ -185,7 +194,7 @@ export default function FriendButton({ userProfile }) {
     } finally {
       setLoading(false);
     }
-  };    
+  };
 
   // --------------------------------------------------
   // REFRESH NOTIFICATIONS
@@ -245,49 +254,137 @@ export default function FriendButton({ userProfile }) {
   const stateConfig = {
     add: {
       label: "Add Friend",
+      subtitle: "Connect with them",
       icon: "account-plus-outline",
-      accent: "#E8B95A",
-      text: "#F5D98D",
-      background: "rgba(232,185,90,0.10)",
-      border: "rgba(232,185,90,0.30)",
-      dot: "#E8B95A",
+      accent: "#B7C7B5",
+      text: "#DCE7D9",
+      background:"#1D211D",
+     border: "rgba(183,199,181,0.34)",
+      curve: "#B7C7B5",
+      shadow: "#71836D",
     },
 
     pending: {
       label: "Request Sent",
+      subtitle: "Awaiting response",
       icon: "clock-outline",
-      accent: "#A9A9A9",
-      text: "#D0D0D0",
-      background: "rgba(255,255,255,0.055)",
-      border: "rgba(255,255,255,0.13)",
-      dot: "#8D8D8D",
+      accent: "#C5BBA9",
+      text: "#E0D8CB",
+      background: "#202024",
+      border: "rgba(197,187,169,0.28)",
+      curve: "#B5A58B",
+      shadow: "#77716A",
     },
 
     accept: {
       label: "Accept Request",
+      subtitle: "Respond to request",
       icon: "account-check-outline",
       accent: "#E8B95A",
-      text: "#F5D98D",
-      background: "rgba(232,185,90,0.14)",
-      border: "rgba(232,185,90,0.38)",
-      dot: "#E8B95A",
+      text: "#FFE3A3",
+      background: "#211B15",
+      border: "rgba(232,185,90,0.48)",
+      curve: "#E8B95A",
+      shadow: "#A87535",
     },
 
     friends: {
       label: "Friends",
-      icon: "account-check-outline",
-      accent: "#B7C7B5",
-      text: "#DCE7D9",
-      background: "rgba(183,199,181,0.09)",
-      border: "rgba(183,199,181,0.20)",
-      dot: "#B7C7B5",
+      subtitle: "You're connected",
+      icon: "account-multiple-check-outline",
+      accent: "#E8B95A",
+      text: "#FFE3A3",
+      background: "#211B15", // "#1D211D",
+      border: "rgba(232,185,90,0.48)",
+      curve: "#E8B95A",
+      shadow: "#A87535",
     },
   };
 
-  const current =
-    stateConfig[status] || stateConfig.add;
+  const current = stateConfig[status] || stateConfig.add;
 
-  // if (!status) return null;
+  // --------------------------------------------------
+  // DECORATIVE SVG
+  // --------------------------------------------------
+
+  // const RelationshipDecoration = () => (
+  //   <Svg
+  //     width="100%"
+  //     height={scale(24)}
+  //     viewBox="0 0 200 24"
+  //     preserveAspectRatio="none"
+  //     style={{
+  //       position: "absolute",
+  //       left: 0,
+  //       right: 0,
+  //       bottom: 0,
+  //     }}
+  //   >
+  //     <Defs>
+  //       <LinearGradient
+  //         id="friendButtonCurve"
+  //         x1="0"
+  //         y1="0"
+  //         x2="1"
+  //         y2="0"
+  //       >
+  //         <Stop
+  //           offset="0"
+  //           stopColor={current.curve}
+  //           stopOpacity="0"
+  //         />
+  //         <Stop
+  //           offset="0.35"
+  //           stopColor={current.curve}
+  //           stopOpacity="0.7"
+  //         />
+  //         <Stop
+  //           offset="0.78"
+  //           stopColor={current.curve}
+  //           stopOpacity="0.85"
+  //         />
+  //         <Stop
+  //           offset="1"
+  //           stopColor={current.curve}
+  //           stopOpacity="0.1"
+  //         />
+  //       </LinearGradient>
+  //     </Defs>
+
+  //     <Path
+  //       d="M5 20 C38 20 37 5 76 8 C110 11 112 19 145 13 C165 9 179 8 194 8"
+  //       stroke="url(#friendButtonCurve)"
+  //       strokeWidth="1.15"
+  //       fill="none"
+  //       strokeLinecap="round"
+  //     />
+
+  //     <Path
+  //       d="M20 23 C48 23 51 14 78 15 C102 16 113 23 138 19"
+  //       stroke={current.curve}
+  //       strokeWidth="0.65"
+  //       strokeOpacity="0.2"
+  //       fill="none"
+  //       strokeLinecap="round"
+  //     />
+
+  //     <Circle
+  //       cx="76"
+  //       cy="8"
+  //       r="1.8"
+  //       fill={current.curve}
+  //       opacity="0.9"
+  //     />
+
+  //     <Circle
+  //       cx="194"
+  //       cy="8"
+  //       r="1.5"
+  //       fill={current.curve}
+  //       opacity="0.8"
+  //     />
+  //   </Svg>
+  // );
 
   // --------------------------------------------------
   // UI
@@ -297,117 +394,172 @@ export default function FriendButton({ userProfile }) {
     <View
       style={{
         flex: 1,
+        minWidth: 0,
         position: "relative",
+        zIndex: menuOpen ? 100 : 1,
       }}
     >
       {/* MAIN RELATIONSHIP BUTTON */}
 
       <View
         style={{
-          flexDirection: "row",
-          alignItems: "stretch",
-          flex: 1,
-          minHeight: 42,
-          borderRadius: 7,
+          width: "100%",
+          minHeight: scale(54),
+          borderRadius: scale(14),
           borderWidth: 1,
           borderColor: current.border,
           backgroundColor: current.background,
           overflow: "hidden",
+          shadowColor: current.shadow,
+          shadowOpacity: 0.2,
+          shadowRadius: scale(7),
+          shadowOffset: {
+            width: 0,
+            height: scale(3),
+          },
+          elevation: 3,
         }}
       >
-        <TouchableOpacity
-          onPress={handleMainAction}
-          activeOpacity={0.78}
-          disabled={loading}
+        {/* Subtle top reflection */}
+
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: spacing(3),
+            right: spacing(3),
+            height: 1,
+            backgroundColor: "rgba(255,255,255,0.12)",
+          }}
+        />
+
+        {/* <RelationshipDecoration /> */}
+
+        <View
           style={{
             flex: 1,
-            paddingHorizontal : spacing(12),
+            // minHeight: scale(63),
             flexDirection: "row",
             alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 12,
+            paddingLeft: spacing(9),
+            paddingRight: spacing(6),
           }}
         >
-          {/* STATUS DOT */}
+          {/* MAIN ACTION */}
 
-          {/* <View
+          <TouchableOpacity
+            onPress={handleMainAction}
+            activeOpacity={0.78}
+            disabled={loading}
             style={{
-              width: 6,
-              height: 6,
-              borderRadius: 3,
-              backgroundColor: current.dot,
-              marginRight: 8,
-              shadowColor: current.accent,
-              shadowOpacity: 0.55,
-              shadowRadius: 4,
-              shadowOffset: {
-                width: 0,
-                height: 0,
-              },
-            }}
-          /> */}
-
-          <MaterialCommunityIcons
-            name={current.icon}
-            size={17}
-            color={current.accent}
-          />
-
-          <Text
-            style={{
-              marginLeft: 7,
-              fontSize: Math.max(10, width / 38),
-              fontWeight: "700",
-              letterSpacing: 0.35,
-              color: current.text,
+              flex: 1,
+              minWidth: 0,
+              flexDirection: "row",
+              alignItems: "center",
             }}
           >
-            {current.label}
-          </Text>
-        </TouchableOpacity>
+            {/* ICON MEDALLION */}
 
-        {/* FRIENDS MENU TRIGGER */}
+            <View
+              style={{
+                width: scale(35),
+                height: scale(35),
+                borderRadius: scale(17.5),
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: "rgba(255,255,255,0.035)",
+                borderWidth: 1,
+                borderColor: `${current.accent}65`,
+                shadowColor: current.accent,
+                shadowOpacity: 0.22,
+                shadowRadius: scale(5),
+                shadowOffset: {
+                  width: 0,
+                  height: 0,
+                },
+              }}
+              className = "p- 1"
+            >
+              <MaterialCommunityIcons
+                name={current.icon}
+                size={scale(25)}
+                color={current.accent}
+              />
+            </View>
 
-        { (status === "friends" || status === "accept" )&& (
-          <View
-            style={{
-              width: 40,
-              borderLeftWidth: 1,
-              borderLeftColor:
-                "rgba(255,255,255,0.10)",
-            }}
-          >
+            {/* TITLE AND SUBTITLE */}
+
+            <View
+              style={{
+                flex: 1,
+                minWidth: 0,
+                marginLeft: spacing(7),
+                justifyContent: "center",
+              }}
+            >
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+                style={{
+                  color: current.text,
+                  fontSize: scale(12),
+                  fontWeight: "800",
+                  letterSpacing: 0.15,
+                }}
+              >
+                {current.label}
+              </Text>
+
+              <Text
+                numberOfLines={1}
+                style={{
+                  color: current.accent,
+                  opacity: 0.72,
+                  fontSize: scale(8),
+                  fontWeight: "600",
+                  letterSpacing: 0.15,
+                  marginTop: spacing(6),
+                }}
+              >
+                {current.subtitle}
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* DROPDOWN TRIGGER */}
+
+          {(status === "friends" || status === "accept") && (
             <TouchableOpacity
               onPress={() =>
                 setMenuOpen((previous) => !previous)
               }
               activeOpacity={0.7}
               style={{
-                flex: 1,
+                width: scale(24),
+                height: scale(35),
                 alignItems: "center",
                 justifyContent: "center",
+                marginLeft: spacing(2),
+                borderLeftWidth: 1,
+                borderLeftColor: "rgba(255,255,255,0.10)",
               }}
             >
               <MaterialCommunityIcons
-                name={
-                  menuOpen
-                    ? "chevron-up"
-                    : "chevron-down"
-                }
-                size={19}
-                color="rgba(255,255,255,0.68)"
+                name={menuOpen ? "chevron-up" : "chevron-down"}
+                size={scale(18)}
+                color={current.accent}
               />
             </TouchableOpacity>
-          </View>
-        )}
+          )}
+        </View>
       </View>
 
       {/* FRIENDS DROPDOWN */}
 
       {status === "friends" && menuOpen && (
         <>
-          {/* BACKDROP */}
-
           <Pressable
             onPress={() => setMenuOpen(false)}
             style={{
@@ -416,24 +568,22 @@ export default function FriendButton({ userProfile }) {
               left: -500,
               right: -500,
               bottom: -500,
+              zIndex: 10,
             }}
           />
-
-          {/* MENU */}
 
           <View
             style={{
               position: "absolute",
-              top: 48,
+              top: scale(70),
               right: 0,
               width: "100%",
-              borderRadius: 13,
+              borderRadius: scale(13),
               borderWidth: 1,
-              borderColor:
-                "rgba(255,255,255,0.12)",
-              backgroundColor: "#0B0B0B",
+              borderColor: "rgba(183,199,181,0.25)",
+              backgroundColor: "#111410",
               overflow: "hidden",
-              zIndex: 100,
+              zIndex: 20,
               elevation: 10,
               shadowColor: "#000",
               shadowOpacity: 0.65,
@@ -444,15 +594,12 @@ export default function FriendButton({ userProfile }) {
               },
             }}
           >
-            {/* MENU HEADER */}
-
             <View
               style={{
-                paddingHorizontal: 14,
-                paddingVertical: 11,
+                paddingHorizontal: spacing(12),
+                paddingVertical: spacing(9),
                 borderBottomWidth: 1,
-                borderBottomColor:
-                  "rgba(255,255,255,0.07)",
+                borderBottomColor: "rgba(255,255,255,0.07)",
               }}
             >
               <Text
@@ -460,23 +607,11 @@ export default function FriendButton({ userProfile }) {
                   fontSize: scale(9),
                   fontWeight: "800",
                   letterSpacing: 1.2,
-                  color:
-                    "rgba(255,255,255,0.68)",
+                  color: "rgba(255,255,255,0.68)",
                 }}
               >
                 ACTION
               </Text>
-
-              {/* <Text
-                style={{
-                  marginTop: 3,
-                  fontSize: 12,
-                  fontWeight: "600",
-                  color: "#DCE7D9",
-                }}
-              >
-                Friends
-              </Text> */}
             </View>
 
             {/* UNFRIEND */}
@@ -487,20 +622,20 @@ export default function FriendButton({ userProfile }) {
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                paddingHorizontal: 14,
-                paddingVertical: 13,
+                paddingHorizontal: spacing(12),
+                paddingVertical: spacing(11),
               }}
             >
               <MaterialCommunityIcons
                 name="account-minus-outline"
-                size={18}
+                size={scale(18)}
                 color="#D99A8F"
               />
 
               <Text
                 style={{
-                  marginLeft: 10,
-                  fontSize: 12,
+                  marginLeft: spacing(9),
+                  fontSize: scale(12),
                   fontWeight: "600",
                   color: "#D7B0AA",
                 }}
@@ -514,35 +649,30 @@ export default function FriendButton({ userProfile }) {
             <TouchableOpacity
               onPress={() => {
                 setMenuOpen(false);
-                console.log(
-                  "Block user:",
-                  userProfile._id
-                );
+                console.log("Block user:", userProfile._id);
               }}
               activeOpacity={0.7}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                paddingHorizontal: 14,
-                paddingVertical: 13,
+                paddingHorizontal: spacing(12),
+                paddingVertical: spacing(11),
                 borderTopWidth: 1,
-                borderTopColor:
-                  "rgba(255,255,255,0.06)",
+                borderTopColor: "rgba(255,255,255,0.06)",
               }}
             >
               <MaterialCommunityIcons
                 name="block-helper"
-                size={17}
+                size={scale(17)}
                 color="#B9B9B9"
               />
 
               <Text
                 style={{
-                  marginLeft: 10,
-                  fontSize: 12,
+                  marginLeft: spacing(9),
+                  fontSize: scale(12),
                   fontWeight: "600",
-                  color:
-                    "rgba(255,255,255,0.68)",
+                  color: "rgba(255,255,255,0.68)",
                 }}
               >
                 Block
@@ -552,12 +682,10 @@ export default function FriendButton({ userProfile }) {
         </>
       )}
 
-       {/* ACCEPT REQUEST DROPDOWN */}
+      {/* ACCEPT REQUEST DROPDOWN */}
 
-       {status === "accept" && menuOpen && (
+      {status === "accept" && menuOpen && (
         <>
-          {/* BACKDROP */}
-
           <Pressable
             onPress={() => setMenuOpen(false)}
             style={{
@@ -566,24 +694,22 @@ export default function FriendButton({ userProfile }) {
               left: -500,
               right: -500,
               bottom: -500,
+              zIndex: 10,
             }}
           />
-
-          {/* MENU */}
 
           <View
             style={{
               position: "absolute",
-              top: 52,
+              top: scale(70),
               right: 0,
               width: "100%",
-              borderRadius: 13,
+              borderRadius: scale(13),
               borderWidth: 1,
-              borderColor:
-                "rgba(255,255,255,0.12)",
-              backgroundColor: "#0B0B0B",
+              borderColor: "rgba(232,185,90,0.25)",
+              backgroundColor: "#110F0C",
               overflow: "hidden",
-              zIndex: 100,
+              zIndex: 20,
               elevation: 10,
               shadowColor: "#000",
               shadowOpacity: 0.65,
@@ -594,94 +720,82 @@ export default function FriendButton({ userProfile }) {
               },
             }}
           >
-            {/* MENU HEADER */}
-
             <View
               style={{
-                paddingHorizontal: 14,
-                paddingVertical: 11,
+                paddingHorizontal: spacing(12),
+                paddingVertical: spacing(9),
                 borderBottomWidth: 1,
-                borderBottomColor:
-                  "rgba(255,255,255,0.07)",
+                borderBottomColor: "rgba(255,255,255,0.07)",
               }}
             >
               <Text
                 style={{
                   fontSize: scale(9),
                   fontWeight: "800",
-                  letterSpacing: 0.2,
-                  color:
-                    "rgba(255,255,255,0.78)",
+                  letterSpacing: 1,
+                  color: "rgba(255,255,255,0.78)",
                 }}
               >
-                Actions
+                REQUEST ACTIONS
               </Text>
-
-              {/* <Text
-                style={{
-                  marginTop: 3,
-                  fontSize: 12,
-                  fontWeight: "600",
-                  color: "#DCE7D9",
-                }}
-              >
-                Friends
-              </Text> */}
             </View>
 
-
             {/* ACCEPT */}
+
             <TouchableOpacity
-              onPress = { acceptFriendRequestAction }
+              onPress={acceptFriendRequestAction}
               activeOpacity={0.7}
+              disabled={loading}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                paddingHorizontal: 14,
-                paddingVertical: 13,
+                paddingHorizontal: spacing(12),
+                paddingVertical: spacing(11),
               }}
             >
               <MaterialCommunityIcons
                 name="account-plus-outline"
-                size={18}
-                color="lightgreen"
+                size={scale(18)}
+                color="#B7D6A9"
               />
 
               <Text
                 style={{
-                  marginLeft: 10,
-                  fontSize: 12,
+                  marginLeft: spacing(9),
+                  fontSize: scale(12),
                   fontWeight: "600",
-                  color: "lightgreen"
+                  color: "#B7D6A9",
                 }}
               >
                 Accept Request
               </Text>
             </TouchableOpacity>
 
-            {/* DENY*/}
+            {/* DENY */}
+
             <TouchableOpacity
-              onPress = { denyFriendRequestAction }
+              onPress={denyFriendRequestAction}
               activeOpacity={0.7}
+              disabled={loading}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                paddingHorizontal: 14,
-                paddingVertical: 13,
+                paddingHorizontal: spacing(12),
+                paddingVertical: spacing(11),
               }}
             >
               <MaterialCommunityIcons
                 name="account-minus-outline"
-                size={18}
-                color="pink"
+                size={scale(18)}
+                color="#D99A8F"
               />
 
               <Text
                 style={{
-                  marginLeft: 10,
-                  fontSize: 12,
+                  marginLeft: spacing(9),
+                  fontSize: scale(12),
                   fontWeight: "600",
-                  color: "pink"
+                  color: "#D99A8F",
                 }}
               >
                 Deny Request
@@ -693,35 +807,30 @@ export default function FriendButton({ userProfile }) {
             <TouchableOpacity
               onPress={() => {
                 setMenuOpen(false);
-                console.log(
-                  "Block user:",
-                  userProfile._id
-                );
+                console.log("Block user:", userProfile._id);
               }}
               activeOpacity={0.7}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                paddingHorizontal: 14,
-                paddingVertical: 13,
+                paddingHorizontal: spacing(12),
+                paddingVertical: spacing(11),
                 borderTopWidth: 1,
-                borderTopColor:
-                  "rgba(255,255,255,0.06)",
+                borderTopColor: "rgba(255,255,255,0.06)",
               }}
             >
               <MaterialCommunityIcons
                 name="block-helper"
-                size={17}
+                size={scale(17)}
                 color="#B9B9B9"
               />
 
               <Text
                 style={{
-                  marginLeft: 10,
-                  fontSize: 12,
+                  marginLeft: spacing(9),
+                  fontSize: scale(12),
                   fontWeight: "600",
-                  color:
-                    "rgba(255,255,255,0.68)",
+                  color: "rgba(255,255,255,0.68)",
                 }}
               >
                 Block
@@ -730,8 +839,6 @@ export default function FriendButton({ userProfile }) {
           </View>
         </>
       )}
-
-
     </View>
   );
 }

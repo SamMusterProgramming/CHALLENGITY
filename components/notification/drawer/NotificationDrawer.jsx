@@ -3,84 +3,82 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
   SectionList,
   useWindowDimensions,
 } from "react-native";
-
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  useAnimatedScrollHandler,
   withSpring,
   withTiming,
-  interpolate,
-  Extrapolation,
   runOnJS,
 } from "react-native-reanimated";
-
-import {
-  Gesture,
-  GestureDetector,
-} from "react-native-gesture-handler";
-
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import { useGlobalContext } from "../../../context/GlobalProvider";
 
-import DisplayTalentNotification from "../sections/DisplayTalentNotifications";
 import DisplayArenaNotification from "../sections/DisplayArenaNotification";
 import DisplaySocialNotification from "../sections/DisplaySocialNotification";
+import DisplayStageNotification from "../sections/DisplayStageNotifications";
+import { NotificationIcon } from "../../header/custom/notificationIcon";
+
+// Replace this path with the actual NotificationIcon component path.
+
 
 const COLORS = {
   background: "#080808",
-  gold: "#E8BE66",
-  goldLight: "#F5D58E",
-  secondary: "#A9A39A",
-  muted: "#716D66",
+  gold: "#E8B95A",
+  goldLight: "#FFE3A3",
+  muted: "#A0A0A6",
+  secondary: "#85858D",
 };
 
-const TABS = [
+const AnimatedSectionList = Animated.createAnimatedComponent(SectionList);
+
+const FILTERS = [
   {
     key: "all",
-    label: "All",
-  },
-  {
-    key: "stage",
-    label: "Stage",
-    category: "competition",
+    label: "All notifications",
+    description: "Everything happening across your community.",
+    icon: "view-grid-outline",
   },
   {
     key: "arena",
-    label: "Arena",
-    category: "arena",
+    label: "Arenas",
+    description: "Updates, activity and competition in your arenas.",
+    icon: "shield-star-outline",
+  },
+  {
+    key: "stage",
+    label: "Stages",
+    description: "Performances and updates from talent stages.",
+    icon: "theater",
   },
   {
     key: "social",
     label: "Social",
-    category: "friends",
+    description: "Friend requests and community connections.",
+    icon: "account-multiple-outline",
+  },
+  {
+    key: "admin",
+    label: "Admin",
+    description: "Important announcements and platform updates.",
+    icon: "shield-account-outline",
   },
 ];
-
-const AnimatedSectionList =
-  Animated.createAnimatedComponent(SectionList);
 
 const getDateGroup = (createdAt) => {
   if (!createdAt) return "EARLIER";
 
   const date = new Date(createdAt);
-
   if (Number.isNaN(date.getTime())) return "EARLIER";
 
   const now = new Date();
-
-  const today = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  );
-
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
 
@@ -90,30 +88,38 @@ const getDateGroup = (createdAt) => {
     date.getDate()
   );
 
-  if (notificationDate.getTime() === today.getTime()) {
-    return "TODAY";
-  }
-
-  if (notificationDate.getTime() === yesterday.getTime()) {
-    return "YESTERDAY";
-  }
+  if (notificationDate.getTime() === today.getTime()) return "TODAY";
+  if (notificationDate.getTime() === yesterday.getTime()) return "YESTERDAY";
 
   return "EARLIER";
 };
 
-export default function NotificationDrawer({
-  visible,
-  onClose,
-}) {
+const getNotificationFilter = (category) => {
+  switch (category) {
+    case "arena":
+      return "arena";
+    case "competition":
+      return "stage";
+    case "friends":
+      return "social";
+    case "admin":
+    case "system":
+      return "admin";
+    default:
+      return null;
+  }
+};
+
+export default function NotificationDrawer({ visible, onClose }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-
   const drawerWidth = width * 0.99;
 
   const translateX = useSharedValue(drawerWidth);
-  const scrollY = useSharedValue(0);
-
   const flatListRef = useRef(null);
+
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const {
     notifications = [],
@@ -122,56 +128,11 @@ export default function NotificationDrawer({
     scale,
   } = useGlobalContext();
 
-  const [activeTab, setActiveTab] = useState("all");
+  const s = (value) =>
+    typeof scale === "function" ? scale(value) : value;
 
-  // --------------------------------------------------
-  // ANIMATED TAB INDICATOR
-  // --------------------------------------------------
-
-  const [tabBarWidth, setTabBarWidth] = useState(0);
-
-  const tabIndicatorX = useSharedValue(0);
-
-  const activeTabIndex = Math.max(
-    0,
-    TABS.findIndex((tab) => tab.key === activeTab)
-  );
-
-  const tabSlotWidth =
-    tabBarWidth > 0 ? tabBarWidth / TABS.length : 0;
-
-  const indicatorWidth = Math.min(
-    34,
-    tabSlotWidth * 0.42
-  );
-
-  useEffect(() => {
-    if (!tabSlotWidth) return;
-
-    const targetX =
-      activeTabIndex * tabSlotWidth +
-      (tabSlotWidth - indicatorWidth) / 2;
-
-    tabIndicatorX.value = withSpring(targetX, {
-      damping: 22,
-      stiffness: 180,
-      mass: 0.8,
-    });
-  }, [
-    activeTabIndex,
-    tabSlotWidth,
-    indicatorWidth,
-  ]);
-
-  const tabIndicatorAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateX: tabIndicatorX.value,
-      },
-    ],
-  }));
-
-  const nativeGesture = Gesture.Native();
+  const selectedFilter =
+    FILTERS.find((filter) => filter.key === activeFilter) || FILTERS[0];
 
   // --------------------------------------------------
   // DRAWER ANIMATION
@@ -185,12 +146,9 @@ export default function NotificationDrawer({
         mass: 0.85,
         overshootClamping: true,
       });
-
-      scrollY.value = 0;
     } else {
-      translateX.value = withTiming(drawerWidth, {
-        duration: 260,
-      });
+      translateX.value = withTiming(drawerWidth, { duration: 260 });
+      setMenuOpen(false);
     }
   }, [visible, drawerWidth]);
 
@@ -199,94 +157,24 @@ export default function NotificationDrawer({
   }));
 
   // --------------------------------------------------
-  // COLLAPSING HEADER
+  // FILTERING AND SORTING
   // --------------------------------------------------
-
-  const scrollHandler = useAnimatedScrollHandler({
-    onScroll: (event) => {
-      scrollY.value = Math.max(0, event.contentOffset.y);
-    },
-  });
-
-  const headerAnimatedStyle = useAnimatedStyle(() => {
-    const progress = interpolate(
-      scrollY.value,
-      [0, 55],
-      [1, 0],
-      Extrapolation.CLAMP
-    );
-
-    return {
-      height: interpolate(
-        scrollY.value,
-        [0, 55],
-        [70, 0],
-        Extrapolation.CLAMP
-      ),
-      opacity: progress,
-      transform: [
-        {
-          translateY: interpolate(
-            scrollY.value,
-            [0, 55],
-            [0, -12],
-            Extrapolation.CLAMP
-          ),
-        },
-      ],
-    };
-  });
-
-  // --------------------------------------------------
-  // NOTIFICATION DATA
-  // --------------------------------------------------
-
-  const sortedNotifications = useMemo(() => {
-    return [...notifications].sort(
-      (a, b) =>
-        new Date(b.createdAt || 0).getTime() -
-        new Date(a.createdAt || 0).getTime()
-    );
-  }, [notifications]);
-
-  const tabCounts = useMemo(
-    () => ({
-      all: sortedNotifications.length,
-
-      stage: sortedNotifications.filter(
-        (item) => item.category === "competition"
-      ).length,
-
-      arena: sortedNotifications.filter(
-        (item) => item.category === "arena"
-      ).length,
-
-      social: sortedNotifications.filter(
-        (item) => item.category === "friends"
-      ).length,
-    }),
-    [sortedNotifications]
-  );
 
   const filteredNotifications = useMemo(() => {
-    if (activeTab === "all") {
-      return sortedNotifications;
-    }
+    const filtered =
+      activeFilter === "all"
+        ? [...notifications]
+        : notifications.filter(
+            (notification) =>
+              getNotificationFilter(notification.category) === activeFilter
+          );
 
-    const selectedTab = TABS.find(
-      (tab) => tab.key === activeTab
+    return filtered.sort(
+      (a, b) =>
+        new Date(b.updatedAt || b.createdAt || 0).getTime() -
+        new Date(a.updatedAt || a.createdAt || 0).getTime()
     );
-
-    if (!selectedTab?.category) return [];
-
-    return sortedNotifications.filter(
-      (item) => item.category === selectedTab.category
-    );
-  }, [sortedNotifications, activeTab]);
-
-  // --------------------------------------------------
-  // DATE GROUPING
-  // --------------------------------------------------
+  }, [notifications, activeFilter]);
 
   const sections = useMemo(() => {
     const groups = {
@@ -296,43 +184,71 @@ export default function NotificationDrawer({
     };
 
     filteredNotifications.forEach((notification) => {
-      const group = getDateGroup(notification.createdAt);
-      groups[group].push(notification);
+      groups[getDateGroup(notification.createdAt)].push(notification);
     });
 
     return Object.entries(groups)
       .filter(([_, data]) => data.length > 0)
-      .map(([title, data]) => ({
-        title,
-        data,
-      }));
+      .map(([title, data]) => ({ title, data }));
   }, [filteredNotifications]);
+
+  const getFilterCount = (filter) => {
+    if (filter === "all") return notifications.length;
+
+    return notifications.filter(
+      (notification) =>
+        getNotificationFilter(notification.category) === filter
+    ).length;
+  };
+
+  const selectFilter = (key) => {
+    setActiveFilter(key);
+    setMenuOpen(false);
+
+    requestAnimationFrame(() => {
+      flatListRef.current?.scrollToLocation?.({
+        sectionIndex: 0,
+        itemIndex: 0,
+        animated: false,
+      });
+    });
+  };
 
   // --------------------------------------------------
   // CLOSE DRAWER
   // --------------------------------------------------
 
   const closeDrawer = () => {
+    setMenuOpen(false);
     onClose?.();
   };
 
   // --------------------------------------------------
-  // SWIPE TO CLOSE
+  // SWIPE RIGHT TO CLOSE
   // --------------------------------------------------
 
+  const nativeGesture = Gesture.Native();
+
   const panGesture = Gesture.Pan()
-    .activeOffsetX([-12, 12])
+    .activeOffsetX(12)
     .failOffsetY([-12, 12])
+    .simultaneousWithExternalGesture(nativeGesture)
     .onUpdate((event) => {
       translateX.value = Math.max(0, event.translationX);
     })
-    .onEnd(() => {
-      if (translateX.value > drawerWidth * 0.25) {
-        translateX.value = withTiming(drawerWidth, {
-          duration: 220,
-        });
+    .onEnd((event) => {
+      const shouldClose =
+        event.translationX > drawerWidth * 0.22 ||
+        event.velocityX > 700;
 
-        runOnJS(closeDrawer)();
+      if (shouldClose) {
+        translateX.value = withTiming(
+          drawerWidth,
+          { duration: 220 },
+          (finished) => {
+            if (finished) runOnJS(closeDrawer)();
+          }
+        );
       } else {
         translateX.value = withSpring(0, {
           damping: 20,
@@ -342,77 +258,19 @@ export default function NotificationDrawer({
     });
 
   // --------------------------------------------------
-  // TAB NAVIGATION
-  // --------------------------------------------------
-
-  const handleTabPress = (tabKey) => {
-    if (tabKey === activeTab) return;
-
-    setActiveTab(tabKey);
-
-    scrollY.value = 0;
-
-    flatListRef.current?.scrollToOffset?.({
-      offset: 0,
-      animated: false,
-    });
-  };
-
-  // --------------------------------------------------
-  // TAB RENDERER
-  // --------------------------------------------------
-
-  const renderTab = (tab) => {
-    const isActive = activeTab === tab.key;
-    const count = tabCounts[tab.key] || 0;
-
-    return (
-      <TouchableOpacity
-        key={tab.key}
-        activeOpacity={0.7}
-        onPress={() => handleTabPress(tab.key)}
-        className="flex-1 min-w-0 h-[48px] flex-row items-center justify-center"
-      >
-        <Text
-          numberOfLines={1}
-          style={{
-            color: isActive ? "#F5D58E" : "#99938A",
-            fontSize: scale(12),
-            fontWeight: isActive ? "700" : "500",
-            letterSpacing: isActive ? 0.2 : 0,
-          }}
-        >
-          {tab.label}
-        </Text>
-
-        <Text
-          style={{
-            marginLeft: 5,
-            color: isActive ? "#DDB65F" : "#716D66",
-            fontSize: scale(10),
-            fontWeight: isActive ? "700" : "500",
-          }}
-        >
-          {count}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
-
-  // --------------------------------------------------
   // NOTIFICATION RENDERER
   // --------------------------------------------------
 
   const renderNotification = ({ item }) => {
     switch (item.category) {
       case "competition":
-        // return (
-        //   <DisplayTalentNotification
-        //     notification={item}
-        //     setNotifications={setNotifications}
-        //     user={user}
-        //   />
-        // );
+        return (
+          <DisplayStageNotification
+            notification={item}
+            setNotifications={setNotifications}
+            user={user}
+          />
+        );
 
       case "arena":
         return (
@@ -423,14 +281,14 @@ export default function NotificationDrawer({
           />
         );
 
-      // case "friends":
-      //   return (
-      //     <DisplaySocialNotification
-      //       notification={item}
-      //       setNotifications={setNotifications}
-      //       user={user}
-      //     />
-      //   );
+      case "friends":
+        return (
+          <DisplaySocialNotification
+            notification={item}
+            setNotifications={setNotifications}
+            user={user}
+          />
+        );
 
       default:
         return null;
@@ -442,15 +300,34 @@ export default function NotificationDrawer({
   // --------------------------------------------------
 
   const renderSectionHeader = ({ section }) => (
-    <View className="flex-row items-center gap-3 mb-3 mt-1">
+    <View
+      style={{
+        paddingHorizontal: s(13),
+        paddingTop: s(13),
+        paddingBottom: s(8),
+        flexDirection: "row",
+        alignItems: "center",
+      }}
+    >
       <Text
-        className="text-[#E8BE66] font-bold tracking-[1.4px]"
-        style={{ fontSize: scale(10) }}
+        style={{
+          color: COLORS.goldLight,
+          fontSize: s(9),
+          fontWeight: "800",
+          letterSpacing: s(1.5),
+        }}
       >
         {section.title}
       </Text>
 
-      <View className="flex-1 h-[1px] bg-[#E8BE66]/15" />
+      <View
+        style={{
+          flex: 1,
+          height: 1,
+          marginLeft: s(11),
+          backgroundColor: "rgba(232,185,90,0.13)",
+        }}
+      />
     </View>
   );
 
@@ -459,27 +336,59 @@ export default function NotificationDrawer({
   // --------------------------------------------------
 
   const renderEmptyState = () => (
-    <View className="flex-1 items-center justify-center px-9 pb-12">
-      <View className="w-[68px] h-[68px] rounded-full bg-[#E8BE66]/[0.10] border border-[#E8BE66]/25 items-center justify-center mb-4">
+    <View
+      style={{
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        paddingHorizontal: s(35),
+        paddingBottom: s(45),
+      }}
+    >
+      <View
+        style={{
+          width: s(66),
+          height: s(66),
+          borderRadius: s(21),
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "rgba(232,185,90,0.08)",
+          borderWidth: 1,
+          borderColor: "rgba(232,185,90,0.25)",
+          marginBottom: s(17),
+        }}
+      >
         <MaterialCommunityIcons
           name="bell-outline"
-          size={scale(29)}
-          color={COLORS.gold}
+          size={s(28)}
+          color={COLORS.goldLight}
         />
       </View>
 
       <Text
-        className="text-[#F5F3EF] font-bold mb-2"
-        style={{ fontSize: scale(16) }}
+        style={{
+          color: "#F5F3EF",
+          fontSize: s(15),
+          fontWeight: "800",
+          marginBottom: s(7),
+        }}
       >
-        You're all caught up
+        {activeFilter === "all"
+          ? "You're all caught up"
+          : "Nothing here yet"}
       </Text>
 
       <Text
-        className="text-[#A9A39A] text-center leading-5"
-        style={{ fontSize: scale(12) }}
+        style={{
+          color: COLORS.secondary,
+          fontSize: s(11),
+          lineHeight: s(17),
+          textAlign: "center",
+        }}
       >
-        Your activity and updates will appear here.
+        {activeFilter === "all"
+          ? "Your activity and updates will appear here."
+          : `Your ${selectedFilter.label.toLowerCase()} will appear here.`}
       </Text>
     </View>
   );
@@ -490,142 +399,337 @@ export default function NotificationDrawer({
     <View className="absolute inset-0 z-[9999]">
       {/* BACKDROP */}
 
-      <TouchableOpacity
-        activeOpacity={1}
+      <Pressable
         onPress={closeDrawer}
-        className="absolute inset-0 bg-black/90"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: "rgba(0,0,0,0.88)",
+        }}
       />
 
       {/* DRAWER */}
 
       <GestureDetector gesture={panGesture}>
         <Animated.View
-          className="absolute right-0 bottom-0 bg-[#000000] rounded-tl-[30px] border-l border-[#E8BE66]/20 overflow-hidden"
           style={[
             animatedStyle,
             {
+              position: "absolute",
+              right: 0,
+              bottom: 0,
               width: drawerWidth,
               top: insets.top,
               paddingBottom: insets.bottom,
+              backgroundColor: COLORS.background,
+              borderTopLeftRadius: s(27),
+              // borderLeftWidth: 1,
+              // borderTopWidth: 1,
+              // borderColor: "rgba(232,185,90,0.18)",
+              overflow: "hidden",
             },
           ]}
         >
-          {/* GOLD EDGE */}
+          {/* FIXED HEADER */}
 
-          <View className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#E8BE66]/50 z-10" />
+{/* FIXED HEADER */}
 
-          {/* COMPACT COLLAPSING HEADER */}
+<View
+  style={{
+    // position: "relative",
+    zIndex: 50,
+    elevation: 50,
+    // backgroundColor: "#11100E",
+    // borderBottomWidth: 1,
+    // borderBottomColor: "rgba(232,185,90,0.14)",
+    paddingHorizontal: s(16),
+    paddingTop: s(13),
+    paddingBottom: s(13),
+  }}
+>
+  <View
+    style={{
+      flexDirection: "row",
+      gap: s(18),
+    }}
+    className = "items-center"
+  >
+    {/* LARGE ICON - LEFT SIDE */}
 
-          <Animated.View
-            style={[
-              headerAnimatedStyle,
-              {
-                overflow: "hidden",
-              },
-            ]}
+    <View
+      style={{
+        // width: s(75),
+        // alignItems: "start",
+        // justifyContent: "end",
+      }}
+      className = "justify-center items-start"
+    >
+      <NotificationIcon
+        size={s(65)}
+        color={COLORS.goldLight}
+      />
+    </View>
+
+    {/* RIGHT SIDE - TWO VERTICAL SECTIONS */}
+
+    <View
+      style={{
+        flex: 1,
+        // justifyContent: "space-between",
+        gap: s(12),
+        // height :s(65)
+      }}
+      className = "justify-end"
+     
+    >
+      {/* TITLE ROW */}
+
+      <View
+        style={{
+          // minHeight: s(42),
+          flexDirection: "row",
+          alignItems: "center",
+        }}
+      >
+        <View style={{ flex: 1, justifyContent: "center" }}
+        className = "w- full" >
+          <Text
+            style={{
+              color: "#F5F3EF",
+              fontSize: s(16),
+              fontWeight: "900",
+              letterSpacing: 0.4,
+            }}
           >
-            <View className="h-[70px] flex-row items-center px-5">
-              <View className="p-2 rounded-xl border border-[#E8BE66]/35 bg-[#E8BE66]/[0.08] items-center justify-center mr-3">
-                <MaterialCommunityIcons
-                  name="bell-ring-outline"
-                  size={scale(30)}
-                  color={COLORS.goldLight}
-                />
-              </View>
+            NOTIFICATIONS
+          </Text>
 
-              <View className="flex-1 justify-center">
-                <Text
-                  className="text-[#F5F3EF] font-bold tracking-[-0.3px]"
-                  style={{ fontSize: scale(18) }}
-                >
-                  Your Activity
-                </Text>
+          <Text
+            numberOfLines={1}
+            style={{
+              color: COLORS.secondary,
+              fontSize: s(10),
+              marginTop: s(2),
+            }}
+          >
+            Your latest community activity
+          </Text>
+        </View>
 
-                <Text
-                  className="text-[#A9A39A] mt-0.5"
-                  style={{
-                    fontSize: scale(10),
-                    paddingTop: scale(8),
-                  }}
-                  numberOfLines={1}
-                >
-                  Your latest updates across the community
-                </Text>
-              </View>
+        <Pressable
+          onPress={closeDrawer}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Close notifications"
+          style={{
+            // width: s(35),
+            // height: s(35),
+            borderRadius: s(11),
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "rgba(255,255,255,0.035)",
+            // borderWidth: 1,
+            // borderColor: "rgba(255,255,255,0.10)",
+            // marginLeft: s(7),
+          }}
+        >
+          <MaterialCommunityIcons
+            name="arrow-right"
+            size={s(25)}
+            color={COLORS.goldLight}
+          />
+        </Pressable>
+      </View>
 
-              <TouchableOpacity
-                onPress={closeDrawer}
-                activeOpacity={0.7}
-                className="w-10 h-10 items-center justify-center ml-2"
-              >
-                <MaterialCommunityIcons
-                  name="close"
-                  size={scale(24)}
-                  color={COLORS.gold}
-                />
-              </TouchableOpacity>
-            </View>
-          </Animated.View>
+     
+{/* FILTER SELECTOR */}
 
-          {/* MINIMAL STICKY CATEGORY NAVIGATION */}
+<Pressable
+  onPress={() => setMenuOpen((previous) => !previous)}
+  accessibilityRole="button"
+  accessibilityState={{ expanded: menuOpen }}
+  style={{
+    // flex: 1,
+    // minHeight: s(36),
+    flexDirection: "row",
+    // alignItems: "flex-end",
+    justifyContent: "space-between",
+    // paddingBottom: s(2),
+  }}
+   className = "items-end"
+>
+  <View
+    style={{
+      flexDirection: "row",
+      // alignItems: "center",
+      // flex: 1,
+    }}
+       className = "items-end"
+  >
+    <MaterialCommunityIcons
+      name={selectedFilter.icon}
+      size={s(15)}
+      color={COLORS.goldLight}
+    />
 
-          <View className="px-4 pt-1.5 bg-[#080808]">
-            <View
-              className="relative"
-              onLayout={(event) => {
-                const measuredWidth =
-                  event.nativeEvent.layout.width;
+    <Text
+      numberOfLines={1}
+      style={{
+        color: COLORS.goldLight,
+        fontSize: s(13),
+        fontWeight: "800",
+        marginLeft: s(14),
+        letterSpacing: 0.3,
+      }}
+      className = "uppercase"
+    >
+      {selectedFilter.label}
+    </Text>
 
-                setTabBarWidth(measuredWidth);
+    <MaterialCommunityIcons
+      name="unfold-more-horizontal"
+      size={s(16)}
+      color={COLORS.secondary}
+      style={{ marginLeft: s(14) }}
+    />
+  </View>
+
+  {/* <MaterialCommunityIcons
+    name={menuOpen ? "chevron-up" : "chevron-down"}
+    size={s(19)}
+    color={COLORS.goldLight}
+  /> */}
+</Pressable>
+
+    </View>
+  </View>
+
+  {/* ABSOLUTE DROPDOWN - DOES NOT AFFECT HEADER OR LIST HEIGHT */}
+
+  {menuOpen && (
+    <View
+      style={{
+        position: "absolute",
+        zIndex: 50,
+        elevation: 50,
+        top: "100%",
+        left: s(5),
+        right: s(5),
+        marginTop: s(30),
+        padding: s(5),
+        borderRadius: s(14),
+        backgroundColor: "#191714",
+        borderWidth: 1,
+        borderColor: "rgba(232,185,90,0.32)",
+
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: s(9) },
+        shadowOpacity: 0.45,
+        shadowRadius: s(13),
+      }}
+    >
+      {FILTERS.map((filter, index) => {
+        const selected = activeFilter === filter.key;
+        const count = getFilterCount(filter.key);
+
+        return (
+          <React.Fragment key={filter.key}>
+            <Pressable
+              onPress={() => selectFilter(filter.key)}
+              style={{
+                minHeight: s(49),
+                paddingHorizontal: s(9),
+                paddingVertical: s(6),
+                flexDirection: "row",
+                alignItems: "center",
+                borderRadius: s(9),
+                backgroundColor: selected
+                  ? "rgba(232,185,90,0.10)"
+                  : "transparent",
               }}
             >
-              {/* TAB LABELS */}
-
-              <View className="flex-row items-center">
-                {TABS.map(renderTab)}
+              <View
+                style={{
+                  width: s(30),
+                  height: s(30),
+                  borderRadius: s(9),
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: selected
+                    ? "rgba(232,185,90,0.15)"
+                    : "rgba(255,255,255,0.045)",
+                  marginRight: s(9),
+                }}
+              >
+                <MaterialCommunityIcons
+                  name={filter.icon}
+                  size={s(18)}
+                  color={selected ? COLORS.goldLight : COLORS.muted}
+                />
               </View>
 
-              {/* SUBTLE BASELINE */}
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    color: selected ? COLORS.goldLight : "#E5E0D8",
+                    fontSize: s(12),
+                    fontWeight: selected ? "800" : "700",
+                  }}
+                >
+                  {filter.label}
+                </Text>
 
-              <View
-                pointerEvents="none"
-                className="absolute bottom-0 left-0 right-0 h-[1px]"
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: COLORS.secondary,
+                    fontSize: s(8),
+                    marginTop: s(4),
+                  }}
+                >
+                  {filter.description}
+                </Text>
+              </View>
+
+              <Text
                 style={{
-                  backgroundColor: "rgba(255,255,255,0.07)",
+                  color: selected ? COLORS.goldLight : COLORS.secondary,
+                  fontSize: s(10),
+                  fontWeight: "800",
+                  marginRight: s(9),
                 }}
-              />
+              >
+                {count}
+              </Text>
 
-              {/* MOVING GOLD UNDERLINE */}
-
-              {tabBarWidth > 0 && (
-                <Animated.View
-                  pointerEvents="none"
-                  style={[
-                    {
-                      position: "absolute",
-                      bottom: 0,
-                      left: 0,
-                      width: indicatorWidth,
-                      height: 2.5,
-                      borderRadius: 10,
-                      backgroundColor: COLORS.gold,
-                      shadowColor: COLORS.gold,
-                      shadowOffset: {
-                        width: 0,
-                        height: 0,
-                      },
-                      shadowOpacity: 0.75,
-                      shadowRadius: 6,
-                      elevation: 4,
-                    },
-                    tabIndicatorAnimatedStyle,
-                  ]}
+              {selected && (
+                <MaterialCommunityIcons
+                  name="check-circle"
+                  size={s(16)}
+                  color={COLORS.goldLight}
                 />
               )}
-            </View>
+            </Pressable>
 
-            <View className="h-3" />
-          </View>
+            {index !== FILTERS.length - 1 && (
+              <View
+                style={{
+                  height: 1,
+                  marginHorizontal: s(9),
+                  backgroundColor: "rgba(255,255,255,0.055)",
+                }}
+              />
+            )}
+          </React.Fragment>
+        );
+      })}
+    </View>
+  )}
+</View>
+
 
           {/* NOTIFICATION LIST */}
 
@@ -639,43 +743,56 @@ export default function NotificationDrawer({
               renderItem={renderNotification}
               // renderSectionHeader={renderSectionHeader}
               ListEmptyComponent={renderEmptyState}
-              onScroll={scrollHandler}
-              scrollEventThrottle={16}
               showsVerticalScrollIndicator={false}
               stickySectionHeadersEnabled={false}
               keyboardShouldPersistTaps="handled"
               nestedScrollEnabled
-              initialNumToRender={10}
-              maxToRenderPerBatch={10}
-              windowSize={10}
+              initialNumToRender={8}
+              maxToRenderPerBatch={6}
+              updateCellsBatchingPeriod={50}
+              windowSize={7}
               removeClippedSubviews
               contentContainerStyle={{
-                paddingHorizontal: 16,
-                paddingTop: 11,
-                paddingBottom: 10,
+                marginTop: s(8),
+                paddingBottom: s(12),
                 flexGrow: sections.length === 0 ? 1 : undefined,
               }}
-              ItemSeparatorComponent={() => (
-                <View className="h-2.5" />
-              )}
             />
           </GestureDetector>
 
-          {/* COMPACT FOOTER */}
+          {/* FIXED FOOTER */}
 
-          <View className="px-5 pt-1 bg-[#080808]">
-            <View className="h-[1px] bg-[#E8BE66]/15" />
-
-            <View className="flex-row items-center justify-center py-2 gap-2">
+          <View
+            style={{
+              backgroundColor: "#080808",
+              paddingHorizontal: s(17),
+              paddingTop: s(8),
+              borderTopWidth: 1,
+              borderTopColor: "rgba(232,185,90,0.13)",
+            }}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                paddingVertical: s(8),
+                gap: s(7),
+              }}
+            >
               <MaterialCommunityIcons
                 name="creation"
-                size={scale(13)}
+                size={s(13)}
                 color={COLORS.gold}
               />
 
               <Text
-                className="text-[#E8BE66] font-medium tracking-[0.2px]"
-                style={{ fontSize: scale(10) }}
+                style={{
+                  color: COLORS.goldLight,
+                  fontSize: s(10),
+                  fontWeight: "600",
+                  letterSpacing: 0.15,
+                }}
               >
                 Keep going. Your talent matters.
               </Text>

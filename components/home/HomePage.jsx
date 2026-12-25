@@ -47,6 +47,7 @@ export default function HomePage({
     // Layout
     spacing,
     scale,
+ 
   } = useGlobalContext();
 
   const insets = useSafeAreaInsets();

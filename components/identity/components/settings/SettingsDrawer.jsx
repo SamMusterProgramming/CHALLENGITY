@@ -28,10 +28,6 @@ import { logoutUser } from "../../../../services/userServices";
 import { router } from "expo-router";
   
   const BACKGROUND = "#08090B";
-
- 
-  
-  
   
   export default function SettingsDrawer({
     visible = false,

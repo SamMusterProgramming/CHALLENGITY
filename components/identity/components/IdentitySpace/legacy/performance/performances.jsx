@@ -24,6 +24,7 @@ import ArenaFooter from "../arena/arenaFooter/arenaFooter";
 import RisingStarIcon from "../../../../../svgIcons/RisingStarIcon";
 import PerformanceTabs from "./performanceTabs";
 import PerformanceCard from "./performanceCard/performanceCard";
+import SectionTrail from "../custom/sectionTrail";
 
 export default function Performances({
   data , title , textHeader , description1 , description2
@@ -184,7 +185,7 @@ export default function Performances({
         style={{
           paddingHorizontal: spacing(12),
           // paddingTop: spacing(40),
-          paddingBottom: spacing(12),
+          paddingBottom: spacing(22),
           width,
         }}
         className="justify-center items -center"
@@ -198,7 +199,7 @@ export default function Performances({
 
 
       <View style={{
-         marginBottom: spacing(16) ,
+         marginBottom: spacing(20) ,
          paddingTop: scale(12),
         }}>
         
@@ -208,26 +209,19 @@ export default function Performances({
                 alignItems: "center",
                 marginBottom: spacing(12),
               }}
-            >
+              className = "gap-2 items-end">
           
               <Text
                 style={{
                   color: "#E8B95A",
                   fontSize: scale(14),
-                  fontWeight: "800",
+                  // fontWeight: "800",
                   letterSpacing: scale(0.8),
                 }}
-              >
+                className = "font-bold">
                 {textHeader}
               </Text>
-              <View
-                style={{
-                  flex: 1,
-                  height: 1,
-                  backgroundColor: "gold",
-                  marginLeft: spacing(8),
-                }}
-              />
+              <SectionTrail type="performance" />
 
             </View>
 
@@ -236,9 +230,9 @@ export default function Performances({
                 color: "#FFFFFF",
                 fontSize: scale(12),
                 lineHeight: scale(20),
-                fontWeight: "400",
+                fontWeight: "500",
                 letterSpacing: scale(0.15),
-                opacity: 0.82,
+                opacity: 0.92,
               }}
             >
               {description1}
@@ -370,7 +364,7 @@ export default function Performances({
                         <Text
                           style={{
                             color: "#FFFFFF",
-                            fontSize: scale(11),
+                            fontSize: scale(13),
                             fontWeight: "700",
                             letterSpacing: 0.8,
                           }}
@@ -394,8 +388,8 @@ export default function Performances({
                                 onPress={() => goToPage(index - activePerformanceIndex)}
                                 hitSlop={7}
                                 style={{
-                                  width: isActive ? scale(10) : scale(6),
-                                  height: scale(6),
+                                  width: isActive ? scale(8) : scale(8),
+                                  height: scale(8),
                                   borderRadius: scale(10),
                                   backgroundColor: isActive
                                     ? "#E8B95A"
@@ -424,7 +418,7 @@ export default function Performances({
                         <Text
                           style={{
                             color: "#E8B95A",
-                            fontSize: scale(9),
+                            fontSize: scale(11),
                             fontWeight: "600",
                             letterSpacing: scale(0.8),
                           }}

@@ -7,6 +7,7 @@ import {
   LayoutAnimation,
   Platform,
   UIManager,
+  TouchableOpacity,
 } from "react-native";
 import { router } from "expo-router";
 import {
@@ -16,12 +17,10 @@ import {
 import CountryFlag
   from "../../../../../../common/CountryFlag";
 
-import TalentIcon
-  from "../../../../../../custom/TalentIcon";
-import StagePortalIcon from "../../../../../../svgIcons/StagePortalIcon";
 import { LinearGradient } from "expo-linear-gradient";
-import { formatCount, talentAvatar } from "../../../../../../../helper";
-import { countries } from "../../../../../../../utilities/TypeData";
+import { arenaProfileAvatar, formatCount, talentAvatar } from "../../../../../../../helper";
+import MarqueeText from "../../../../../../playStage/custom/marqueeText";
+import TalentIconSelector from "../../../../../../common/talentIconSelector";
 if (
   Platform.OS === "android" &&
   UIManager.setLayoutAnimationEnabledExperimental
@@ -88,17 +87,13 @@ const getThumbnail = (performance) => {
   );
 };
 
-const StageCard = ({ stage, isLast = false, onOpenStage  , width}) => {
-  const { user, spacing, scale } = useGlobalContext();
-
+const StageCard = ({ stage, profile , onOpenStage  , width}) => {
+  const { user, spacing, scale ,getArenaPerformanceThumbnailHeight } = useGlobalContext();
   const [expanded, setExpanded] = useState(true);
-
-  const currentUserId = normalizeId(user?._id);
-
+  const currentUserId = normalizeId(profile?._id);
   const contestants = Array.isArray(stage?.contestants)
     ? stage.contestants
     : [];
-
   const queue = Array.isArray(stage?.queue) ? stage.queue : [];
 
   const eliminations = Array.isArray(stage?.eliminations)
@@ -194,303 +189,475 @@ const StageCard = ({ stage, isLast = false, onOpenStage  , width}) => {
    * ---------------------------------------------------------
    */
 
-  const performances = participation.performances || [];
+//   const participantThumbnail1 = participation.status == "ON STAGE" ? participation.performances[0]?.thumbnail.publicUrl
+//   : contestants.length > 0 ? contestants[0]?.performances[0]?.thumbnail.publicUrl//user?.profileImage?.publicUrl || user.profileImage.publicUrl
+//   : arenaProfileAvatar[stage.talentType.toLowerCase()]?.publicUrl
 
-  const thumbnails = useMemo(() => {
-    return performances
-      .map(getThumbnail)
-      .filter(Boolean)
-      .slice(0, 2);
-  }, [performances]);
+// const participantThumbnail2 = participation.status == "ON STAGE" && participation.rank == 1 ? contestants[1]?.performances[0].thumbnail.publicUrl     
+//   : participation.status == "ON STAGE" && participation.rank == 2 ? contestants[0]?.performances[0]?.thumbnail.publicUrl
+//   : contestants[0]?.performances[0]?.thumbnail.publicUrl
 
-  const remainingPerformances = Math.max(
-    performances.length - thumbnails.length,
-    0
-  );
+// const participantProfile1 =  participation.status == "ON STAGE" ? profile.profileImage.publicUrl 
+// : contestants.length > 0 ? contestants[0]?.user?.profileImage?.publicUrl 
+// : null
 
-  /*
-   * ---------------------------------------------------------
-   * ACTIONS
-   * ---------------------------------------------------------
-   */
+// const participantProfile2 = participation.status == "ON STAGE" && participation.rank == 2 ? contestants[0]?.user?.profileImage?.publicUrl
+// : contestants[0]?.user?.profileImage?.publicUrl || null
 
-  const toggleExpanded = useCallback(() => {
-    LayoutAnimation.configureNext(ANIMATION_CONFIG);
-    setExpanded((previous) => !previous);
-  }, []);
+const contestantToDisplay1 = participation.status == "ON STAGE" ? participation.entry : 
+                             contestants.length > 0 ? contestants[0] : null
+const filteredContestants = contestants.length > 1 ? contestants.filter(c => c.user._id !== profile._id) : []
 
-  const handleOpenStage = useCallback(() => {
-    if (onOpenStage) {
-      onOpenStage(stage);
-      return;
-    }
+const contestantToDisplay2 = filteredContestants.length > 0 ? participation.status == "ON STAGE" ? filteredContestants[0] : filteredContestants[1]
+                             :  null
 
-    router.push({
-      pathname: "/stageProfile",
-      params: {
-        stage_id: normalizeId(stage?._id),
-      },
-    });
-  }, [stage, onOpenStage]);
 
-  const country = stage?.region || "DZ";
+
+const performances = participation.performances || [];
+
+const thumbnails = useMemo(() => {
+  return performances
+    .map(getThumbnail)
+    .filter(Boolean)
+    .slice(0, 2);
+}, [performances]);
+
+const remainingPerformances = Math.max(
+  performances.length - thumbnails.length,
+  0
+);
+
+  
+
+const toggleExpanded = useCallback(() => {
+  LayoutAnimation.configureNext(ANIMATION_CONFIG);
+  setExpanded((previous) => !previous);
+}, []);
+
+const handleOpenStage = useCallback(() => {
+  if (onOpenStage) {
+    onOpenStage(stage);
+    return;
+  }
+
+  router.push({
+    pathname: "/stageProfile",
+    params: {
+      stage_id: normalizeId(stage?._id),
+    },
+  });
+}, [stage, onOpenStage]);
+
+const country = stage?.region || "DZ";
 
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.94}
+      onPress={() => 
+        router.push({
+          pathname: "/playStage",
+          params: { stage_id: stage._id },
+        })
+      }
       style={{
-        height: spacing(420),
-        width :  width * 0.99,
-        // borderRadius : scale(10)
+        width ,
       }}
-      className="justify-start   items-center "
-    >
+      className="self-center  rounded -[5px] bg -[#202125]  sha dow-black/25" >
+
+      <View
+      style ={{
+        height :getArenaPerformanceThumbnailHeight() - scale(30),
+        gap: spacing(6),
+        paddingBottom: spacing(6),
+      }}
+       className=" p- 1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary [#252424] justify-center flex -1 flex-row  ">
+
+          <View
+                  className="flex-row flex-1"
+                  style={{
+                    gap: spacing(6),
+                    // paddingVertical: spacing(6),
+                  }}  >
+                    <Image
+                        source={{ uri:  talentAvatar[stage.talentType?.toLowerCase()]?.publicUrl}}
+                        resizeMode="cover"
+                        style={{
+                          height : "100%"
+                        }}
+                        className="h- full w-full  rounded-xl"
+                        />  
+
+                    {participation.status && (
+                         <View
+                         style={{
+                           
+                           width: width * 0.3,
+                           height: scale(25),
+                           overflow: "hidden",
+                           borderRadius: scale(6),
+                           backgroundColor: "black",
+                           borderWidth: 0.6,
+                           borderColor: "rgba(214,173,92,0.25)",
+                           justifyContent: "center",
+                         }}
+                         className = "absolute  top-4 left-4"
+                       >
+                           {/* LEFT FADE */}
+                           <LinearGradient
+                             colors={[
+                               "rgba(10,10,10,0.95)",
+                               "rgba(10,10,10,0)",
+                             ]}
+                             start={{ x: 0, y: 0 }}
+                             end={{ x: 1, y: 0 }}
+                             pointerEvents="none"
+                             style={{
+                               position: "absolute",
+                               left: 0,
+                               top: 0,
+                               bottom: 0,
+                               width: scale(13),
+                               zIndex: 2,
+                             }}
+                           />
+           
+                           {/* RIGHT FADE */}
+                           <LinearGradient
+                             colors={[
+                               "rgba(10,10,10,0)",
+                               "rgba(10,10,10,0.95)",
+                             ]}
+                             start={{ x: 0, y: 0 }}
+                             end={{ x: 1, y: 0 }}
+                             pointerEvents="none"
+                             style={{
+                               position: "absolute",
+                               right: 0,
+                               top: 0,
+                               bottom: 0,
+                               width: scale(13),
+                               zIndex: 2,
+                             }}
+                           />
+           
+                           <MarqueeText
+                             text= {`${profile.name.split(" ")[0]} is ${participation.status}`}
+                             speed={30}
+                             gap={25}
+                             containerClassName="w-full justify-center"
+                             textClassName= {`text-${participation.status == "ON STAGE"? "green-200"
+                                                   :participation.status == "IN QUEUE"?"blue-200" :"red-400"} text-xs font-bold`}
+                             containerStyle={{
+                               height: scale(25),
+                               justifyContent: "center",
+                             }}
+                           />
+                       </View>
+           
+                    )}
+          </View>
 
 
-      {/* =====================================================
-          EXPANDED PERFORMANCE SECTION
-      ===================================================== */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={[
+              "rgba(0,0,0,0.14)",
+              "rgba(0,0,0,0.34)",
+              "#000",
+            ]}
+            locations={[0, 0.63, 1]}
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+            }}
+          />
 
-      {expanded && (
-        <View
+       
+
+      </View>
+
+
+       {/* footer */}
+
+      <View
+          className="flex-col  rounded-b-xl border-x-2 border-b-2 border-primary [#252424]  items-start justify-start w-full"
           style={{
-            paddingBottom: spacing(6),
-          }}
-          className="flex-1 p-2 rounded-t-3xl  border-l-2 border-r-2 border-t-2 border-[#252424] justify-center items-center bg-black  w-full"
-        >
-          {/* PERFORMANCE GRID */}
-          {thumbnails.length > 0 ? (
-            <View
-              style={{
-                gap: spacing(6),
-                // paddingVertical : scale(2)
-              }}
-              className="flex-row w-full flex-1"
-            >
-              {thumbnails.map((thumbnail, index) => {
-                const showMore =
-                  index === thumbnails.length - 1 &&
-                  remainingPerformances > 0;
+              height : scale(175),
+              paddingHorizontal : spacing(16)
+          }}  >
 
-                return (
+            <View
+                  style={{
+                    flexDirection: "row",
+                    marginTop: -spacing(66),
+                    gap : spacing(4)
+                  }}
+                >
                   <View
-                    key={`${thumbnail}-${index}`}
                     style={{
-                      flex: 1,
-                    //   height: scale(200),
-                      borderRadius: scale(7),
+                      width: scale(80),
+                      height: scale(120),
+                      borderRadius: 8,
+                      padding: 1,
+                      backgroundColor: "#181713",
+                      borderWidth: 1,
+                      borderColor: "#B8943D",
+                      overflow: "hidden",
+                    }} 
+                    className = "opacity-65"
+                    >
+
+                      { contestantToDisplay1 ? (
+                        <Image
+                          source={{ uri:contestantToDisplay1.performances[0]?.thumbnail.publicUrl }}
+                          resizeMode="cover"
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            borderRadius: 8,
+                          }}
+                        />
+                      ) : (
+                        <Image
+                          source={{ uri:arenaProfileAvatar[stage.talentType?.toLowerCase()]?.publicUrl }}
+                          resizeMode="cover"
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            borderRadius: 8,
+                          }}
+                        />
+                      ) }
+                  
+                    
+                  </View>
+
+                  { contestantToDisplay2 && (
+                  <View
+                    style={{
+                      width: scale(80),
+                      height: scale(120),
+                      borderRadius: 8,
+                      padding: 1,
+                      backgroundColor: "#181713",
+                      borderWidth: 1,
+                      borderColor: "#B8943D",
                       overflow: "hidden",
                     }}
-                    className = "  bg-[#0D0C09]"
+                    className = "opacity-65"
                   >
-                    <Image
-                      source={{
-                        uri: thumbnail,
-                      }}
-                      style={{
-                        // flex:1,
-                        height : "86%"
-                      }}
-                      resizeMode="cover"
-                      className="h- full w-full rounded-xl"
-                    />
-
-                    {showMore && (
-                      <View
+                      <Image
+                        source={{ uri: contestantToDisplay2.performances[0].thumbnail.publicUrl }}
+                        resizeMode="cover"
                         style={{
-                          position: "absolute",
-                          top: 0,
-                          right: 0,
-                          bottom: 0,
-                          left: 0,
+                          width: "100%",
+                          height: "100%",
+                          borderRadius: 8,
                         }}
-                        className="items-center justify-center bg-black/60"
-                      >
-                        <Text
-                          style={{
-                            fontSize: scale(14),
-                            letterSpacing: scale(0.5),
-                          }}
-                          className="font-bold text-[#F0D58A]"
-                        >
-                          +{remainingPerformances} MORE
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-          ) : (
-     
-
-            <Pressable
-              className="items-center w-full h-full  justify-start"
-              // onPress={() => router.push({
-              //   pathname:
-              //     "/arenaProfile",
-              //   params: {
-              //     arena_id:
-              //       arena._id,
-              //   },
-              // })}
-              style={{
-                // flex:1,
-                borderRadius: scale(10),
-                borderWidth: scale(1),
-                // borderColor: "rgba(255,255,255,0.06)",
-                // backgroundColor: "rgba(255,255,255,0.09)",
-              }}
-             
-            >
-              <Image
-                   source={{ uri: talentAvatar[stage.name.toLowerCase()]?.publicUrl }}
-                  resizeMode="cover"
-                  style={{
-                    height : "86%"
-                  }}
-                  className="opacity-50  w-full rounded-xl"
-               />
-      
-            </Pressable>
-          )}
-
-            <View className="bg-[gold]/60  items-center rounded-full absolute bot tom-0  justify-center"
-                style={{
-                  bottom :spacing(20) ,
-                  padding : spacing(2),
-                  zIndex :1002,
-                }} >
-                {/* <ArenaPortalIcon size={scale(30)} /> */}
-                <Image
-                source={{ uri: user.profileImage.publicUrl }}
-                resizeMode="cover"
-                style={{
-                  width: scale(90),
-                  height: scale(90),
-                }}
-                className ="rounded-full"
-              />
-            </View>
-
-            <Text
-                className = "absolute bottom-4 right-4 uppercase"
-                style={{
-                // marginTop: spacing(3),
-                  color: "#c0c0c0",
-                  fontSize: scale(9),
-                  fontWeight: "700",
-                  // letterSpacing: scale(0.3),
+                      />
                   
-                }}  >
-                        {countries.find(c=> c.code == country)?.name}
-           </Text>
-           <Text
-                           className = "absolute bottom-4 left-4 uppercase"
-                           style={{
-                           // marginTop: spacing(3),
-                             color: "#c0c0c0",
-                             fontSize: scale(9),
-                             fontWeight: "700",
-                             // letterSpacing: scale(0.3),
-                             
-                           }}  >
-                          {stage.name.toUpperCase()}
-            </Text>
-
-        </View>
-      )}
-
-
-
-        <View
-          className="flex-row rounded-b-3xl border-x-2 border-b-2 border-[#252424]   justify-between w-full"
-          style={{
-                // marginTop: spacing(6),
-                height : scale(125)
-            }}
-            >
-              <View 
-                style = {{
-                  paddingVertical: spacing(8),
-                  paddingHorizontal: spacing(8),
-                  // height : scale(60),
-                  // width : scale(60)
-                }}
-                className = "flex-row z-50 absolute top-0 left-2 justify-center items-center bg-[#202021] round ed-bl-[10px] rounded-full  gap -4" >
-                    <TalentIcon talent={stage.name} size={scale(27)} color={"gold"}/>
-              </View>
-
-
-            {/* METRICS */}
-             <View
-              className = "flex-1  justify-start bg- [#202021] items-center">
-                   
-                  <Pressable
-                    android_ripple={{
-                      color: "rgba(232,185,90,0.06)",
-                    }}
+                  </View>
+                  ) }
+          
+                  {/* arena identity  */}
+                  <View
                     style={{
-                        // paddingBottom: spacing(16),
-                        // paddingHorizontal: spacing(12),
-                        // marginBottom: spacing(8),
-                      }}
-                      className = "justify-end b g-black  flex-1  bg- black items-center"                      >
-                       <View
-                        style={{
-                          // marginBottom: spacing(4),
-                          paddingBottom : scale(4)
-                        }}
-                        className=" bg-black bord er-x-2 min-w-full flex-1 bord er-[#252424] items-center ">
-                          <Text
-                            numberOfLines={1}
-                            style={{
-                              color: "#F4F4F2",
-                              fontSize: scale(15),
-                              // lineHeight: spacing(16),
-                              fontWeight: "800",
-                              letterSpacing: scale(0.25),
-                            }}  >
-                                {stage?.name}Stage{country}
-                          </Text>
+                      overflow: "hidden",
+                      marginLeft : spacing(16)
+                    }}
+                    className = "items-center flex-1 justify-between"
+                        >
 
-                          <Text
-                            numberOfLines={1}
-                            style={{
-                              marginTop: spacing(12),
-                              color: "rgba(255,255,255,0.92)",
-                              fontSize: scale(10),
-                              lineHeight: spacing(12),
-                              fontWeight: "500",
-                            }}
-                          >
-                          {participation.status}   {/* {biography} */}.  {' '}
-                            <Text
+                      <Text
+                        numberOfLines={1}
+                        style={{
+                          color: "#F5F3ED",
+                          fontSize: scale(14),
+                          // lineHeight: scale(33),
+                          fontWeight: "900",
+                          letterSpacing: -0.6,
+                        }}
+                      >
+                        {stage?.name || "Stage"}
+                      </Text>
+
+                      <View
+                        style={{
+                          paddingTop: 7,
+                          // height: scale(80),
+                        }}
+                        className = "flex-row justify-center  flex-1 items-end"
+                        >
+                          <View
+                          className = "flex-col gap-3 items-center ">
+                              <TalentIconSelector code={stage.talentType} size={scale(43)} />
+                              <Text
                                 style={{
-                                fontSize: scale(10),
-                                marginTop: spacing(1),
-                                letterSpacing: scale(0.2),
+                                  color: "#fff",
+                                  fontSize: scale(9),
+                                  fontWeight: "600",
                                 }}
-                                className="uppercase font-bold text-[#b9b7b2]"  >
-                                Rank {' '}
-                                <Text
-                                    style={{
-                                    fontSize: scale(10),
-                                    }}
-                                    className="font-semibold text-[#E8B95A]"  >
-                                    {participation.rank
-                                    ? `#${participation.rank}`
-                                    : "—"}
-                                </Text>
-                            </Text>
-                          </Text>
+                              >
+                                {stage.talentType?.toUpperCase() || "Talent type"}
+                              </Text>
+                          </View>
+                          <View
+                          className="justify-center  h-full items-center">
+                            <View
+                            className ="mx-4  h-2 w-2 bg-[#c0c0c0] rounded-full "
+                              />
+                          </View>
+                          <View
+                          className = "flex-col gap-4 ml-3 items-center">
+                              
+                              <CountryFlag code={stage.region} size={scale(35)} />
+                              <Text
+                                style={{
+                                  color: "#fff",
+                                  fontSize: scale(9),
+                                  fontWeight: "600",
+                                  letterSpacing : 2.8
+                                }}
+                              >
+                                {stage.region || "US"}
+                              </Text>
+                          </View>
                       </View>
 
-                       {/* Statistics */}
-      
-                      <View
-                      className = "  min-w-[90%] rounded-xl mb-4 border-[1px] self-center py-3 px-4 b g-[gold]/5  bor der-[gold]/20 flex-row justify-between   "
+
+                  </View>
+
+                </View>
+
+                <View
+                style = {{
+                  marginTop : spacing(16),
+                  gap : spacing(6)
+                 }}
+                className = "flex-row gap -4" >
+                       {contestantToDisplay1 ? ( 
+                        <View
+                          style = {{
+                            width : scale(78),
+                            paddingVertical : scale(8)
+                          }}
+                          className = " flex-row border  border-[gold]/25 rounded-3xl justify-center items-end gap-3" >
+                              <Image
+                                  source={{ uri: contestantToDisplay1.user.profileImage.publicUrl }}
+                                  resizeMode="cover"
+                                  style={{
+                                    width: scale(25),
+                                    height: scale(25),
+                                  }}
+                                  className = " z-50 rounded-full"
+                                />
+                                <Text
+                                  numberOfLines={1}
+                                  style={{
+                                    color: "gold",
+                                    fontSize: scale(11),
+                                    // lineHeight: scale(33),
+                                    fontWeight: "600",
+                                    letterSpacing: -0.6,
+                                  }}
+                                >
+                                #{''} {contestantToDisplay1.rank}
+                                </Text>
+                          </View>
+                          ):(
+                            <View
+                            style = {{
+                              // width : scale(78),
+                              paddingVertical : scale(12)
+                            }}
+                            className = " flex-row flex-1 border  border-[gold]/25 rounded-3xl justify-center items-end gap-2" >
+                             <Text
+                                numberOfLines={2}
+                                style={{
+                                  color: "#D8CBB2",
+                                  fontSize: scale(10),
+                                  lineHeight: scale(16),
+                                  fontWeight: "500",
+                                  letterSpacing: 0,
+                                }}
+                                  >
+                                No contestants yet. Be the first to showcase your talent!
+                              </Text>
+                            </View>
+                          )}
+
+                          {contestantToDisplay2  && (
+                          <View
+                          style = {{
+                            // bottom : -spacing(15),
+                            // left:4,
+                            width : scale(78),
+                            paddingVertical : scale(8)
+                          }}
+                          className = " flex-row border  border-[gold]/25 rounded-3xl justify-center items-end gap-3" >
+                              <Image
+                                  source={{ uri: contestantToDisplay2?.user?.profileImage?.publicUrl }}
+                                  resizeMode="cover"
+                                  style={{
+                                    width: scale(25),
+                                    height: scale(25),
+                                  }}
+                                  className = " z-50 rounded-full"
+                                />
+                                <Text
+                                  numberOfLines={1}
+                                  style={{
+                                    color: "gold",
+                                    fontSize: scale(11),
+                                    // lineHeight: scale(33),
+                                    fontWeight: "600",
+                                    letterSpacing: -0.6,
+                                  }}
+                                >
+                                # {contestantToDisplay2.rank}  
+                                </Text>
+                          </View>
+                          )}
+
+                         {contestants.length > 2 && (
+                          <View
+                          style = {{
+                            paddingVertical : scale(8)
+                          }}
+                          className = " flex-row border flex-1 border-[gold]/25 rounded-3xl justify-center items-center gap-2" >
+                                <Text
+                                  numberOfLines={1}
+                                  style={{
+                                    color: "gold",
+                                    fontSize: scale(12),
+                                    // lineHeight: scale(33),
+                                    fontWeight: "600",
+                                    letterSpacing: -0.6,
+                                  }}
+                                >
+                                + {' '} {contestants.length-2} {' '} Contestants
+                                </Text>
+                          </View>
+                          )}
+                </View>
+               
+               <View
+               style = {{
+                flex:1,
+                marginBottom : spacing(16),
+               }}
+               className = "justify-end "
+               >
+                  <View
+                  style = {{
+                    marginTop : spacing(8),
+                  }}
+                    className = "  min-w -[90%] w-full rounded-xl border- [1px] sel f-start py-2  flex-row justify-start   "
                       >
-                        {[
+                    {[
                           {
                             label: "ON STAGE",
                             value: stage.contestants.length,
@@ -498,7 +665,7 @@ const StageCard = ({ stage, isLast = false, onOpenStage  , width}) => {
                           },
                           {
                             label: "ROUND",
-                            value: round,
+                            value: 1,
                             icon: "account-group-outline",
                           },
                           {
@@ -508,19 +675,21 @@ const StageCard = ({ stage, isLast = false, onOpenStage  , width}) => {
                           },
                         ].map((stat,index) => (
                           <View 
-                          className = " flex-row flex-1 justify-center"
+                          className = " flex-row flex-1 justify-start  between"
                           key={stat.label}>
-                            <View
-                            // key={stat.label}
-                            className="flex-row flex-1 items-center gap-2 justify-center">
+                           <View
+                           // key={stat.label}
+                           className="flex-row flex-1 items-center gap-2 justify-between">
                           
-                            {/* Icon and number in one row */}
+          
                             <View
                               style={{
                                 flexDirection: "row",
                                 alignItems: "center",
                                 gap: 4,
+                            
                               }}
+                              
                             >
                               <View
                                 style={{
@@ -565,39 +734,17 @@ const StageCard = ({ stage, isLast = false, onOpenStage  , width}) => {
                             </View>
                           </View>
                           { index !==2 && (
-                            <View
-                            className = "h-[90%] w-[1px] mx- 6 bg-gray-400 self-center rounded-full"
-                            />
+                             <View
+                             className = "h-[90%] w-[1px] mr-[20%] bg-gray-400 self-center rounded-full"
+                             />
                           )}
                           </View>
                         ))}
-                      </View>
-
-
-                  </Pressable>
-             
-
-              </View>
-
-              <View 
-                style = {{
-                  paddingVertical: spacing(8),
-                  paddingHorizontal: spacing(8),
-                  // height : scale(60),
-                  // width : scale(60)
-                }}
-                className = "flex-row absolute top-0 right-2 justify-center items-center bg-[#202021]  rounded-full  gap -4" >
-                    <CountryFlag
-                        code={country}
-                        size={scale(30)}
-                    />
-              </View>
-
-         
+                  </View>
+               </View>
         </View>
 
-     
-    </View>
+    </TouchableOpacity>
   );
 };
 

@@ -41,32 +41,26 @@ export default function CircleContent() {
   style={{
     width: "100%",
     paddingHorizontal: spacing(10),
-    marginBottom: spacing(26),
+    marginVertical: spacing(16),
   }}
-  // className = "items-center justify-center "
   className= "bord er-x-[rgba(232,185,90,0.38)] self-center items-center bor der-[rgba(232,185,90,0.38)] rounded-b-3xl rounded-tr-3xl border-[1px]"  >
-
-    <CircleBuilder  />
-
+    
     {(userFriends.users.length > 0 || userFollowers.users.length > 0 || userFollowings.users.length > 0 ) && (
     <View
       style={{
-        paddingHorizontal: spacing(18),
-        // paddingTop: spacing(26),
-        // paddingBottom: spacing(32),
+        paddingHorizontal: spacing(12),
         width,
       }}
       className="justify-center w- full items-center"
        >
-
-         <Friends data = {userFriends.users} title ="My Friends" textHeader = {`INNER CIRCLE`} type = "FRIENDS"
-         description1={'Stay connected with the people who share your journey. Discover their latest milestones and celebrate the moments that make every connection meaningful.'}/>
+         <Friends data = {userFriends.users} title ="My Friends" textHeader = {`FRIENDS`} type = "FRIENDS"
+         description1={'Stay connected with the people who share your journey and make every connection meaningful.'}/>
         
-         <Friends data = {userFollowers.users} title ="My Followers" textHeader ={`JOURNEY FOLLOWERS`} type = "FOLLOWERS"
-         description1={`the people keeping up with your performances, following your competitive milestones, and watching your talent evolve.`} />
+         <Friends data = {userFollowers.users} title ="My Followers" textHeader ={`FOLLOWERS`} type = "FOLLOWERS"
+         description1={`the people keeping up with your performances and watching your talent evolve.`} />
         
-         <Friends data = {userFollowings.users} title ="My Followings" textHeader = {`FOLLOWING JOURNEYS`} type = "FOLLOWINGS"
-         description1={`Keep track of the talent you follow, discover their latest performances, and follow their achievements, competition milestones, and growth along the way.`}/>
+         <Friends data = {userFollowings.users} title ="My Followings" textHeader = {`FOLLOWINGS`} type = "FOLLOWINGS"
+         description1={`Keep track of the talent you follow, discover their latest performances, and growth along the way.`}/>
     </View>
     )}
 
@@ -148,8 +142,8 @@ export default function CircleContent() {
          {/* <Friends data = {userFollowings} title ="My Followers"/> */}
     </View>
     )}
-    {/* <Requests /> */}
-    {/* <CircleOverview /> */}
+
+    <CircleBuilder  />
     </View>
   )
 }

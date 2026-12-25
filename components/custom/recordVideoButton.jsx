@@ -26,9 +26,9 @@ export default function RecordVideoButton({
       activeOpacity={0.9}
       onPress={onPress}
       disabled={loading}
-      className="p-4"
+      className="p-2"
       style={{
-        borderRadius: 24,
+        borderRadius: 8,
         backgroundColor: "#0F0F10",
         borderWidth: 1,
         borderColor: "rgba(255,255,255,0.07)",
@@ -81,22 +81,20 @@ export default function RecordVideoButton({
           {/* ICON */}
           <View
             style={{
-              width: 50,
-              height: 50,
+              // width: 50,
+              // height: 50,
               borderRadius: 16,
-              backgroundColor:
-                "rgba(212,175,55,0.14)",
-
+              backgroundColor: "rgba(212,175,55,0.14)",
               justifyContent: "center",
               alignItems: "center",
-
               marginRight: 10,
             }}
+            className = "p-1"
           >
 
             <MaterialCommunityIcons
               name="record-rec"
-              size={42}
+              size={32}
               color="#D4AF37"
             />
 

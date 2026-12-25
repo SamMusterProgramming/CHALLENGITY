@@ -5,6 +5,8 @@ import {
   Alert,
   Vibration,
   useWindowDimensions,
+  Pressable,
+  Text,
 } from 'react-native';
 import { useGlobalContext } from '../context/GlobalProvider';
 import {  images } from '../constants';
@@ -29,6 +31,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import LoginSection from '../components/auth/loginSection';
 import RegisterSection from '../components/auth/registerSection';
 import { BASE_URL, saveToken } from '../apiCalls/config';
+import AnonymousUsersModal from '../components/auth/AnonymousUsersModal';
+import axios from 'axios';
 
 
 
@@ -56,6 +60,12 @@ export default function Login() {
   const [isEmailExist, setIsEmailExist] = useState(false);
   const [selectedSection, setSelectedSection] = useState("login");
 
+  const [showAccounts, setShowAccounts] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [  anonymousUsers, setAnonymousUsers] = useState([]);
+
+
+
   const [fontsLoaded] = useFonts({
     BebasNeue_400Regular,
     Montserrat_400Regular,
@@ -81,36 +91,7 @@ export default function Login() {
      loadHint()   
   }, [])
 
-  // ---------- LOGIN ----------
-  const handleLogin2 = () => {
-    if (!validateEmail(form.email)) {
-      Vibration.vibrate();
-      setIsEmailInvalid(true)
-      return;
-    }
 
-    if (!validatePassword(form.password)) {
-      Vibration.vibrate();
-      setIsPasswordInvalid(true)
-      return;
-    }
-    // authLogin(form, setUser, setMessage, setIsFetching)
-  }
-
-
-
-  // ---------- ANONYMOUS ----------
-  const handleAnonymous = async () => {
-    try {
-      setLoading(true);
-      const res = await loginAnonymouslyUser();
-      setUser(res.user);
-    } catch (e) {
-      Alert.alert('Guest failed', e.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // ---------- VALIDATION ----------
   function validateEmail(email) {
@@ -167,48 +148,6 @@ export default function Login() {
 
   //*****************handle sign in with google  */
 
-  // const handleGoogleLogin = async () => {
-  //   try {
-  //     setError("");
-
-  //     // 🔥 Step 1: Google → Firebase
-  //     await signInWithGoogle();
-  //     // 🔥 Step 2: Firebase token
-  //     const user = await waitForUser();
-  //     if (!user) {
-  //       setError("user not found");
-  //       throw new Error("User not found after Google login");
-  //     }
-  //     const token = await user.getIdToken(true);
-  //     // 🔥 Step 3: Backend
-  //     const res = await fetch(`${BASE_URL}/users/auth/google`, {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //       },
-  //       body: JSON.stringify( { token }),
-  //     });
-  //     const data = await res.json();
-  //     // 🔥 Step 4: Store JWT
-  //     // setError(data.message);
-  //     // if (!data.token) {
-  //     //   return setError("token is null")
-  //     // }
-  //     if(data.token) await saveToken(data.token);
-  //     if(data.token)  await saveLoginHint("google", data.user.email)
-  
-  //     // 🔥 Step 5: Global state
-  //     setUser(data.user);
-  
-  //   } catch (e) {
-  //     console.log("GOOGLE LOGIN ERROR:", e);
-  //     if (e.message === "Google sign-in cancelled") return;
-  //     setError(e.message || "Google login failllled");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const handleGoogleLogin = async () => {
     try {
       // setLoading(true);
@@ -216,7 +155,6 @@ export default function Login() {
       setError("");
       // 1. Google → Firebase
       const user = await signInWithGoogle();
-  
       if (!user) {
         throw new Error("User not found after Google login");
       }
@@ -284,8 +222,9 @@ export default function Login() {
       hideLoading();
     }
   };
-  //***********************sign up and login  with email */
 
+
+  //***********************sign up and login  with email */
   const handleLogin = async () => {
     try {
       showLoading("Logging in...");
@@ -346,7 +285,10 @@ export default function Login() {
      }
    }
 
-   const handleAnonymousLogin = async () => {
+
+  //*****************************/ anynomous sign up and  login  **********************
+
+  const handleAnonymousLogin = async () => {
     try {
       showLoading("Entering as guest...");
       // 1. Firebase anonymous login
@@ -365,7 +307,6 @@ export default function Login() {
       });
       const data = await res.json();
       // 4. Save JWT
-
       await saveToken(data.token);
       // 5. Optional: save hint
       await saveLoginHint("guest");
@@ -380,6 +321,8 @@ export default function Login() {
     }
   };
 
+
+  // **************************** register user ***********************
   const handleSignUp = async () => {
     try {
       showLoading("Registering ...");
@@ -408,6 +351,30 @@ export default function Login() {
        hideLoading()
     }
   };
+
+
+  // anonymous users return
+
+  useEffect(() => {
+      const getAnonymousUsers = async () => {
+        try {
+          const res = await axios.get(
+            `${BASE_URL}/users/auth/generate/anonymous`
+          );
+      
+          setAnonymousUsers(res.data || [])
+        } catch (error) {
+          console.log(
+            "Error fetching anonymous users:",
+            error.response?.data || error.message
+          );
+      
+          throw error;
+        }
+      };
+      getAnonymousUsers()
+  }, [])
+  
  
   useEffect(() => {
     setError("")
@@ -476,6 +443,16 @@ return (
           bottom: 0,
         }}
       />
+    
+    <Pressable
+      onPress={() => setShowAccounts(true)}
+      className="absolute top-16 right-6 z-50 bg-[#252A33] rounded-xl p-3"
+      >
+        <Text className="text-white text-sm font-semibold">
+          Accounts
+        </Text>
+    </Pressable>
+
     </View>
 
     {/* CONTENT */}
@@ -515,6 +492,18 @@ return (
         setSelectedSection={setSelectedSection}
       />
     )}
+
+    <AnonymousUsersModal
+      visible={showAccounts}
+      data={anonymousUsers}
+      selectedUser={selectedUser}
+      onSelect={(user) => {
+        setForm ({...form,email : user.email})
+        setShowAccounts(false);
+      }}
+      onClose={() => setShowAccounts(false)}
+    />
+    
   </SafeAreaView>
 );
 

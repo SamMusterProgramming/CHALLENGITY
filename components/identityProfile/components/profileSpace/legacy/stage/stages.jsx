@@ -32,13 +32,12 @@ import StageTabs from "./stageTabs";
 import StageCard from "./stageCard/stageCard";
 import ArenaFooter from "../arena/arenaFooter/arenaFooter";
 import { Ionicons } from "@expo/vector-icons";
+import SectionTrail from "../../../../../identity/components/IdentitySpace/legacy/custom/sectionTrail";
 
 export default function Stages({
-  data , title , profile
+  data , title , profile , textHeader , description1 , description2
 }) {
   const {
-    userTalents,
-    FavouriteStages,
     setSelectedArena,
     setUserArenas,
     spacing,
@@ -152,7 +151,7 @@ export default function Stages({
       style={{
         paddingHorizontal: spacing(12),
         // paddingTop: spacing(26),
-        paddingBottom: spacing(12),
+        paddingBottom: spacing(22),
         width,
       }}
       className="justify-center items -center"   >
@@ -164,113 +163,56 @@ export default function Stages({
           stage COLLECTION HEADER
        ========================================= */}
 
-     {stages.length > 0 && (
-     
-     <View
-     style={{
-       width: "100%",
-       marginTop: scale(28),
-       marginBottom: scale(22),
-       paddingVertical: scale(10),
-       paddingHorizontal: scale(12),
-       flexDirection: "row",
-       alignItems: "center",
-       // justifyContent: "space-center",
-
-       // backgroundColor: "rgba(255,255,255,0.0725)",
-       // borderWidth: 1,
-       // borderColor: "rgba(232,185,90,0.16)",
-       borderRadius: scale(12),
-     }}
-     className = "justify-between bg-[#1b1a1a] flex-1"
-   >
-     {/* SECTION TITLE + COUNT */}
-     <View
-       style={{
-         flexDirection: "row",
-         alignItems: "center",
-         flexShrink: 1,
-         minWidth: 0,
-       }}
-     >
-       {/* GOLD ACCENT */}
-       <View
-         style={{
-           width: scale(3),
-           height: scale(12),
-           borderRadius: scale(2),
-           backgroundColor: "#E8B95A",
-           marginRight: scale(10),
-           opacity: 0.9,
-         }}
-       />
-
-       <Text
-         numberOfLines={1}
-         style={{
-           color: "#c0c0c0",
-           fontSize: scale(12),
-           fontWeight: "700",
-           letterSpacing: scale(0.35),
-           flexShrink: 1,
-         }}
-       >
-          {stageSectionTitle}
-         </Text>
-
-       {/* COUNT BADGE */}
    
-       <Text
-         style={{
-           marginLeft: scale(9),
-           color: "#E8B95A",
-           fontSize: scale(11),
-           fontWeight: "700",
-           fontVariant: ["tabular-nums"],
-         }}
-       >
-         {stages.length}
-       </Text>
+      <View style={{
+         marginBottom: spacing(20),
+         paddingTop: scale(12),
+        }}>
 
-     </View>
+            <View
+              style={{
+                flexDirection: "row",
+                // alignItems: "center",
+                marginBottom: spacing(8),
+              }}
+              className = "gap-2 items-end">
+             
+              <Text
+                style={{
+                  color: "#E8B95A",
+                  fontSize: scale(14),
+                  // fontWeight: "900",
+                  letterSpacing: scale(0.8),
+                }}
+                className = "font-bold">
+                {textHeader}
+              </Text>
+              <SectionTrail type="stage" />
+            </View>
 
-     {/* VIEW ALL */}
-     <Pressable
-       onPress={() => {
-         // Open all arenas
-       }}
-       accessibilityRole="button"
-       accessibilityLabel={`View all ${stageSectionTitle}`}
-       hitSlop={{ top: 10, bottom: 10, left: 10, right: 4 }}
-       style={{
-         flexDirection: "row",
-         alignItems: "center",
-         justifyContent: "center",
-         marginLeft: scale(10),
-         paddingVertical: scale(5),
-         paddingLeft: scale(5),
-       }}
-     >
-       <Text
-         style={{
-           color: "#E8B95A",
-           fontSize: scale(11),
-           fontWeight: "600",
-           letterSpacing: scale(0.15),
-         }}
-       >
-         View all
-       </Text>
+            <Text
+              style={{
+                color: "#FFFFFF",
+                fontSize: scale(12),
+                lineHeight: scale(20),
+                fontWeight: "500",
+                letterSpacing: scale(0.15),
+                opacity: 0.92,
+              }}
+            >
+              {description1}
+              <Text
+                style={{
+                  color: "#E8B95A",
+                  fontWeight: "700",
+                }}
+              >
+                performances
+              </Text>
+              {description2}
+            </Text>
 
-       <Ionicons
-         name="arrow-forward"
-         size={scale(13)}
-         color="#E8B95A"
-         style={{ marginLeft: scale(5) }}
-       />
-     </Pressable>
-   </View>
-      )}
+      </View>
       
 
       {stages.length > 0 ? 
@@ -282,7 +224,7 @@ export default function Stages({
             )
           }
           style={{
-            height: spacing(420),
+            // height: spacing(430),
             width: "100%",
             overflow: "hidden",
           }}
@@ -322,10 +264,6 @@ export default function Stages({
                   <StageCard
                     stage={item}
                     profile={profile}
-                    isLast={
-                      index ===
-                      stages.length - 1
-                    }
                     width={containerWidth}
                   />
                 </View>
@@ -363,109 +301,91 @@ export default function Stages({
       ========================================= */}
 
       {totalStagePages > 0 && (
-       <View
-       style={{
-         width: "100%",
-         marginTop: scale(26),
-         paddingHorizontal: scale(0),
-         paddingVertical: scale(4),
-         flexDirection: "row",
-         alignItems: "center",
-         justifyContent: "space-between",
-         backgroundColor: "rgba(255,255,255,0.095)",
-         borderRadius: scale(8),
-       }}
-     >
-       {/* PREVIOUS */}
-       <Pressable
-         onPress={() => goToStagePage(-1)}
-         disabled={activeStageIndex === 0}
-         hitSlop={scale(8)}
-         accessibilityRole="button"
-         accessibilityLabel="Previous stage page"
+         <View
          style={{
-           width: scale(42),
-           height: scale(36),
-           alignItems: "center",
-           justifyContent: "center",
-           borderRadius: scale(12),
-           opacity: activeStageIndex === 0 ? 0.28 : 1,
-         }}
-       >
-         <Ionicons
-           name="chevron-back"
-           size={scale(23)}
-           color={
-             activeStageIndex === 0
-               ? "rgba(255,255,255,0.55)"
-               : GOLD
-           }
-         />
-       </Pressable>
-     
-       {/* PAGE DOTS */}
-       <View
-         accessibilityRole="progressbar"
-         accessibilityLabel={`Stage page ${activeStageIndex + 1} of ${totalStagePages}`}
-         style={{
-           flex: 1,
+           width: "100%",
            flexDirection: "row",
            alignItems: "center",
-           justifyContent: "center",
-           gap: scale(7),
-         }}
-       >
-         {Array.from({ length: totalStagePages }, (_, index) => {
-           const isActive = index === activeStageIndex;
-     
-           return (
-             <View
-               key={`stage-page-${index}`}
-               style={{
-                 width: !isActive ? scale(9) : scale(9),
-                 height: scale(9),
-                 borderRadius: 999,
-                 backgroundColor: isActive
-                   ? "#E8B95A"
-                   : "rgba(255,255,255,0.24)",
-                 shadowColor: "#E8B95A",
-                 shadowOffset: { width: 0, height: 0 },
-                 shadowOpacity: isActive ? 0.55 : 0,
-                 shadowRadius: isActive ? 5 : 0,
-                 elevation: isActive ? 2 : 0,
-               }}
-             />
-           );
-         })}
-       </View>
-     
-       {/* NEXT */}
-       <Pressable
-         onPress={() => goToStagePage(1)}
-         disabled={activeStageIndex === totalStagePages - 1}
-         hitSlop={scale(8)}
-         accessibilityRole="button"
-         accessibilityLabel="Next stage page"
-         style={{
-           width: scale(42),
-           height: scale(36),
-           alignItems: "center",
-           justifyContent: "center",
+           justifyContent: "space-between",
+           marginTop: spacing(16),
+           paddingHorizontal: scale(5),
            borderRadius: scale(12),
-           opacity: activeStageIndex === totalStagePages - 1 ? 0.28 : 1,
-         }}
-       >
-         <Ionicons
-           name="chevron-forward"
-           size={scale(23)}
-           color={
-             activeStageIndex === totalStagePages - 1
-               ? "rgba(255,255,255,0.55)"
-               : GOLD
-           }
-         />
-       </Pressable>
-     </View>
+         }}  >
+           {/* TITLE + PAGINATION DOTS */}
+           <View className="flex-row items-center flex-1">
+             <Text
+               style={{
+                 color: "#FFFFFF",
+                 fontSize: scale(13),
+                 fontWeight: "700",
+                 letterSpacing: scale(1.2),
+               }}
+             >
+             {title}
+             </Text>
+
+             <View
+               className="flex-row items-center"
+               style={{
+                 marginLeft: scale(14),
+                 gap: scale(6),
+               }}
+             >
+               {Array.from({ length: totalStagePages }).map((_, index) => {
+                 const isActive = activeStageIndex === index;
+
+                 return (
+                   <Pressable
+                     key={index}
+                     onPress={() => goToPage(index - activeStageIndex)}
+                     hitSlop={7}
+                     style={{
+                       width: isActive ? scale(8) : scale(8),
+                       height: scale(8),
+                       borderRadius: scale(10),
+                       backgroundColor: isActive
+                         ? "#E8B95A"
+                         : "rgba(255,255,255,0.48)",
+                     }}
+                   />
+                 );
+               })}
+             </View>
+           </View>
+
+           {/* VIEW ALL STAGES */}
+           <Pressable
+             onPress={() => {
+               // Open your full stages list here
+             }}
+             hitSlop={8}
+             className="flex-row items-center"
+             style={{
+               // paddingHorizontal: scale(11),
+               paddingVertical: scale(8),
+               // borderRadius: scale(20),
+               // backgroundColor: "rgba(232,185,90,0.11)",
+             }}
+           >
+             <Text
+               style={{
+                 color: "#E8B95A",
+                 fontSize: scale(11),
+                 fontWeight: "700",
+                 letterSpacing: scale(0.8),
+               }}
+             >
+               VIEW ALL
+             </Text>
+
+             <Ionicons
+               name="arrow-forward"
+               size={scale(13)}
+               color="#E8B95A"
+               style={{ marginLeft: scale(6) }}
+             />
+           </Pressable>
+         </View>
       )}
 
     

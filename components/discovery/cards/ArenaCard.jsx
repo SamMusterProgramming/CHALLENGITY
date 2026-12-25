@@ -238,51 +238,7 @@ const ArenaCard = ({
         paddingBottom: spacing(6),
 
       }}
-      className=" p-1 rounded-t-3xl bg-black border-l-2 border-r-2 border-t-2 border-[#252424] justify-center    flex-row ">
-      
-      
-        {/* {visiblePerformances.map(
-          renderPerformance
-        )}
-
-        {visiblePerformances.length === 0 && (
-          <View className="flex-1 items-center justify-center rounded-[13px] border-t border-b bor der-white/[0.76] bg-[#171717]">
-            
-            <Ionicons
-              name="videocam-outline"
-              size={38}
-              color="rgba(255,255,255,0.48)"
-            />
-
-            <Text
-            style = {{
-              fontSize : scale(12)
-            }}
-             className="mt-[5px]  font-medium text-white/45">
-              No performances yet
-            </Text>
-
-          </View>
-        )}
-
-          <View
-              className="bg-[gold]/60  items-center rounded-full absolute bot tom-0  justify-center"
-              style={{
-                bottom :spacing(20) ,
-                padding : spacing(2),
-                zIndex :1002,
-              }}  >
-              
-              <Image
-              source={{ uri: entry.profileImage.publicUrl }}
-              resizeMode="cover"
-              style={{
-                width: scale(90),
-                height: scale(90),
-              }}
-              className ="rounded-full"
-            />
-          </View> */}
+      className=" p- 1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary justify-center    flex-row ">
 
             <View
                   className="flex-row flex-1"
@@ -304,8 +260,8 @@ const ArenaCard = ({
             <LinearGradient
             pointerEvents="none"
             colors={[
-              "rgba(0,0,0,0.04)",
-              "rgba(0,0,0,0.34)",
+              "rgba(0,0,0,0.02)",
+              "rgba(0,0,0,0.77)",
               "#000",
             ]}
             locations={[0, 0.73, 1]}
@@ -323,7 +279,7 @@ const ArenaCard = ({
 
 
        <View
-          className="flex-col rounded-b-3xl border-x-2 border-b-2 border-[#252424]  items-start justify-start w-full"
+          className="flex-col rounded-b-xl border-x-2 border-b-2 border-primary  items-start justify-start w-full"
           style={{
               height : scale(145),
               paddingHorizontal : spacing(24)
@@ -331,20 +287,16 @@ const ArenaCard = ({
 
             <View
                   style={{
-                    // position: "absolute",
-                    // bottom: -40,
-                    // left: scale(15),
-                    // right: scale(15),
-                    // transform: [{ translateY: 38 }],
                     flexDirection: "row",
-                    marginTop: -spacing(56),
+                    marginTop: -spacing(96),
                   //   alignItems: "flex- end",
                   }}
+                  className = "w-full"
                 >
                   <View
                     style={{
-                      width: scale(90),
-                      height: scale(90),
+                      width: scale(120),
+                      height: scale(120),
                       borderRadius: 26,
                       padding: 3,
                       backgroundColor: "#181713",
@@ -355,7 +307,7 @@ const ArenaCard = ({
                   >
                     { entry?.profileImage ? (
                       <Image
-                        source={{ uri: entry.profileImage.publicUrl }}
+                        source={{ uri: entry.posts[0]?.media.thumbnail.publicUrl || entry.profileImage.publicUrl }}
                         resizeMode="cover"
                         style={{
                           width: "100%",
@@ -390,7 +342,7 @@ const ArenaCard = ({
                       overflow: "hidden",
                       marginLeft : spacing(26)
                     }}
-                    className = "items-start justify-between"
+                    className = "items-center flex-1 justify-between"
                         >
 
                       <Text
@@ -399,7 +351,7 @@ const ArenaCard = ({
                           fontSize: scale(16),
                           // lineHeight: scale(33),
                           fontWeight: "900",
-                          letterSpacing: -0.6,
+                          letterSpacing: 0.6,
                         }}
                       >
                         {entry?.arenaName || "Arena"}
@@ -414,12 +366,12 @@ const ArenaCard = ({
                         >
                           <View
                           className = "flex-col gap-3 items-center ">
-                              <TalentIconSelector code={entry.talentType} size={scale(27)} />
+                              <TalentIconSelector code={entry.talentType} size={scale(47)} />
                               <Text
                                 style={{
                                   color: "#fff",
-                                  fontSize: scale(9),
-                                  fontWeight: "600",
+                                  fontSize: scale(10),
+                                  fontWeight: "700",
                                 }}
                               >
                                 {entry.talentType.toUpperCase() || "Talent type"}
@@ -434,12 +386,12 @@ const ArenaCard = ({
                           <View
                           className = "flex-col gap-4 ml-3 items-center">
                               
-                              <CountryFlag code={entry.region} size={scale(21)} />
+                              <CountryFlag code={entry.region} size={scale(38)} />
                               <Text
                                 style={{
                                   color: "#fff",
-                                  fontSize: scale(9),
-                                  fontWeight: "600",
+                                  fontSize: scale(10),
+                                  fontWeight: "700",
                                   letterSpacing : 2.8
                                 }}
                               >

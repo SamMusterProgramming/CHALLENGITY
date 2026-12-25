@@ -295,7 +295,7 @@ export default function HeaderApp({
                 }}
               > */}
                 <NotificationIcon
-                  size={compact ? iconSize : iconSize }
+                  size={compact ? iconSize-2 : iconSize-2 }
                   color={LIGHT_GOLD}
                 />
 

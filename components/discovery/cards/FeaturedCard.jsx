@@ -113,19 +113,13 @@ export default function FeaturedCard({
       className="justify-start  items-center  bg-[#000000]"
     >
 
-
-
       <TouchableOpacity
         activeOpacity={0.96}
         onPress = { () => setSelectedPost(entry) } 
-        className = "w-full p-2 flex-1 rounded-t-3xl bg-black border-l-2 border-r-2 border-t-2 border-[#252424] justify-center items-center "  
+        className = "w-full p- 2 flex-1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary justify-center items-center "  
         >
         <View
           style={{
-            // width: "100%",
-            // height:  getFeaturedThumbnailHeight(),
-            // backgroundColor: "#111315",
-            // position: "relative",
           }}
           className="flex-row justify-center items-start flex-1"
           >
@@ -300,42 +294,17 @@ export default function FeaturedCard({
                 left: spacing(100),
                 padding : spacing(2),
                 zIndex :1002,
-              }}  >
+              }}>
                 <Image
-                source={{ uri: entry.arena.profileImage.publicUrl }}
-                resizeMode="cover"
-                style={{
-                  width: scale(90),
-                  height: scale(90),
-                }}
-                className ="rounded-full"
-              />
+                  source={{ uri: entry.arena.profileImage.publicUrl }}
+                  resizeMode="cover"
+                  style={{
+                    width: scale(90),
+                    height: scale(90),
+                  }}
+                  className ="rounded-full"
+                />
             </View>
-
-            {/* <Text
-                className = "absolute bottom-2 right-2 uppercase"
-                style={{
-                // marginTop: spacing(3),
-                  color: "#c0c0c0",
-                  fontSize: scale(9),
-                  fontWeight: "700",
-                  // letterSpacing: scale(0.3),
-                  
-                }}  >
-                        {countries.find(c=> c.code == entry.arena.region)?.name}
-            </Text>
-            <Text
-                           className = "absolute bottom-2 left-2 uppercase"
-                           style={{
-                           // marginTop: spacing(3),
-                             color: "#c0c0c0",
-                             fontSize: scale(9),
-                             fontWeight: "700",
-                             // letterSpacing: scale(0.3),
-                             
-                           }}  >
-                          {entry.arena.talentType.toUpperCase()}
-            </Text> */}
  
         </View>
 
@@ -395,7 +364,7 @@ export default function FeaturedCard({
                       paddingLeft : spacing(110),
                       paddingTop : spacing(4)
                     }}
-                     className=" bg-black border-x-2 border-b-2 rounded-b-3xl min-w-full flex-1 border-[#252424] items-start ">
+                     className=" bg-black border-x-2 border-b-2 rounded-b-xl min-w-full flex-1 border-primary items-start ">
 
                       {/* Performance classification */}
                       <View

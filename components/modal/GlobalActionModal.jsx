@@ -81,7 +81,7 @@ export default function GlobalActionModal({
       >
         {/* TOP GOLD ACCENT */}
         <LinearGradient
-          colors={["#00601F", "#E2BD68", "#00601F"]}
+          colors={["#000000", "#E2BD68", "#000000"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={{
@@ -95,7 +95,7 @@ export default function GlobalActionModal({
           style={{
             alignItems: "center",
             paddingTop: 11,
-            paddingBottom: 17,
+            // paddingBottom: 17,
           }}
         >
           <View
@@ -109,7 +109,7 @@ export default function GlobalActionModal({
         </View>
 
         {/* HEADER */}
-        <View
+        {/* <View
           style={{
             paddingHorizontal: 22,
             flexDirection: "row",
@@ -154,13 +154,13 @@ export default function GlobalActionModal({
               color="#BEB8AD"
             />
           </TouchableOpacity>
-        </View>
+        </View> */}
 
         {/* MESSAGE */}
         <View
           style={{
             paddingHorizontal: 22,
-            marginBottom: 31,
+            marginVertical: 31,
           }}
         >
           <View
@@ -194,7 +194,7 @@ export default function GlobalActionModal({
               <Text
                 style={{
                   color: isDestructive ? "#CF8585" : "#DDBB70",
-                  fontSize: scale(9),
+                  fontSize: scale(11),
                   fontWeight: "900",
                   letterSpacing: 1.5,
                 }}
@@ -223,6 +223,7 @@ export default function GlobalActionModal({
             alignItems: "center",
             gap: 25,
             paddingHorizontal: 22,
+            paddingBottom : 16
           }}
         >
           {/* CANCEL */}

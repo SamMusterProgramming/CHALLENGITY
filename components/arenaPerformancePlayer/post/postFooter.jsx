@@ -22,7 +22,7 @@ export default function PostFooter({post ,width , loadProfile , isFollower ,togg
         <Image
             source={{
             uri:
-                post?.profileImage
+                post?.arena?.profileImage
                 ?.publicUrl,
             }}
             style={{
@@ -52,7 +52,7 @@ export default function PostFooter({post ,width , loadProfile , isFollower ,togg
                 fontWeight: "800",
             }}
             >
-            {post?.arenaName}
+            {post?.arena?.arenaName}
             </Text>
             <Text
             numberOfLines={1}
@@ -63,9 +63,9 @@ export default function PostFooter({post ,width , loadProfile , isFollower ,togg
                 fontWeight: "700",
             }}
             >
-            {post?.talentType}
+            {post?.arena?.talentType}
             {" • "}
-            {post?.region}
+            {post?.arena?.region}
             </Text>
         </View>
         {/* FOLLOW */}

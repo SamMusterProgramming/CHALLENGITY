@@ -55,7 +55,7 @@ export default function ProgresssBarVideo({ player, visible }) {
 
        <Text
         className="text-white  bg-[black]/30 rounded-full p-1 px-2  font-black"
-        style={{ fontSize: scale(9) }}
+        style={{ fontSize: scale(10) }}
       >
         {formatTime(currentTime * 1000)}
       </Text>
@@ -80,6 +80,7 @@ export default function ProgresssBarVideo({ player, visible }) {
           style={{
             width: sliderWidth,
             height: 30,
+            transform: [{ scaleY: 1.5 }],
           }}
           minimumValue={0}
           maximumValue={1}
@@ -103,7 +104,7 @@ export default function ProgresssBarVideo({ player, visible }) {
    
       <Text
         className="text-white  bg-[black]/30 rounded-full p-1 px-2   font-black"
-        style={{ fontSize: scale(9) }}
+        style={{ fontSize: scale(10) }}
       >
         {formatTime(player.duration * 1000)}
       </Text>

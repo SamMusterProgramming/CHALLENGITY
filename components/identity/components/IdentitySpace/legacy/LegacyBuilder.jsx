@@ -25,6 +25,8 @@ import {
   UPLOAD_TYPE,
 } from "../../../../../services/uploads";
 import { LinearGradient } from "expo-linear-gradient";
+import SectionTrail from "./custom/sectionTrail";
+import CreateArenaButton from "./custom/CreateArenaButton";
 
 export default function LegacyBuilder() {
   const {
@@ -433,7 +435,7 @@ export default function LegacyBuilder() {
         <View
           style={{
             paddingHorizontal: spacing(4),
-            paddingTop: spacing(22),
+            paddingTop: spacing(12),
             paddingBottom: spacing(20),
           }}
         >
@@ -446,8 +448,8 @@ export default function LegacyBuilder() {
             }} >
               <Text
                 style={{
-                  color: "#F4F0E8",
-                  fontSize: scale(18),
+                  color: GOLD,
+                  fontSize: scale(16),
                   lineHeight: scale(32),
                   fontWeight: "900",
                   letterSpacing: scale(-0.5),
@@ -455,14 +457,7 @@ export default function LegacyBuilder() {
               >
                 Build your legacy 
               </Text>
-              <View
-                style={{
-                  flex:1,
-                  height: "30%",
-                  backgroundColor: "rgba(255,255,255,0.3)",
-                  marginLeft: spacing(8),
-                }}
-              />
+              <SectionTrail type="arena" />
           </View>
           {/* SECTION EYEBROW */}
 
@@ -472,19 +467,12 @@ export default function LegacyBuilder() {
               alignItems: "center",
               marginTop: spacing(12),
             }} >
-            <View
-              style={{
-                width: scale(18),
-                height: "80%",
-                backgroundColor: GOLD,
-                marginRight: spacing(8),
-              }}
-            />
+          
 
             <Text
               style={{
-                color: GOLD,
-                fontSize: scale(11),
+                color: "white",
+                fontSize: scale(12),
                 fontWeight: "900",
                 letterSpacing: scale(2),
               }}
@@ -509,69 +497,7 @@ export default function LegacyBuilder() {
 
           {/* CREATE ARENA CTA */}
 
-          <Pressable
-            onPress={() => setOpenModal(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Create an Arena"
-            style={{
-              width: "100%",
-              marginTop: spacing(24),
-              paddingVertical: scale(12),
-              paddingHorizontal: spacing(16),
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: GOLD,
-              borderRadius: scale(18),
-              borderWidth: 1,
-              borderColor: "#F2CC79",
-            }}  >
-
-            <LinearGradient
-                colors={[
-                  "#FFF1A5",
-                  "#F4C542",
-                  "#DDA21C",
-                ]}
-                start={{
-                  x: 0,
-                  y: 0,
-                }}
-                end={{
-                  x: 1,
-                  y: 1,
-                }}
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  borderRadius: scale(18),
-                }}
-              />
-
-            <Text
-              style={{
-                marginLeft: spacing(8),
-                color: "#15120B",
-                fontSize: scale(13),
-                fontWeight: "900",
-                letterSpacing: scale(0.35),
-              }}
-            >
-              Create Your Arena
-            </Text>
-
-            <Ionicons
-              name="arrow-forward"
-              size={scale(16)}
-              color="#15120B"
-              style={{
-                marginLeft: spacing(10),
-              }}
-            />
-          </Pressable>
+          <CreateArenaButton scale={scale} spacing={spacing} onPress={() => setOpenModal(true)} />
 
           {/* =================================================
               FIND YOUR STAGE
@@ -583,36 +509,7 @@ export default function LegacyBuilder() {
               borderRadius: scale(12),
             }}
           >
-            {/* TITLE */}
-            
-            <View
-            className="flex-row items-center justify-center"
-            style={{
-              gap: spacing(8),
-            }} >
-              <Text
-                style={{
-                  color: "#F4F0E8",
-                  fontSize: scale(18),
-                  lineHeight: scale(32),
-                  fontWeight: "900",
-                  letterSpacing: scale(-0.5),
-                }}
-              >
-                 Find Your Stage
-              </Text>
-              <View
-                style={{
-                  flex:1,
-                  height: "30%",
-                  backgroundColor: "rgba(255,255,255,0.3)",
-                  marginLeft: spacing(8),
-                }}
-              />
-            </View>
-
            
-
             {/* CARD TOP */}
 
             <View
@@ -621,19 +518,19 @@ export default function LegacyBuilder() {
               alignItems: "center",
               marginTop: spacing(16),
             }} >
-            <View
+            {/* <View
               style={{
                 width: scale(18),
                 height: "80%",
                 backgroundColor: GOLD,
                 marginRight: spacing(8),
               }}
-            />
+            /> */}
 
             <Text
               style={{
-                color: GOLD,
-                fontSize: scale(11),
+                color:"white",
+                fontSize: scale(12),
                 fontWeight: "900",
                 letterSpacing: scale(2),
               }}

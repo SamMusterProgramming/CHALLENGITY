@@ -319,4 +319,18 @@ export const acceptFriendRequest = async(senderId ,receiverId, setFriends , setF
     }
    }
     
-   //******************************** notifications */
+   //******************************** journal */
+
+
+
+   export const getuserJournal = async(user_id )=>{
+    try {
+     const res =  await api.get(`/users/journal/${user_id}`)
+    //   .then(res =>  
+    //     setData(res.data) 
+    //  )
+    return res.data
+    } catch (error) {
+      console.log(error)
+    }
+  }

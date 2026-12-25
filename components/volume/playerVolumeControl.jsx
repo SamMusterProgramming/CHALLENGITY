@@ -70,7 +70,7 @@ export default function PlayerVolumeControl({ player , visible = false }) {
         <View
           style={{
             position: "absolute",
-            bottom: spacing(40),
+            bottom: spacing(50),
             width: scale(30),
             height: scale(100),
             paddingVertical: 12,
@@ -146,13 +146,14 @@ export default function PlayerVolumeControl({ player , visible = false }) {
         onPress={() => setIsOpen((previous) => !previous)}
         hitSlop={10}
         style={{
-          width: scale(30),
-          height: scale(30),
+        //   width: scale(30),
+        //   height: scale(30),
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: "rgba(0,0,0,0.24)",
-          borderRadius: 20,
+          borderRadius: 999,
         }}
+        className = "p-2"
       >
         <Text
           style={{

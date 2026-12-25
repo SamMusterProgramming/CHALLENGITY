@@ -29,6 +29,8 @@ import { createArenaByUser } from "../../../../../../apiCalls";
 
 
 import { Ionicons } from "@expo/vector-icons";
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import SectionTrail from "../custom/sectionTrail";
 
 export default function Arenas({
   data , title , textHeader , description1 , description2
@@ -172,7 +174,7 @@ export default function Arenas({
       style={{
         paddingHorizontal: spacing(12),
         // paddingTop: spacing(20), 
-        paddingBottom: spacing(12),
+        paddingBottom: spacing(22),
         width,
       }}
       className="justify-center items -center"
@@ -183,104 +185,45 @@ export default function Arenas({
       {/* =========================================
           ARENA COLLECTION HEADER
       ========================================= */}
-
-      {/* <View
-          className="items-start justify-center"
-          style={{
-            gap : spacing(2)
-          }}  >
-
-            <View
-              className="flex-row text-start w-full items-center justify-start"
-              style={{
-                gap: spacing(8),
-               
-              }}   >
-
-                <View
-                  style={{
-                    // width: scale(18),
-                    flex:1 ,
-                    height: "50%",
-                    backgroundColor: "rgba(255,1255,255,0.35)",
-                  }}
-                  className = "flex-1"
-               />
-
-                <Text
-                  style={{
-                    fontSize: scale(16),
-                    fontWeight: "900",
-                    letterSpacing: scale(0.8),
-                    color: "#F5F5F5",
-                    textAlign: "center",
-                    textShadowColor: "rgba(232,185,90,0.14)",
-                    textShadowOffset: { width: 0, height: 1 },
-                    textShadowRadius: scale(8),
-                  }}  >
-                   ARENAS
-                </Text>
-
-                <View
-                style={{
-                  width: scale(18),
-                  height: "60%",
-                  backgroundColor: "#FFF",
-                  marginLeft: spacing(8),
-                }}
-              />
-             
-            </View>
-
-      </View> */}
       
       <View style={{
-         marginBottom: spacing(16) ,
+         marginBottom: spacing(20) ,
          paddingTop: scale(12),
         }}>
-        
+            
             <View
-              style={{
-                flexDirection: "row",
-                // alignItems: "center",
-                marginBottom: spacing(8),
-              }}
-              className = "items-center"
-            >
-             
-
-              <Text
                 style={{
-                  color: "#E8B95A",
-                  fontSize: scale(14),
-                  fontWeight: "900",
-                  letterSpacing: scale(0.8),
-                  includeFontPadding : false
-                }}
-              >
-                {textHeader}
-              </Text>
+                  flexDirection: "row",
+                  alignItems: "center",
+                  marginBottom: spacing(8),
+                }} 
+                className = "gap-2 items-end">
+                <Text
+                  style={{
+                    color: "#E8B95A",
+                    fontSize: scale(14),
+                    // fontWeight: "900",
+                    letterSpacing: scale(0.5),
+                    fontFamily : "italic" ,
+                    includeFontPadding: false,
+                  }}
+                  className = "font-bold">
+                  {textHeader}
+                </Text>
 
-              <View
-                style={{
-                  flex: 1,
-                  height: 1,
-                  backgroundColor: "gold",
-                  marginLeft: spacing(8),
-                }}
-              />
+                <SectionTrail type="arena" />
             </View>
+
 
             <Text
               style={{
                 color: "#FFFFFF",
                 fontSize: scale(12),
                 lineHeight: scale(20),
-                fontWeight: "400",
+                fontWeight: "500",
                 letterSpacing: scale(0.15),
-                opacity: 0.82,
-              }}
-            >
+                opacity: 0.92,
+              }}  >
               {description1}
               <Text
                 style={{
@@ -408,7 +351,7 @@ export default function Arenas({
               <Text
                 style={{
                   color: "#FFFFFF",
-                  fontSize: scale(11),
+                  fontSize: scale(13),
                   fontWeight: "700",
                   letterSpacing: 0.8,
                 }}
@@ -432,8 +375,8 @@ export default function Arenas({
                       onPress={() => goToPage(index - activeArenaIndex)}
                       hitSlop={7}
                       style={{
-                        width: isActive ? scale(10) : scale(6),
-                        height: scale(6),
+                        width: isActive ? scale(8) : scale(8),
+                        height: scale(8),
                         borderRadius: scale(10),
                         backgroundColor: isActive
                           ? "#E8B95A"
@@ -462,8 +405,8 @@ export default function Arenas({
               <Text
                 style={{
                   color: "#E8B95A",
-                  fontSize: scale(9),
-                  fontWeight: "700",
+                  fontSize: scale(11),
+                  fontWeight: "600",
                   letterSpacing: scale(0.8),
                 }}
               >

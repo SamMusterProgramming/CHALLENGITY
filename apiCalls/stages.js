@@ -315,7 +315,7 @@ export const canAttendStage = async (room_id , gpsLocation ) => {
       }
      }
 
-     export const voteForContestant  = async(stage_id , post_id ) =>{
+     export const voteForContestant  = async(stage_id , post_id , setStage) =>{
       try {
        const res =   await api.post(`/talents/votes/`,{}, {
           params: {
@@ -323,7 +323,8 @@ export const canAttendStage = async (room_id , gpsLocation ) => {
             post_id,
           },
         } )
-        return res.data
+        // return
+        setStage(res.data)
       } catch (error) {
         console.log(error)
       }

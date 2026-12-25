@@ -10,6 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useGlobalContext } from "../../../../../../context/GlobalProvider";
 import FriendCard from "./friendCard/friendCard";
 import FriendsIcon from "../../../../../svgIcons/others/friendsIcon";
+import SectionTrail from "../../legacy/custom/sectionTrail";
 
 
 const { width } = Dimensions.get("window");
@@ -22,12 +23,12 @@ const Friends = ({data , title , textHeader , description1 , description2 , type
   const { userFriends,setUserFriends, scale, spacing, user } = useGlobalContext();
   const [activePage, setActivePage] = useState(0);
   const [containerWidth, setContainerWidth] = useState(0);
-  const carouselWidth = width * 0.93;
-  const carouselHeight = scale(386);
+  const carouselWidth = width * 0.94;
+  const carouselHeight = scale(396);
   const horizontalPadding = scale(0);
   const topPadding = scale(0);
   const paddingBottom = scale(0);
-  const cardGap = scale(6);
+  const cardGap = scale(10);
   const columns = 2;
   const preferredRowHeight = scale(72);
   const [activeFriendTab, setActiveFriendTab] = useState("myFriends");
@@ -39,9 +40,9 @@ const Friends = ({data , title , textHeader , description1 , description2 , type
     paddingBottom;
 
   const rows = Math.max(
-    3,
+    1,
     Math.min(
-      4,
+      2,
       Math.floor(
         (availableHeight + cardGap) /
           (preferredRowHeight + cardGap)
@@ -157,8 +158,7 @@ const Friends = ({data , title , textHeader , description1 , description2 , type
     <View
       style={{
         paddingHorizontal: spacing(12),
-        paddingTop: spacing(40), 
-        // paddingBottom: spacing(12),
+        paddingBottom: spacing(12),
         width,
       }}
       className="justify-center items -center"
@@ -169,100 +169,31 @@ const Friends = ({data , title , textHeader , description1 , description2 , type
           FRIENDS COLLECTION HEADER
        ========================================= */}
 
-<View
-          className="items-start justify-center"
-          style={{
-            gap : spacing(2)
-          }}  >
+ 
+      <View style={{
+              marginBottom: spacing(20),
+              paddingTop: scale(12),
+              }}>
 
             <View
-              className="flex-row text-start w-full items-center justify-start"
-              style={{
-                gap: spacing(8),
-               
-              }}   >
-
-                <View
-                  style={{
-                    // width: scale(18),
-                    flex:1 ,
-                    height: "50%",
-                    backgroundColor: "rgba(255,1255,255,0.35)",
-                  }}
-                  className = "flex-1"
-               />
-
-                <Text
-                  style={{
-                    fontSize: scale(16),
-                    fontWeight: "900",
-                    letterSpacing: scale(0.8),
-                    color: "#F5F5F5",
-                    textAlign: "center",
-                    textShadowColor: "rgba(232,185,90,0.14)",
-                    textShadowOffset: { width: 0, height: 1 },
-                    textShadowRadius: scale(8),
-                  }}  >
-                   {type}
-                </Text>
-
-                <View
-                style={{
-                  width: scale(18),
-                  height: "60%",
-                  backgroundColor: "#FFF",
-                  marginLeft: spacing(8),
-                }}
-              />
-             
-            </View>
-
-      </View>
-
-
-      
-      <View style={{
-         marginBottom: spacing(8) ,
-         paddingTop: scale(12),
-        }}>
-        
-        <View
               style={{
                 flexDirection: "row",
                 // alignItems: "center",
-                marginBottom: spacing(12),
+                marginBottom: spacing(8),
               }}
-              className = "items-center"
-            >
-              <View
-                style={{
-                  width: scale(18),
-                  height: "80%",
-                  backgroundColor: "#E8B95A",
-                  marginRight: spacing(8),
-                }}
-              />
-
+              className = "gap-2 items-end">
+             
               <Text
                 style={{
-                  color: "#E8B95A",
-                  fontSize: scale(11),
-                  fontWeight: "900",
+                  color:  "#E8B95A",
+                  fontSize: scale(14),
+                  // fontWeight: "900",
                   letterSpacing: scale(0.8),
-                  includeFontPadding : false
                 }}
-              >
+                className = "font-bold">
                 {textHeader}
               </Text>
-
-              <View
-                style={{
-                  flex: 1,
-                  height: "68%",
-                  backgroundColor: "rgba(255,1255,255,0.35)",
-                  marginLeft: spacing(8),
-                }}
-              />
+              <SectionTrail type={textHeader.toLowerCase()} />
             </View>
 
             <Text
@@ -270,134 +201,14 @@ const Friends = ({data , title , textHeader , description1 , description2 , type
                 color: "#FFFFFF",
                 fontSize: scale(12),
                 lineHeight: scale(20),
-                fontWeight: "400",
+                fontWeight: "500",
                 letterSpacing: scale(0.15),
-                opacity: 0.82,
+                opacity: 0.92,
               }}
             >
               {description1}
             </Text>
 
-      </View>
-
-      <View
-        style={{
-          width: "100%",
-          marginTop: scale(8),
-          marginBottom: scale(16),
-          paddingVertical: scale(10),
-          paddingHorizontal: scale(12),
-          flexDirection: "row",
-          alignItems: "center",
-          // justifyContent: "space-between",
-
-          // backgroundColor: "rgba(255,255,255,0.025)",
-          // borderWidth: 1,
-          // borderColor: "rgba(232,185,90,0.16)",
-          borderRadius: scale(12),
-        }}
-        className = "justify-between bg-[#1b1a1a] gap-4 flex-1"
-      >
-              
-
-       {/* SECTION TITLE + COUNT */}
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            flexShrink: 1,
-            minWidth: 0,
-          }}
-        >
-          {/* GOLD ACCENT */}
-          <View
-            style={{
-              width: scale(3),
-              height: scale(12),
-              borderRadius: scale(2),
-              backgroundColor: "#E8B95A",
-              marginRight: scale(10),
-              opacity: 0.9,
-            }}
-          />
-
-          <Text
-            numberOfLines={1}
-            style={{
-              color: "#F4F0E8",
-              fontSize: scale(12),
-              fontWeight: "700",
-              letterSpacing: scale(0.35),
-              flexShrink: 1,
-            }}
-          >
-            {title}
-          </Text>
-
-          {/* COUNT BADGE */}
-          {/* <View
-            style={{
-              marginLeft: scale(9),
-              minWidth: scale(24),
-              height: scale(22),
-              paddingHorizontal: scale(6),
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: scale(7),
-              backgroundColor: "rgba(232,185,90,0.09)",
-              borderWidth: 1,
-              borderColor: "rgba(232,185,90,0.18)",
-            }}
-          > */}
-            <Text
-              style={{
-                color: "#E8B95A",
-                marginLeft: scale(9),
-                fontSize: scale(11),
-                fontWeight: "700",
-                fontVariant: ["tabular-nums"],
-              }}
-            >
-              {friends.length}
-            </Text>
-          {/* </View> */}
-        </View>
-
-        {/* VIEW ALL */}
-        <Pressable
-          onPress={() => {
-            // Open all arenas
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={`View all ${title}`}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 4 }}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            marginLeft: scale(10),
-            paddingVertical: scale(5),
-            paddingLeft: scale(5),
-          }}
-        >
-          <Text
-            style={{
-              color: "#E8B95A",
-              fontSize: scale(11),
-              fontWeight: "600",
-              letterSpacing: scale(0.15),
-            }}
-          >
-            View all
-          </Text>
-
-          <Ionicons
-            name="arrow-forward"
-            size={scale(13)}
-            color="#E8B95A"
-            style={{ marginLeft: scale(5) }}
-          />
-        </Pressable>
       </View>
 
 
@@ -413,7 +224,7 @@ const Friends = ({data , title , textHeader , description1 , description2 , type
             )
           }
           style={{
-            height: data.length >= 7 ?
+            height: data.length >= 3 ?
              carouselHeight : cardHeight * Math.round(data.length / 2 + 0.2) + (Math.round(data.length / 2 + 0.2)-1) * cardGap ,
             width: carouselWidth,
             overflow: "hidden",
@@ -522,105 +333,90 @@ const Friends = ({data , title , textHeader , description1 , description2 , type
    
 
          {/* BOTTOM PAGE INDICATOR */}
-         {totalPages > 1 && (
+         {totalPages > 0 && (
+
           <View
-            style={{
-              width: "99%",
-              flexDirection: "row",
-              // alignItems: "end",
-              justifyContent: "space-between",
-              marginTop: spacing(28),
-            }}
-            className = " bg-[#1b1a1a] self-center py-3 px-3 rounded-xl items-end bo rder bor der-white"
-          >
-            {/* PREVIOUS */}
-            <Pressable
-              onPress={() => goToFriendPage(-1)}
-              disabled={activePage === 0}
-              hitSlop={8}
-              style={{
-                padding : scale(2) ,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: scale(7),
-                backgroundColor:
-                  activePage === 0
-                    ? "rgba(255,255,255,0.025)"
-                    : "rgba(232,185,90,0.09)",
-                borderWidth: scale(0.7),
-                borderColor:
-                  activePage === 0
-                    ? "rgba(255,255,255,0.26)"
-                    : "rgba(232,185,90,0.22)",
-              }}
-            >
-              <Ionicons
-                name="chevron-back"
-                size={scale(21)}
-                color={
-                  activePage === 0
-                    ? "rgba(255,255,255,0.22)"
-                    : "#E8B95A"
-                }
-              />
-            </Pressable>
-
-            {/* DOTS AND PAGE COUNT */}
-            <View
-              style={{
-                alignItems: "center",
-                paddingBottom : scale(4),
-                gap: scale(16)
-              }}
-              className = "justify-end py -2 h- full flex-1 "  >
-          
-
+          style={{
+            width: "100%",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginTop: spacing(16),
+            paddingHorizontal: scale(5),
+            borderRadius: scale(12),
+          }}  >
+            {/* TITLE + PAGINATION DOTS */}
+            <View className="flex-row items-center flex-1">
               <Text
                 style={{
+                  color: "#FFFFFF",
                   fontSize: scale(13),
-                  fontWeight: "800",
-                  letterSpacing: scale(1.3),
-                  color: "rgba(255,255,255,0.76)",
-                  fontVariant: ["tabular-nums"],
+                  fontWeight: "700",
+                  letterSpacing: scale(1.2),
                 }}
               >
-                <Text style={{ color: "#E8B95A" }}>
-                  {String(activePage + 1)}
-                </Text>
-                {"  /  "}
-                {String(totalPages)}
+              {title}
               </Text>
+
+              <View
+                className="flex-row items-center"
+                style={{
+                  marginLeft: scale(14),
+                  gap: scale(6),
+                }}
+              >
+                {Array.from({ length: totalPages }).map((_, index) => {
+                  const isActive = activePage === index;
+
+                  return (
+                    <Pressable
+                      key={index}
+                      onPress={() => goToPage(index - activePage)}
+                      hitSlop={7}
+                      style={{
+                        width: isActive ? scale(8) : scale(8),
+                        height: scale(8),
+                        borderRadius: scale(10),
+                        backgroundColor: isActive
+                          ? "#E8B95A"
+                          : "rgba(255,255,255,0.48)",
+                      }}
+                    />
+                  );
+                })}
+              </View>
             </View>
 
-            {/* NEXT */}
+            {/* VIEW ALL STAGES */}
             <Pressable
-              onPress={() => goToFriendPage(1)}
-              disabled={activePage === totalPages - 1}
+              onPress={() => {
+                // Open your full stages list here
+              }}
               hitSlop={8}
+              className="flex-row items-center"
               style={{
-                padding : scale(2) ,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: scale(7),
-                backgroundColor:
-                  activePage === totalPages - 1
-                    ? "rgba(255,255,255,0.025)"
-                    : "rgba(232,185,90,0.09)",
-                borderWidth: scale(0.7),
-                borderColor:
-                  activePage === totalPages - 1
-                    ? "rgba(255,255,255,0.26)"
-                    : "rgba(232,185,90,0.22)",
+                // paddingHorizontal: scale(11),
+                paddingVertical: scale(8),
+                // borderRadius: scale(20),
+                // backgroundColor: "rgba(232,185,90,0.11)",
               }}
             >
+              <Text
+                style={{
+                  color: "#E8B95A",
+                  fontSize: scale(11),
+                  fontWeight: "700",
+                  letterSpacing: scale(0.8),
+                }}
+              >
+                VIEW ALL
+              </Text>
+
               <Ionicons
-                name="chevron-forward"
-                size={scale(21)}
-                color={
-                  activePage === totalPages - 1
-                    ? "rgba(255,255,255,0.22)"
-                    : "#E8B95A"
-                }
+                name="arrow-forward"
+                size={scale(13)}
+                color="#E8B95A"
+                style={{ marginLeft: scale(6) }}
               />
             </Pressable>
           </View>

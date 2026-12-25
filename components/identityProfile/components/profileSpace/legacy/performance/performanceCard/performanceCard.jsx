@@ -142,7 +142,7 @@ export default function PerformanceCard({
       <View
           style={{
           }}
-          className = "w-full p-2 flex-1 rounded-t-3xl bg-black border-l-2 border-r-2 border-t-2 border-[#252424] justify-center items-center "  
+          className = "w-full p- 2 flex-1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary [#252424] justify-center items-center "  
         >
           {thumbnail ? (
             <View
@@ -171,7 +171,7 @@ export default function PerformanceCard({
                         style={{
                           height : "86%"
                         }}
-                        className="h- full w-full rounded-2xl"
+                        className="h- full w-full rounded-xl"
                       />
 
                   </Pressable>
@@ -413,7 +413,7 @@ export default function PerformanceCard({
                       paddingLeft : spacing(80),
                       paddingTop : spacing(8)
                     }}
-                     className=" bg-black border-x-2 border-b-2 rounded-b-3xl min-w-full flex-1 border-[#252424] items-start ">
+                     className=" bg-black border-x-2 border-b-2 rounded-b-xl min-w-full flex-1 border-primary [#252424] items-start ">
 
                       {/* Performance classification */}
                       <View

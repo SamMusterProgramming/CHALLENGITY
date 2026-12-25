@@ -13,20 +13,15 @@ import {
   useGlobalContext,
 } from "../../../../../../../context/GlobalProvider";
 
-import ArenaPortalIcon
-  from "../../../../../../svgIcons/ArenaPortalIcon";
-
 import CountryFlag
   from "../../../../../../common/CountryFlag";
 
-import TalentIcon
-  from "../../../../../../custom/TalentIcon";
+
 import { router } from "expo-router";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import PerformanceIcon from "../../../../../../svgIcons/others/PerformanceIcon";
-import FollowersIcon from "../../../../../../svgIcons/others/followersIcon";
+import {  MaterialCommunityIcons } from "@expo/vector-icons";
+
 import { LinearGradient } from "expo-linear-gradient";
-import { countries } from "../../../../../../../utilities/TypeData";
+
 import { formatCount, talentAvatar } from "../../../../../../../helper";
 import TalentIconSelector from "../../../../../../common/talentIconSelector";
 
@@ -141,7 +136,7 @@ export default function ArenaCard({
           style={{
             paddingBottom: spacing(6),
           }}
-          className = "w-full p-2 flex-1 rounded-t-3xl bg-black border-l-2 border-r-2 border-t-2 border-[#252424] justify-center items-center "  >
+          className = "w-full p- 1 flex-1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary justify-center items-center "  >
 
 
             <View
@@ -164,8 +159,8 @@ export default function ArenaCard({
             <LinearGradient
             pointerEvents="none"
             colors={[
-              "rgba(0,0,0,0.04)",
-              "rgba(0,0,0,0.34)",
+              "rgba(0,0,0,0.02)",
+              "rgba(0,0,0,0.77)",
               "#000",
             ]}
             locations={[0, 0.73, 1]}
@@ -183,7 +178,7 @@ export default function ArenaCard({
 
 
       <View
-          className="flex-col rounded-b-3xl border-x-2 border-b-2 border-[#252424]  items-start justify-start w-full"
+          className="flex-col rounded-b-xl border-x-2 border-b-2 border-primary [#252424]  items-start justify-start w-full"
           style={{
               height : scale(165),
               paddingHorizontal : spacing(24)
@@ -197,14 +192,15 @@ export default function ArenaCard({
                     // right: scale(15),
                     // transform: [{ translateY: 38 }],
                     flexDirection: "row",
-                    marginTop: - spacing(36),
+                    marginTop: - spacing(76),
                   //   alignItems: "flex- end",
                   }}
+                  className = "w-full"
                 >
                   <View
                     style={{
-                      width: scale(90),
-                      height: scale(90),
+                      width: scale(120),
+                      height: scale(120),
                       borderRadius: 26,
                       padding: 3,
                       backgroundColor: "#181713",
@@ -250,7 +246,7 @@ export default function ArenaCard({
                       overflow: "hidden",
                       marginLeft : spacing(26)
                     }}
-                    className = "items-start justify-between"
+                     className = "items-center flex-1 justify-between"
                         >
 
                       <Text
@@ -274,12 +270,12 @@ export default function ArenaCard({
                         >
                           <View
                           className = "flex-col gap-3 items-center ">
-                              <TalentIconSelector code={arena.talentType} size={scale(27)} />
+                              <TalentIconSelector code={arena.talentType} size={scale(47)} />
                               <Text
                                 style={{
                                   color: "#fff",
-                                  fontSize: scale(9),
-                                  fontWeight: "600",
+                                  fontSize: scale(10),
+                                  fontWeight: "700",
                                 }}
                               >
                                 {arena.talentType.toUpperCase() || "Talent type"}
@@ -294,12 +290,12 @@ export default function ArenaCard({
                           <View
                           className = "flex-col gap-4 ml-3 items-center">
                               
-                              <CountryFlag code={arena.region} size={scale(21)} />
+                              <CountryFlag code={arena.region} size={scale(38)} />
                               <Text
                                 style={{
                                   color: "#fff",
-                                  fontSize: scale(9),
-                                  fontWeight: "600",
+                                  fontSize: scale(10),
+                                  fontWeight: "700",
                                   letterSpacing : 2.8
                                 }}
                               >

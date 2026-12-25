@@ -48,280 +48,57 @@ export default function LegacyContent({
   if (activeSpace !== "legacy") {
     return null;
   }
-  // switch (activeLegacyTab) {
-  //   case "arenas":
-  //     return <Arenas />;
 
-  //   case "stages":
-  //     return <Stages />;
-
-  //   case "spotlights":
-  //     return <Spotlights />;
-
-  //   case "performances":
-  //       return <Performances />;
-  //   default:
-  //     return null;
-  // }
   return (
     <View
     style={{
       width: "100%",
       paddingHorizontal: spacing(10),
-      // marginBottom: spacing(26),
+      marginVertical: spacing(16),
     }}
     // className = "items-center justify-center "
     className= "bor der-x-[rgba(232,185,90,0.38)] self-center items-center b order -[rgba(232,185,90,0.38)] rounded-b-3xl rounded-tr-3xl border-[1px]"  >
 
-
-
-
      {/* ARENA SECTION  */}
      {(arenas.length > 0 ) && (
-      <View
-      style={{
-        paddingHorizontal: spacing(18),
-        paddingTop: spacing(36),
-        paddingBottom: spacing(32),
-        width,
-      }}
-      className="justify-center self-center w- full items-center"
-     >
-        <View
-          className="items-start justify-center"
-          style={{
-            gap : spacing(2)
-          }}  >
-
-            <View
-              className="flex-row text-start w-full items-center justify-start"
-              style={{
-                gap: spacing(8),
-                marginBottom: spacing(12),
-              }}   >
-
-                <Text
-                  style={{
-                    fontSize: scale(18),
-                    fontWeight: "900",
-                    letterSpacing: scale(2.2),
-                    color: "#F5F5F5",
-                    textAlign: "center",
-                    textShadowColor: "rgba(232,185,90,0.14)",
-                    textShadowOffset: { width: 0, height: 1 },
-                    textShadowRadius: scale(8),
-                  }}  >
-                   ARENAS
-                </Text>
-
-              <View
-                style={{
-                  // width: scale(18),
-                  height: scale(1),
-                  backgroundColor: "rgba(232,185,90,0.35)",
-                }}
-                className = "flex-1"
-              />
-            </View>
-
-            <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              }} >
-              <View
-                style={{
-                  width: scale(18),
-                  height: 1,
-                  backgroundColor: "#E8B95A",
-                  marginRight: spacing(8),
-                }}
-              />
-
-              <Text
-                style={{
-                  color: "#E8B95A",
-                  fontSize: scale(9),
-                  fontWeight: "900",
-                  letterSpacing: scale(2),
-                }}
-              >
-                TALENT SPACE
-              </Text>
-            </View>
-
-        </View>
-
-        <Arenas data = {arenas} title ={`${profile.name?.trim().split(/\s+/)[0] ?? ""}'s Arenas`} />
-        {/* <Arenas data = {userFollowedArenas} title ={"My Followings"} /> */}
-    </View>
-    )}
-
-
-    {/* STAGE SECTION */}
-    {stages.length > 0 && (
     <View
     style={{
-      paddingHorizontal: spacing(18),
-      // paddingTop: spacing(36),
-      paddingBottom: spacing(32),
+      paddingHorizontal: spacing(12),
       width,
     }}
     className="justify-center self-center w- full items-center"
      >
-          
-        <View
-        className="items-start justify-center"
-        style={{
-          gap : spacing(2)
-           }}  >
-          <View
-              className="flex-row text-start w-full items-center justify-start"
-              style={{
-                gap: spacing(8),
-                marginBottom: spacing(12),
-              }}   >
-             
 
-              <Text
-                style={{
-                  fontSize: scale(18),
-                  fontWeight: "900",
-                  letterSpacing: scale(2.2),
-                  color: "#F5F5F5",
-                  textAlign: "center",
-                  textShadowColor: "rgba(232,185,90,0.14)",
-                  textShadowOffset: { width: 0, height: 1 },
-                  textShadowRadius: scale(8),
-                }}
-              >
-                STAGES
-              </Text>
-
-              <View
-                style={{
-                  height: scale(1),
-                  backgroundColor: "rgba(232,185,90,0.35)",
-                }}
-                className = "flex-1"
-              />
-          </View>
-
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              }} >
-              <View
-                style={{
-                  width: scale(18),
-                  height: 1,
-                  backgroundColor: "#E8B95A",
-                  marginRight: spacing(8),
-                }}
-              />
-
-              <Text
-                style={{
-                  color: "#E8B95A",
-                  fontSize: scale(9),
-                  fontWeight: "900",
-                  letterSpacing: scale(2),
-                }}
-              >
-                 COMPETITION SPACE
-              </Text>
-            </View>
-
-        </View>
-
-        <Stages profile={profile} data = {stages} title = "Stages" />
-        {/* <Stages data = {FavouriteStages || []}  title = "My Favourites"/> */}
-    </View>
+      <Arenas data = {arenas} title = {"Arenas"} textHeader = {"ARENA SPACE"}
+      description1 = {`Track ${profile.name.split(" ")[0]}'s arenas, follow his journey, provide feeds and fire his  `}
+      description2 = {` , watch his talent evolve.`} />
+       
+      <Stages profile={profile}  data = {stages} title = "Stages" textHeader = {"STAGE SPACE"} 
+      description1={`${profile.name.split(" ")[0]}'s journey on every stage . Revisit the competitions he's been part of, relive his `} />
+     
+  </View>
     )}
+
 
 
     {(allPerformances .length > 0 || spotlights.lenght > 0) && (
     <View
       style={{
-        paddingHorizontal: spacing(18),
-        // paddingTop: spacing(36),
-        // paddingBottom: spacing(32),
+        paddingHorizontal: spacing(12),
         width,
       }}
       className="justify-center  items-center"   >
           
-        <View
-        className="items-start justify-center"
-        style={{
-          gap : spacing(2)
-        }}  >
-          <View
-            className="flex-row items-center justify-center"
-            style={{
-              gap: spacing(8),
-              marginBottom: spacing(12),
-            }} >
+        <Performances data = {allPerformances || []} title = "Performances" textHeader = {"PERFORMANCES"} 
+        description1={`Revisit ${profile.name.split(" ")[0]}'s moments across all arenas, track his progress, and see how his talent evolves with every `} 
+        description2={``}/>
 
-            <Text
-              style={{
-                fontSize: scale(18),
-                fontWeight: "900",
-                letterSpacing: scale(2.2),
-                color: "#F5F5F5",
-                textAlign: "center",
-                textShadowColor: "rgba(232,185,90,0.14)",
-                textShadowOffset: { width: 0, height: 1 },
-                textShadowRadius: scale(8),
-                }}  >
-
-              SPOTLIGHTS
-            </Text>
-
-            <View
-              style={{
-                // width: scale(18),
-                height: scale(1),
-                backgroundColor: "rgba(232,185,90,0.35)",
-              }}
-              className = "flex-1"
-            />
-          </View>
-          
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              }} >
-              <View
-                style={{
-                  width: scale(18),
-                  height: 1,
-                  backgroundColor: "#E8B95A",
-                  marginRight: spacing(8),
-                }}
-              />
-
-              <Text
-                style={{
-                  color: "#E8B95A",
-                  fontSize: scale(9),
-                  fontWeight: "900",
-                  letterSpacing: scale(2),
-                }}
-              >
-                 PERFORMANCE SPACE
-              </Text>
-            </View>
-
-        </View>
-        <Performances data = {allPerformances || []} title = {`${profile.name?.trim().split(/\s+/)[0] ?? ""}'s Performances`} />
-        <Performances data = {spotlights || []}  title = {`${profile.name?.trim().split(/\s+/)[0] ?? ""}'s  Spotlights`}/>
+        <Performances data = {spotlights || []}  title = "Spotlights" textHeader={`SPOTLIGHTS`}
+        description1={`${profile.name.split(" ")[0]}'s talent is reaching new heights. Discover the `}
+        description2={` earning the spotlight .`}/>
     </View>
     )}
 
-    {/* <Performances /> */}
-    {/* <LegacyOverview /> */}
     </View>
   )
 }

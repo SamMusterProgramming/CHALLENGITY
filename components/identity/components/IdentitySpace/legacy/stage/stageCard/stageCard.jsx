@@ -162,25 +162,13 @@ const StageCard = ({
     currentUserId,
   ]);
 
+const contestantToDisplay1 = participation.status == "ON STAGE" ? participation.stage : 
+                             contestants.length > 0 ? contestants[0] : null
+const filteredContestants = contestants.length > 1 ? contestants.filter(c => c.user._id !== user._id) : []
+const contestantToDisplay2 = filteredContestants.length > 0 ? participation.status == "ON STAGE" ? filteredContestants[0] : filteredContestants[1]
+                             :  null
 
-  
-  const participantThumbnail1 = participation.status == "ON STAGE" ? participation.stage.performances[0]?.thumbnail.publicUrl
-                                : contestants.length > 0 ? contestants[0]?.performances[0]?.thumbnail.publicUrl//user?.profileImage?.publicUrl || user.profileImage.publicUrl
-                                : arenaProfileAvatar[stage.talentType.toLowerCase()]?.publicUrl
-
-  const participantThumbnail2 = participation.status == "ON STAGE" && participation.rank == 1 ? contestants[1]?.performances[0].thumbnail.publicUrl     
-                                : participation.status == "ON STAGE" && participation.rank == 2 ? contestants[0]?.performances[0].thumbnail.publicUrl
-                                : contestants[1]?.performances[0].thumbnail.publicUrl
-
-  const participantProfile1 =  participation.status == "ON STAGE" ? user.profileImage.publicUrl 
-                              : contestants.length > 0 ? contestants[0]?.user?.profileImage?.publicUrl 
-                              : null
-
-
-  const participantProfile2 = participation.status == "ON STAGE" && participation.rank == 2 ? contestants[0]?.user?.profileImage?.publicUrl
-                             : contestants[1]?.user?.profileImage?.publicUrl || null
-
-
+ 
   return (
     <TouchableOpacity
       activeOpacity={0.94}
@@ -201,7 +189,7 @@ const StageCard = ({
         gap: spacing(6),
         paddingBottom: spacing(6),
       }}
-       className=" p-1 rounded-t-3xl bg-black border-l-2 border-r-2 border-t-2 border-[#252424] justify-center flex -1 flex-row  ">
+       className=" p- 1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary [#252424] justify-center flex -1 flex-row  ">
 
           <View
                   className="flex-row flex-1"
@@ -314,7 +302,7 @@ const StageCard = ({
        {/* footer */}
 
       <View
-          className="flex-col  rounded-b-3xl border-x-2 border-b-2 border-[#252424]  items-start justify-start w-full"
+          className="flex-col  rounded-b-xl border-x-2 border-b-2 border-primary [#252424]  items-start justify-start w-full"
           style={{
               height : scale(175),
               paddingHorizontal : spacing(16)
@@ -341,23 +329,32 @@ const StageCard = ({
                     className = "opacity-65"
 
                     >
-                      { participantThumbnail1 && (
+                       { contestantToDisplay1 ? (
                         <Image
-                          source={{ uri: participantThumbnail1 }}
+                          source={{ uri : contestantToDisplay1.performances[0]?.thumbnail.publicUrl }}
                           resizeMode="cover"
                           style={{
                             width: "100%",
                             height: "100%",
                             borderRadius: 8,
                           }}
-                          // className = "opacity-65"
+                        />
+                      ) : (
+                        <Image
+                          source={{ uri:arenaProfileAvatar[stage.talentType.toLowerCase()]?.publicUrl }}
+                          resizeMode="cover"
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            borderRadius: 8,
+                          }}
                         />
                       ) }
                   
                     
                   </View>
 
-                  { participantThumbnail2 && (
+                  { contestantToDisplay2 && (
                   <View
                     style={{
                       width: scale(80),
@@ -372,7 +369,7 @@ const StageCard = ({
                     className = "opacity-65"
                   >
                       <Image
-                        source={{ uri: participantThumbnail2 }}
+                        source={{ uri: contestantToDisplay2.performances[0]?.thumbnail.publicUrl  }}
                         resizeMode="cover"
                         style={{
                           width: "100%",
@@ -460,7 +457,7 @@ const StageCard = ({
                   gap : spacing(6)
                  }}
                 className = "flex-row gap -4" >
-                       {participantProfile1 ? ( 
+                       {contestantToDisplay1 ? ( 
                         <View
                           style = {{
                             width : scale(78),
@@ -468,7 +465,7 @@ const StageCard = ({
                           }}
                           className = " flex-row border  border-[gold]/25 rounded-3xl justify-center items-end gap-3" >
                               <Image
-                                  source={{ uri: participantProfile1 }}
+                                  source={{ uri: contestantToDisplay1.user.profileImage.publicUrl }}
                                   resizeMode="cover"
                                   style={{
                                     width: scale(25),
@@ -486,7 +483,7 @@ const StageCard = ({
                                     letterSpacing: -0.6,
                                   }}
                                 >
-                                #{''} {participation.status ? participation.rank : 1}
+                                #{''} {contestantToDisplay1.rank}
                                 </Text>
                                 <Text
                                   numberOfLines={1}
@@ -499,7 +496,7 @@ const StageCard = ({
                                   }}
                                   className = "absolute top-2 right-5"
                                 >
-                                 {participation.status && "YOU"}
+                                 {participation.status == "ON STAGE" && "YOU"}
                                 </Text>
                           </View>
                           ):(
@@ -524,7 +521,7 @@ const StageCard = ({
                             </View>
                           )}
 
-                          {participantProfile2  && (
+                          {contestantToDisplay2 && (
                           <View
                           style = {{
                             // bottom : -spacing(15),
@@ -534,7 +531,7 @@ const StageCard = ({
                           }}
                           className = " flex-row border  border-[gold]/25 rounded-3xl justify-center items-end gap-3" >
                               <Image
-                                  source={{ uri: participantProfile2 }}
+                                  source={{ uri: contestantToDisplay2?.user?.profileImage?.publicUrl }}
                                   resizeMode="cover"
                                   style={{
                                     width: scale(25),
@@ -552,7 +549,7 @@ const StageCard = ({
                                     letterSpacing: -0.6,
                                   }}
                                 >
-                                # {participation .status && participation.rank == 2 ? "1" : "2"}  
+                                # {contestantToDisplay2?.rank}  
                                 </Text>
                           </View>
                           )}

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Image, StyleSheet, Platform, Dimensions, Alert } from 'react-native'
+import { View, Text, TouchableOpacity, Image, StyleSheet, Platform, Dimensions, Alert, useWindowDimensions } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import { useGlobalContext } from '../../../context/GlobalProvider';
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
@@ -14,13 +14,15 @@ import { generateThumbnail } from '../../../videoFiles';
 import {  getUploadImageUrl, getUploadVideoUrl, uploadImageToBlackBlaze, uploadVideoToBackblaze } from '../../../uploadFileToBlackBlaze';
 import { compressImage } from '../../../utilities/fileCompressor';
 import { useLoading } from '../../../context/loadingContext';
-import { LinearGradient } from 'expo-linear-gradient';
 import UploadVideoButton from '../../custom/uploadVideoButton';
 import RecordVideoButton from '../../custom/recordVideoButton';
 import RecordingButton from '../../custom/recordingButton';
 import { RecordingTimer } from '../../custom/recordingTimer';
 import { enqueueStagePerformanceUpload } from '../../../services/uploads';
 import * as FileSystem from "expo-file-system/legacy";
+import { LinearGradient } from 'expo-linear-gradient';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import PerformancePlayerSlot from '../performances/performancePlayerSlot';
 
 // import { makeFastStart, normalizePath } from '../../ffmpeg/ffmpeg';
 
@@ -41,7 +43,7 @@ export default function JoinStage({stage , user, isPlaying , setIsPlaying, chann
   const [visible, setVisible] = useState(false);
   const [thumbNailURL,setThumbNailURL] = useState(null)
   const { showLoading, hideLoading } = useLoading();
-  const { width ,height} = Dimensions.get("window");
+  const { width ,height} = useWindowDimensions();
   const [loading, setLoading] = useState(false)
   const timerRef = useRef(null);
 
@@ -334,16 +336,57 @@ const toggleVideoPlaying = () =>{
 
   return ( 
   <View
-  className = "flex-1 mt-14">
+  className = "flex-1 mt- 14">
   {videoUri && !loading  ? (
         <>
-             <VideoView 
+          <PerformancePlayerSlot
+              // key={getPerformanceKey(item, index)}
+              uri={videoUri}
+              volume={0.2}
+              isPlaying={isPlaying}
+              onPlaybackEnd={() => {
+                if (isActive) {
+                  setIsPlaying(false);
+                }
+              }}
+            />
+             {/* <VideoView 
                      style={{ minWidth:'100%' ,minHeight:'100%',opacity: isPlaying ? 1 : 1}}
                      player={player}
                      contentFit='cover'
                      nativeControls ={false}
                      pointerEvents='box-only'
-                         />
+                         /> */}
+            {/* {!isPlaying &&  (
+             <LinearGradient
+                pointerEvents="none"
+                colors={["rgba(0,0,0,0.97)", "rgba(0,0,0,0.7)", "transparent"]}
+                style={{
+                position: "absolute",
+                top: 0,
+                alignSelf: "center",
+                width,
+                height: height /2,
+                borderRadius: 0,
+                }}
+            />
+            )} */}
+
+            {/* nottom GRADIENT */}
+            {!isPlaying  &&   (
+              <LinearGradient
+                pointerEvents="none"
+                colors={["transparent","rgba(0,0,0,0.7)", "rgba(0,0,0,0.95)"]}
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  alignSelf: "center",
+                  width,
+                  height: !isPlaying ? height /1.5 : height/4,
+                  borderRadius: 0,
+                }}
+              />
+            )}
              <TouchableOpacity 
                              hitSlop={Platform.OS === "android" &&{ top: 400, bottom: 400, left: 400, right: 400 }}
                              onPress={ 
@@ -361,7 +404,7 @@ const toggleVideoPlaying = () =>{
              {!isPlaying && (
            <View
            style={{
-             bottom: bottom + 10,
+              bottom: height / 3.6,
            }}
            className="absolute px-5 flex-row w-full justify-between items-center opacity-95"
          >
@@ -369,106 +412,68 @@ const toggleVideoPlaying = () =>{
            {/* ❌ CANCEL */}
            <View className="w-[32%] items-center">
          
-             <TouchableOpacity
-               onPress={() => setIsRecording(false)}
-               onPressOut={() => {
-                 setVideoUri(null);
-               }}
-               activeOpacity={0.85}
-               className="
-                 w-full
-                 flex-row
-                 items-center
-                 justify-center
-                 gap-2
-         
-                 py-3
-         
-                 rounded-2xl
-                 bor der
-                 bord er-[#ff6b81]
-                 bg-[#7a0814]
-               "
-               style={{
-                 shadowColor: '#ff4d6d',
-                 shadowOpacity: 0.25,
-                 shadowRadius: 12,
-                 shadowOffset: {
-                   width: 0,
-                   height: 4,
-                 },
-                 elevation: 10,
-               }}
-             >
-         
-               <Image
-                 className="w-5 h-5"
-                 source={icons.back}
-                 resizeMode="contain"
-               />
-         
-               <Text
-                 style={{
-                   fontSize: width /40,
-                   letterSpacing: 1,
-                 }}
-                 className="text-white font-black"
-               >
-                 CANCEL
-               </Text>
-         
-             </TouchableOpacity>
+           <TouchableOpacity
+              onPress={() => setIsRecording(false)}
+              onPressOut={() => {
+                setVideoUri(null);
+              }}
+              activeOpacity={0.75}
+              className="w-full flex-row items-center justify-center gap-3 py-3.5 rounded-2xl"
+              style={{
+                backgroundColor: "rgba(190, 55, 65, 0.09)",
+                borderWidth: 1,
+                borderColor: "rgba(220, 85, 95, 0.28)",
+              }}
+            >
+              <MaterialCommunityIcons
+                name="close"
+                size={scale(18)}
+                color="#D98289"
+              />
+
+              <Text
+                style={{
+                  fontSize: scale(12),
+                  letterSpacing: 2,
+                  color: "#D98289",
+                  fontWeight: "700",
+                }}
+              >
+                CANCEL
+              </Text>
+            </TouchableOpacity>
          
            </View>
          
            {/* ✅ SUBMIT */}
            <View className="w-[32%] items-center">
-         
-             <TouchableOpacity
-               onPress={submitPerformance}
-               activeOpacity={0.85}
-               className="
-                 w-full
-                 flex-row
-                 items-center
-                 justify-center
-                 gap-2
-                 py-3
-                 rounded-2xl
-                 bo rder
-                 bor der-[#ffe58f]
-                 bg-[#916906]
-               "
-               style={{
-                 shadowColor: '#ffd700',
-                 shadowOpacity: 0.3,
-                 shadowRadius: 14,
-                 shadowOffset: {
-                   width: 0,
-                   height: 4,
-                 },
-                 elevation: 12,
-               }}
-             >
-         
-               <Image
-                 className="w-5 h-5"
-                 source={icons.submit}
-                 resizeMode="contain"
-               />
-         
-               <Text
-                 style={{
-                   fontSize: width /40,
-                   letterSpacing: 1,
-                 }}
-                 className="text-white font-black"
-               >
-                 SUBMIT
-               </Text>
-         
-             </TouchableOpacity>
-         
+              <TouchableOpacity
+                onPress={submitPerformance}
+                activeOpacity={0.75}
+                className="w-full flex-row items-center justify-center gap-2 py-3.5 rounded-2xl"
+                style={{
+                  backgroundColor: "rgba(177, 137, 55, 0.16)",
+                  borderWidth: 1,
+                  borderColor: "rgba(207, 170, 94, 0.42)",
+                }}
+              >
+                <MaterialCommunityIcons
+                  name="check-circle-outline"
+                  size={scale(18)}
+                  color="#D8B978"
+                />
+
+                <Text
+                  style={{
+                    fontSize: scale(12),
+                    letterSpacing: 1.8,
+                    color: "#E2C78F",
+                    fontWeight: "700",
+                  }}
+                >
+                  SUBMIT
+                </Text>
+              </TouchableOpacity>
            </View>
          
          </View>
@@ -483,55 +488,70 @@ const toggleVideoPlaying = () =>{
                 style={{minWidth:'100%',minHeight:'100%',opacity:0.9}}   
                 className = "items-center justify-center"
                   />   
-                   {/* <LinearGradient
-                      colors={[
-                        "rgba(0,0,0,0.75)",
-                        "transparent",
-                        "rgba(0,0,0,0.95)",
-                      ]}
-                      style={{
-                        position: "absolute",
-                        width: "100%",
-                        height: "100%",
-                      }}
-                    /> */}
+                 {!isPlaying &&  (
+             <LinearGradient
+                pointerEvents="none"
+                colors={["rgba(0,0,0,0.97)", "rgba(0,0,0,0.7)", "transparent"]}
+                style={{
+                position: "absolute",
+                top: 0,
+                alignSelf: "center",
+                width,
+                height: height /2,
+                borderRadius: 0,
+                }}
+            />
+            )}
+
+            {/* nottom GRADIENT */}
+            {!isPlaying  &&   (
+              <LinearGradient
+                pointerEvents="none"
+                colors={["transparent","rgba(0,0,0,0.7)", "rgba(0,0,0,0.95)"]}
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  alignSelf: "center",
+                  width,
+                  height: !isPlaying ? height /1.5 : height/4,
+                  borderRadius: 0,
+                }}
+              />
+            )}
+                 
                {!isRecording && (
                  <View 
                  style={{backgroundColor: !isRecording ?"#523c2":"transparent" ,
-                  bottom:bottom
+                  bottom: height / 3.8,
+                  paddingHorizontal : scale(16)
                  }}
-                 className="absolute  w-[100%] flex-row justify-evenly items-center  opaci ty-85" > 
+                 className="absolute  w-[100%] flex-row justify-between items-center  opaci ty-85" > 
                        <RecordVideoButton onPress={isRecording? stopRecording : startRecording}  />
                        <UploadVideoButton onPress={uploadVideo} loading = {loading} />
                       
                </View>
               )}
+
              {!isRecording && (  
                   <View
-                  className="flex-col absolute w-full top-[35%] justify-center items-center  " >
+                  className="flex-col absolute  top-8 left-6  justify-center items-center  " >
                                <TouchableOpacity 
                                 //    style={styles.buttonContainer} 
-                                   className=" p-3 px-6 rounded-xl justify-center border border-gray-400  gap-1 items-center"
+                                   className=" p- 3 px- 6 rounded-xl justify-center gap-1 items-center"
                                    onPress={()=> {setJoinStage(false)}}>
-                                     {/* <View style={styles.iconWrapper}>
-                                     <AntDesign name="close" size={width/20} color="white" /> 
-                                     </View> */}
-                                    <Text
-                                            style={{
-                                            fontSize: scale(11),
-                                            letterSpacing: 1,
-                                            fontWeight : "600"
-                                            }}
-                                            className="text-white font-black"
-                                        >
-                                            CANCEL
-                                    </Text>
+                                   
+                            
+                                   <MaterialCommunityIcons
+                                      name="arrow-left"
+                                      size={32}
+                                      color="rgba(255,255,255,0.6)"
+                                    />
                                </TouchableOpacity>
                  </View>
                              )}
               {!isRecording && (  
                 <View
-                className="flex-col absolute w-full top-[50%] justify-center gap-1 items-center  " >
+                className="flex-col absolute  top-8 right-6 justify-center gap-1 items-center  " >
                     <TouchableOpacity
                                 className=" px-6 justify-center gap-1 items-center  "
                                 onPress={toggleCameraFacing}
@@ -548,9 +568,11 @@ const toggleVideoPlaying = () =>{
 
              {isRecording && ( 
              <View 
-                     style={{backgroundColor: !isRecording ?"#523c2":"transparent"}}
-                     className="absolute bottom-10 w-[100%] flex-col justify-start items-center  bg- opacity-100 ">
-                       
+                     style={{
+                      backgroundColor: !isRecording ?"#523c2":"transparent",
+                      bottom: height / 3.8
+                    }}
+                     className="absolute  w-[100%] flex-col justify-start items-center  bg- opacity-100 ">
                            <RecordingButton  onPress = {stopRecording } loading={loading} />
                            <RecordingTimer timer={timer} />
                          

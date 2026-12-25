@@ -79,12 +79,12 @@ export default function FeaturedCarousel({
 
   const displayData = useMemo(() => {
     if (selectedTalent === "ALL TALENT") {
-      return performances.slice(0, 5);
+      return performances.slice(0, 15);
     }
 
     return performances
       .filter((p) => p.arena.talentType === selectedTalent)
-      .slice(0, 5);
+      .slice(0, 15);
   }, [performances, selectedTalent]);
 
   const totalPages = displayData.length;
@@ -118,27 +118,11 @@ export default function FeaturedCarousel({
   useEffect(() => {
     if (!selectedPost) return;
 
-    const posts = [];
-
-    performances.forEach((a) => {
-      const post = {
-        ...a,
-        arena_id: a.arena._id,
-        arenaName: a.arena.arenaName,
-        talentType: a.arena.talentType,
-        region: a.arena.region,
-        profileImage: a.owner.profileImage,
-        owner_id: a.owner._id,
-      };
-
-      posts.push(post);
-    });
-
     const updatedPosts = [
-      posts.find(
+      performances.find(
         (p) => p._id.toString() === selectedPost._id.toString()
       ),
-      ...posts.filter(
+      ...performances.filter(
         (p) => p._id.toString() !== selectedPost._id.toString()
       ),
     ].filter(Boolean);
@@ -148,7 +132,6 @@ export default function FeaturedCarousel({
 
   useEffect(() => {
     if (!arenaPosts.length) return;
-
     router.push({
       pathname: "/arenaPerformancePlayer",
       params: {
@@ -217,15 +200,6 @@ export default function FeaturedCarousel({
             gap: spacing(12),
             marginBottom: spacing(4),
           }}  >
-              {/* <View
-                style={{
-                  // width: scale(18),
-                  height: scale(2),
-                  backgroundColor: "rgba(232,185,90,0.35)",
-                }}
-                className = "flex-1"
-              /> */}
-
               <Text
                 className = "uppercase fl ex-1"
                 style={{

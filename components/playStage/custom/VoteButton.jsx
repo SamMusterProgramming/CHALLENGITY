@@ -1,111 +1,128 @@
-import React, { useEffect, useRef, useState } from "react";
+
+
+import React, { useRef } from "react";
 import { View, Text, Pressable, Animated } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 
-export default function VoteButton({position , 
-                                   onPress , 
-                                   isVoted , 
-                                   voteCount ,
-                                   scale, spacing
-                                }) {
+export default function VoteButton({
+  position,
+  onPress,
+  isVoted,
+  voteCount,
+  scale,
+  spacing,
+}) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
-  const handleVote = () => {
+
+  const handlePress = () => {
     Animated.sequence([
       Animated.spring(scaleAnim, {
-        toValue: 1.4,
+        toValue: 0.97,
+        friction: 5,
+        tension: 180,
         useNativeDriver: true,
       }),
       Animated.spring(scaleAnim, {
         toValue: 1,
+        friction: 5,
+        tension: 180,
         useNativeDriver: true,
       }),
     ]).start();
+
+    onPress?.();
   };
 
+  const compact = false // position !== "T";
+
+  const colors = isVoted
+    ? ["#E8C66F", "#DDB34E", "#BD8B2D"]
+    :  ["gray", "lightgray", "gray"]
+
+  const edgeColors = isVoted
+    ?  ["#45434A", "#9A804E", "#45434A", "#242936"]
+    : ["#45434A", "#9A804E", "#45434A", "#242936"];
+
+    const textColor = isVoted ? "#292012" : "#000000";
+    const iconColor = isVoted ? "#493719" : "#000000";
+
   return (
-    <Pressable
-      onPress={ onPress }
-      className ="flex-row p-3 px-4 gap-3 items-end "
+    <Animated.View
       style={{
-        // alignItems: "center",
-        // justifyContent: "center", 
-        borderRadius: scale(18),
-        backgroundColor:isVoted?"rgba(255,215,0,0.1)":"rgba(255,255,255,0.15)" 
+        width: "100%",
+        transform: [{ scale: scaleAnim }],
       }}
     >
-
-       <LinearGradient
-         colors={
-          isVoted
-            ? ["#C96F72", "#D98789", "#E5A0A0", "#D98789", "#C96F72"]
-            : ["#D8C5C5", "#E2D3D3", "#EAE0E0", "#E2D3D3", "#D8C5C5"]
-           }
-          start={{
-            x: 0,
-            y: 0,
-          }}
-          end={{
-            x: 1,
-            y: 1,
-          }}
+        <Pressable
+          onPress={handlePress}
           style={{
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            left: 0,
-            right: 0,
-            borderRadius: scale(18),
+            width: "100%",
+            minHeight: scale(compact ? 28 : 30),
+            borderRadius: scale(8),
+            overflow: "hidden",
+            justifyContent: "center",
           }}
-        />
-
-      <Animated.View
-        className= "justify-center  items- end"
-        style={{
-          flexDirection: "row",
-          width : position == "T" ? scale(40) : scale(34),
-          transform: [{ scale: scaleAnim }],
-        }}
         >
-        <MaterialCommunityIcons
-          name="trophy"
-          size = { isVoted ? (position == "T"? scale(25) : scale(18)) : (position == "T"? scale(25) : scale(15))}
-          color={isVoted? "gold":"gray"}
-        />
-      </Animated.View>
-
-      <View
-      style = {{
-        width : position == "T" ? scale(40) : scale(34),
-      }}
-      className = "flex-col items-center" >
-          <Text
-            className ="bord er-b bor der-white"
+          {/* Midnight interior */}
+          <LinearGradient
+              colors={
+                colors
+              }
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
               style={{
-                color: isVoted? "white":"black",
-                // marginLeft: 6,
-                fontWeight: "700",
-                fontSize: position == "T" ? scale(9) : scale(7.8),
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                left: 0,
+                right: 0,
               }}
-              >
-                  {voteCount}
-          </Text>
-          <Text
+            />
+
+          <View
             style={{
-              color:isVoted? "white":"black",
-              fontSize: position == "T" ? scale(9) : scale(7.8),
-              marginTop: 5,
-              fontWeight: "800",
-             }}
-             className = "uppercase"
+              width: "100%",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingHorizontal: scale(10),
+            }}
+          >
+            <MaterialCommunityIcons
+              name={isVoted ? "check-circle-outline" : "trophy-outline"}
+              size={Math.min(scale(17), scale(17))}
+              color={iconColor}
+            />
+
+            <Text
+              numberOfLines={1}
+              style={{
+                flex: 1,
+                textAlign: "center",
+                color: textColor,
+                fontSize: scale(compact ? 9 : 9),
+                fontWeight: "800",
+                letterSpacing: scale(0.2),
+              }}
             >
-            {isVoted?`voted` : `Vote`}
-            {/* {postData.votes.find(vote => vote.voter_id == user._id)?`You've Voted for ${selectedContestant.name}'s performance` : `Vote for ${selectedContestant.name}'s performance`} */}
-          </Text>
-      </View>
-      
+              {isVoted ? "VOTE ADDED" : "CASTE VOTE"}
+            </Text>
 
-    </Pressable>
-
+            <Text
+              style={{
+                color: textColor,
+                fontSize: scale(compact ? 9 : 9),
+                fontWeight: "800",
+                // minWidth: scale(20),
+                textAlign: "right",
+              }}
+            >
+              {voteCount ?? 0}
+            </Text>
+          </View>
+        </Pressable>
+      {/* </LinearGradient> */}
+    </Animated.View>
   );
 }

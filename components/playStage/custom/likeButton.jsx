@@ -11,24 +11,24 @@ export default function LikeButton({ isLiked ,likeCount, onPress }) {
 
     <Pressable
     onPress={ onPress   }
-    className =" flex-row-reverse"
+    className =" flex-row w-[33%] "
       style={{
         alignItems: "center",
         justifyContent: "center", 
-        height : scale(40) ,
-        width :scale(40) ,
+        height : scale(45) ,
+        // width :scale(40) ,
       }}
      >
 
       <Animated.View
-        className= "justify-center gap-2 items-center"
+        className= "flex-row flex-1 justify-start gap-2 items-center"
         style={{
-          flexDirection: "col",
+          // flexDirection: "col",
           transform: [{ scale: scaleAnim }],
         }}
       >
       
-        <MaterialCommunityIcons name="thumb-up" size={scale(25)} color={isLiked ?"lightblue":"white" } />
+        <MaterialCommunityIcons name="thumb-up" size={scale(19)} color={isLiked ?"lightblue":"white" } />
         
         <Text
           className ="text-center"

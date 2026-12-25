@@ -11,34 +11,34 @@ export default function ShareButton({onPress  }) {
     <Pressable
  
     onPress = {onPress}
-      className =" flex-row-reverse"
+      className =" flex-row w-[33%]  "
       style={{
         alignItems: "center",
         justifyContent: "center", 
         height : scale(40) ,
-        width :scale(40) ,
+        // width :scale(40) ,
       }}
     >
 
       <Animated.View
-        className= "justify-center gap-2 items-center"
+        className= "flex-row flex-1 justify-end gap-2 items-center"
         style={{
-          flexDirection: "col",
+          // flexDirection: "col",
           transform: [{ scale: scaleAnim }],
         }}
       >
 
         <MaterialCommunityIcons
             name="share"
-            size={scale(25)}
-            color="#fff"
+            size={scale(24)}
+            color="#8FAFC8"
             />
 
         <Text
           className ="text-center"
           numberOfLines={1}
           style={{
-            color: "white",
+            color: "#fff",
             fontWeight: "800",
             fontSize: scale(10),
           }} >

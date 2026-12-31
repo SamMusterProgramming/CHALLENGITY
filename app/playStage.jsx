@@ -34,7 +34,7 @@ const {user ,
        setFavouriteStages , 
        showActionConfirmation ,setUserTalents , scale, spacing} = useGlobalContext()
 
-const { stage_id } =  useLocalSearchParams(); 
+const { stage_id , selectedContestantId } =  useLocalSearchParams(); 
 const [stageData , setStageData] = useState(null)
 const [isLoading ,setIsLoading] = useState(true)
 const [isPlaying, setIsPlaying] = useState(false);
@@ -100,7 +100,8 @@ useEffect(() => {
 
 useEffect(() => {
   const updateData = async() =>{
-    const activeContestant =  
+    const initialContestant  = selectedContestantId && stageData?.contestants?.find( contestant => contestant.user_id ===  selectedContestantId) || null
+    const activeContestant =  initialContestant ||
                stageData?.contestants?.find( contestant => contestant.user_id === user._id)
             || stageData?.contestants[0] || null;
     if(!selectedContestant)  setSelectedContestant(activeContestant)

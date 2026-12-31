@@ -244,6 +244,7 @@ const handleOpenStage = useCallback(() => {
     pathname: "/stageProfile",
     params: {
       stage_id: normalizeId(stage?._id),
+      selectedContestantId : profile._id
     },
   });
 }, [stage, onOpenStage]);
@@ -256,11 +257,17 @@ const country = stage?.region || "DZ";
       onPress={() => 
         router.push({
           pathname: "/playStage",
-          params: { stage_id: stage._id },
+          params: { 
+                    stage_id: stage._id ,
+                    selectedContestantId : profile._id
+          },
         })
       }
       style={{
         width ,
+        borderRadius : scale(18),
+        borderWidth: 1,
+        borderColor: "rgba(232,185,90,0.28)",
       }}
       className="self-center  rounded -[5px] bg -[#202125]  sha dow-black/25" >
 
@@ -269,8 +276,9 @@ const country = stage?.region || "DZ";
         height :getArenaPerformanceThumbnailHeight() - scale(30),
         gap: spacing(6),
         paddingBottom: spacing(6),
+        borderRadius : scale(18),
       }}
-       className=" p- 1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary [#252424] justify-center flex -1 flex-row  ">
+       className=" p- 1 roun ded-t-xl bg-black bor der-l-2 bo rder-r-2 bord er-t-2 bo rder-primary [#252424] justify-center flex -1 flex-row  ">
 
           <View
                   className="flex-row flex-1"
@@ -282,9 +290,10 @@ const country = stage?.region || "DZ";
                         source={{ uri:  talentAvatar[stage.talentType?.toLowerCase()]?.publicUrl}}
                         resizeMode="cover"
                         style={{
-                          height : "100%"
+                          height : "100%",
+                          borderRadius : scale(18),
                         }}
-                        className="h- full w-full  rounded-xl"
+                        className="h- full w-full  "
                         />  
 
                     {participation.status && (
@@ -341,12 +350,12 @@ const country = stage?.region || "DZ";
                            />
            
                            <MarqueeText
-                             text= {`${profile.name.split(" ")[0]} is ${participation.status}`}
+                             text= {`${profile.name.split(" ")[0].toUpperCase()} IS ${participation.status}`}
                              speed={30}
                              gap={25}
                              containerClassName="w-full justify-center"
-                             textClassName= {`text-${participation.status == "ON STAGE"? "green-200"
-                                                   :participation.status == "IN QUEUE"?"blue-200" :"red-400"} text-xs font-bold`}
+                             textClassName= {`text-$ textClassName= ${`text-${participation.status == "ON STAGE"? "gray-100"
+                                                   :participation.status == "IN QUEUE"?"gray-100" :"ray-100"} text-xs font-bold`} text-xs font-bold`}
                              containerStyle={{
                                height: scale(25),
                                justifyContent: "center",
@@ -383,7 +392,7 @@ const country = stage?.region || "DZ";
        {/* footer */}
 
       <View
-          className="flex-col  rounded-b-xl border-x-2 border-b-2 border-primary [#252424]  items-start justify-start w-full"
+          className="flex-col  rou nded-b-xl bor der-x-2 bord er-b-2 bor der-primary [#252424]  items-start justify-start w-full"
           style={{
               height : scale(175),
               paddingHorizontal : spacing(16)

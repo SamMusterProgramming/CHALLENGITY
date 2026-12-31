@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -25,6 +25,9 @@ import RisingStarIcon from "../../../../../svgIcons/RisingStarIcon";
 import PerformanceTabs from "./performanceTabs";
 import PerformanceCard from "./performanceCard/performanceCard";
 import SectionTrail from "../../../../../identity/components/IdentitySpace/legacy/custom/sectionTrail";
+import { getArenaById } from "../../../../../../apiCalls/arenas";
+import { router } from "expo-router";
+import FeaturedCard from "../../../../../discovery/cards/FeaturedCard";
 
 export default function Performances({
   data , title , textHeader , description1 , description2
@@ -156,24 +159,71 @@ export default function Performances({
 
   const totalPages = performances.length;
 
-  const goToPerformancePage = (direction) => {
-    const nextPage =
-      activePerformanceIndex + direction;
+  const openPerformance = useCallback(
+    async(post) => {
+      if (!post?._id) return;
+      const arena = await getArenaById(user._id , post.arena._id)
 
-    if (
-      nextPage < 0 ||
-      nextPage >= totalPages
-    ) {
-      return;
-    }
-
-    performanceListRef.current?.scrollToOffset({
-      offset: nextPage * containerWidth,
-      animated: true,
-    });
-
-    setActivePerformanceIndex(nextPage);
-  };
+      // // Prepare the complete arena feed.
+      const posts = (arena.posts ?? []).map((p) => ({
+        ...p,
+        arena: {
+          arenaName: arena.arenaName,
+          talentType: arena.talentType,
+          region: arena.region,
+          profileImage: arena.profileImage,
+        },
+        owner: {
+          ...p.owner,
+        },
+      }));
+  
+      // // Find the selected performance.
+      const selected = posts.find(
+        (p) => String(p._id) === String(post._id)
+      );
+  
+      // // Always put the selected performance first.
+      const reorderedPosts = selected
+        ? [
+            selected,
+            ...posts.filter(
+              (p) => String(p._id) !== String(post._id)
+            ),
+          ]
+        : posts;
+  
+      const playbackSession = {
+        type: "arena",
+  
+        selectedPostId: post._id.toString(),
+        selectedPerformance: selected || post,
+        selectedArena: arena,
+  
+        filters: {
+          countryCode: arena.region,
+          talentType: arena.talentType,
+        },
+  
+        initialData: {
+          performances: reorderedPosts,
+          page: 1,
+          hasMore: false,
+        },
+  
+        source: {
+          current: "arena",
+        },
+      };
+  
+      router.push({
+        pathname: "/arenaPerformancePlayer",
+        params: {
+          playbackSession: JSON.stringify(playbackSession),
+        },
+      });
+    },
+  );
   
   if(!data.length) return null ;
 
@@ -292,11 +342,13 @@ export default function Performances({
                     alignItems: "center",
                   }}
                 >
-                  <PerformanceCard
-                    performance={item}
-                    performances={performances}
+                   <FeaturedCard
+                    entry={item}
                     width={containerWidth}
+                    height={width / 1.5}
+                    setSelectedPost={openPerformance}
                   />
+                 
                 </View>
               )}
               removeClippedSubviews={false}

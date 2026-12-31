@@ -110,8 +110,8 @@ import {
               status:
                 UPLOAD_STATUS.UPLOADING,
   
-              attempts:
-                (job.attempts || 0) + 1,
+              // attempts:
+              //   (job.attempts || 0) + 1,
   
               error: null,
             }

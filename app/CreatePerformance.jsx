@@ -23,19 +23,22 @@ import { VideoView, useVideoPlayer } from "expo-video";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import { useEffect } from "react";
-import CameraRecordingModal from "../components/arena/modals/cameraRecordingModal";
+// import CameraRecordingModal from "../components/arena/modals/cameraRecordingModal";
 import { stageIcons } from "../utilities/TypeData";
-import SubmitPerformanceModal from "../components/arena/modals/submitPerformanceModal";
+// import SubmitPerformanceModal from "../components/arena/modals/submitPerformanceModal";
 // import { addPerformanceToArena } from "../apiCalls";
 import { generateThumbnail, validateVideo } from "../videoFiles";
 import { compressImage, compressVideo } from "../utilities/fileCompressor";
 import { useLoading } from "../context/loadingContext";
 // import { getUploadImageUrl, getUploadVideoUrl, uploadImageToBlackBlaze, uploadVideoToBackblaze } from "../uploadFileToBlackBlaze";
-import ArenaAlertModal from "../components/arena/modals/AlertArenaModal";
+// import ArenaAlertModal from "../components/arena/modals/AlertArenaModal";
 // import { enqueuePerformanceUpload, subscribeToUploadQueue } from "../services/upload";
 import * as FileSystem from "expo-file-system/legacy";
 import { enqueuePerformanceUpload } from "../services/uploads";
 import SpotlightIcon from "../components/custom/spotlightIcon";
+import CameraRecordingModal from "../components/arenaProfile/modals/cameraRecordingModal";
+import SubmitPerformanceModal from "../components/arenaProfile/modals/submitPerformanceModal";
+import ArenaAlertModal from "../components/arenaProfile/modals/alertArenaModal";
 
 export default function CreatePerformance() {
 const {userArenas , user ,selectedArena , setSelectedArena , setUserArenas, uploadPerformanceLoading , setGlobalArenaRefresh,
@@ -503,17 +506,8 @@ return (
                   gap: 12,
                 }}
               >
-                <SpotlightIcon size={7} />
-        
-                <Text
-                  style={{
-                    color: "#F7F7F7",
-                    fontSize: width / 36,
-                    fontWeight: "900",
-                  }}
-                >
-                  Spotlight
-                </Text>
+                <SpotlightIcon size={9} />
+                
               </View>
         
               <Text
@@ -728,133 +722,86 @@ return (
         )}
 
         {!videoUrl ? (
-          <View
-            style={{
-              width: "100%",
-              paddingHorizontal: 10,
-              // marginBottom: 18,
-            }}
-            className="px-8 flex-row gap-4 justify-center items-center"
-          >
-            {/* UPLOAD VIDEO */}
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => uploadVideo()}
-              style={{
-                borderRadius: 15,
-                // DARK GLASS
-                backgroundColor: "rgba(37,99,235,0.10)",
-
-                // subtle premium border
-                borderWidth: 1,
-                borderColor: "rgba(96,165,250,0.30)",
-
-                justifyContent: "center",
-                alignItems: "center",
-
-              }}
-              className="p-4 w-[50%]"
-            >
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {/* ICON */}
-                <View
-                  style={{
-                    // width: 30,
-                    // height: 30,
-                    borderRadius: 8,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: "rgba(37,99,235,0.10)",
-                    borderWidth: 1,
-                    borderColor: "rgba(234,179,8,0.20)",
-                  }}
-                >
-                  <MaterialCommunityIcons
-                    name="upload-outline"
-                    size={28}
-                    color="#60A5FA"
-                  />
-                </View>
-
-                <Text
-                  style={{
-                    marginLeft: 9,
-                    color: "#60A5FA",
-                    fontWeight: "800",
-                    fontSize: width / 25,
-                    letterSpacing: 0.3,
-                  }}
-                >
-                  Upload
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* RECORD PERFORMANCE */}
-            <TouchableOpacity
-              activeOpacity={0.85}
-              style={{
-                borderRadius: 15,
-                // SAME DARK GLASS
-                backgroundColor: "rgba(220,38,38,0.10)",
-                borderWidth: 1,
-                borderColor: "rgba(248,113,113,0.30)",
-                justifyContent: "center",
-                alignItems: "center",
-                
-              }}
-              className="p-4 w-[50%]"
-              onPress={() => {
-                setShowCamera(true);
-              }}
-            >
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {/* ICON */}
-                <View
-                  style={{
-                    // width: 30,
-                    // height: 30,
-                    borderRadius: 8,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    // backgroundColor: "rgba(234,179,8,0.10)",
-                    // borderWidth: 1,
-                    // borderColor: "rgba(234,179,8,0.20)",
-                  }}
-                >
-                  <MaterialCommunityIcons
-                    name="camera-outline"
-                    size={28}
-                    color="#F87171"
-                  />
-                </View>
-
-                <Text
-                  style={{
-                    marginLeft: 9,
-                    color: "#F87171",
-                    fontWeight: "800",
-                    fontSize: width / 25,
-                    letterSpacing: 0.3,
-                  }}
-                >
-                  Record
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
+         <View
+         style={{
+           width: "100%",
+           paddingHorizontal: 10,
+           flexDirection: "row",
+           justifyContent: "center",
+           alignItems: "center",
+           gap: 12,
+         }}
+       >
+         {/* UPLOAD */}
+         <TouchableOpacity
+           activeOpacity={0.75}
+           onPress={() => uploadVideo()}
+           style={{
+             flex: 1,
+             height: 58,
+             borderRadius: 14,
+             backgroundColor: "#12110F",
+             borderWidth: 1,
+             borderColor: "rgba(216,184,106,0.16)",
+             flexDirection: "row",
+             justifyContent: "center",
+             alignItems: "center",
+             gap: 9,
+           }}
+         >
+           <MaterialCommunityIcons
+             name="upload-outline"
+             size={21}
+             color="#D8B86A"
+           />
+       
+           <Text
+             style={{
+               color: "#E9DFC9",
+               fontSize: width / 29,
+               fontWeight: "600",
+               letterSpacing: 0.5,
+             }}
+           >
+             Upload
+           </Text>
+         </TouchableOpacity>
+       
+         {/* RECORD */}
+         <TouchableOpacity
+           activeOpacity={0.75}
+           onPress={() => setShowCamera(true)}
+           style={{
+             flex: 1,
+             height: 58,
+             borderRadius: 14,
+             backgroundColor: "#12110F",
+             borderWidth: 1,
+             borderColor: "rgba(216,184,106,0.16)",
+             flexDirection: "row",
+             justifyContent: "center",
+             alignItems: "center",
+             gap: 9,
+           }}
+         >
+           <MaterialCommunityIcons
+             name="camera-outline"
+             size={21}
+             color="#D8B86A"
+           />
+       
+           <Text
+             style={{
+               color: "#E9DFC9",
+               fontSize: width / 29,
+               fontWeight: "600",
+               letterSpacing: 0.5,
+             }}
+           >
+             Record
+           </Text>
+         </TouchableOpacity>
+       </View>
         ): (
           <View
             style={{

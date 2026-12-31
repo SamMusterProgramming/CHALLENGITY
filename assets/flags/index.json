@@ -1,0 +1,1247 @@
+[
+  {
+    "code": "AD",
+    "name": "Andorra",
+    "file": "ad.webp"
+  },
+  {
+    "code": "AE",
+    "name": "United Arab Emirates",
+    "file": "ae.webp"
+  },
+  {
+    "code": "AF",
+    "name": "Afghanistan",
+    "file": "af.webp"
+  },
+  {
+    "code": "AG",
+    "name": "Antigua and Barbuda",
+    "file": "ag.webp"
+  },
+  {
+    "code": "AI",
+    "name": "Anguilla",
+    "file": "ai.webp"
+  },
+  {
+    "code": "AL",
+    "name": "Albania",
+    "file": "al.webp"
+  },
+  {
+    "code": "AM",
+    "name": "Armenia",
+    "file": "am.webp"
+  },
+  {
+    "code": "AO",
+    "name": "Angola",
+    "file": "ao.webp"
+  },
+  {
+    "code": "AQ",
+    "name": "Antarctica",
+    "file": "aq.webp"
+  },
+  {
+    "code": "AR",
+    "name": "Argentina",
+    "file": "ar.webp"
+  },
+  {
+    "code": "AS",
+    "name": "American Samoa",
+    "file": "as.webp"
+  },
+  {
+    "code": "AT",
+    "name": "Austria",
+    "file": "at.webp"
+  },
+  {
+    "code": "AU",
+    "name": "Australia",
+    "file": "au.webp"
+  },
+  {
+    "code": "AW",
+    "name": "Aruba",
+    "file": "aw.webp"
+  },
+  {
+    "code": "AX",
+    "name": "Åland Islands",
+    "file": "ax.webp"
+  },
+  {
+    "code": "AZ",
+    "name": "Azerbaijan",
+    "file": "az.webp"
+  },
+  {
+    "code": "BA",
+    "name": "Bosnia and Herzegovina",
+    "file": "ba.webp"
+  },
+  {
+    "code": "BB",
+    "name": "Barbados",
+    "file": "bb.webp"
+  },
+  {
+    "code": "BD",
+    "name": "Bangladesh",
+    "file": "bd.webp"
+  },
+  {
+    "code": "BE",
+    "name": "Belgium",
+    "file": "be.webp"
+  },
+  {
+    "code": "BF",
+    "name": "Burkina Faso",
+    "file": "bf.webp"
+  },
+  {
+    "code": "BG",
+    "name": "Bulgaria",
+    "file": "bg.webp"
+  },
+  {
+    "code": "BH",
+    "name": "Bahrain",
+    "file": "bh.webp"
+  },
+  {
+    "code": "BI",
+    "name": "Burundi",
+    "file": "bi.webp"
+  },
+  {
+    "code": "BJ",
+    "name": "Benin",
+    "file": "bj.webp"
+  },
+  {
+    "code": "BL",
+    "name": "Saint Barthélemy",
+    "file": "bl.webp"
+  },
+  {
+    "code": "BM",
+    "name": "Bermuda",
+    "file": "bm.webp"
+  },
+  {
+    "code": "BN",
+    "name": "Brunei Darussalam",
+    "file": "bn.webp"
+  },
+  {
+    "code": "BO",
+    "name": "Bolivia, Plurinational State of",
+    "file": "bo.webp"
+  },
+  {
+    "code": "BQ",
+    "name": "Bonaire, Sint Eustatius and Saba",
+    "file": "bq.webp"
+  },
+  {
+    "code": "BR",
+    "name": "Brazil",
+    "file": "br.webp"
+  },
+  {
+    "code": "BS",
+    "name": "Bahamas",
+    "file": "bs.webp"
+  },
+  {
+    "code": "BT",
+    "name": "Bhutan",
+    "file": "bt.webp"
+  },
+  {
+    "code": "BV",
+    "name": "Bouvet Island",
+    "file": "bv.webp"
+  },
+  {
+    "code": "BW",
+    "name": "Botswana",
+    "file": "bw.webp"
+  },
+  {
+    "code": "BY",
+    "name": "Belarus",
+    "file": "by.webp"
+  },
+  {
+    "code": "BZ",
+    "name": "Belize",
+    "file": "bz.webp"
+  },
+  {
+    "code": "CA",
+    "name": "Canada",
+    "file": "ca.webp"
+  },
+  {
+    "code": "CC",
+    "name": "Cocos (Keeling) Islands",
+    "file": "cc.webp"
+  },
+  {
+    "code": "CD",
+    "name": "Congo, The Democratic Republic of the",
+    "file": "cd.webp"
+  },
+  {
+    "code": "CF",
+    "name": "Central African Republic",
+    "file": "cf.webp"
+  },
+  {
+    "code": "CG",
+    "name": "Congo",
+    "file": "cg.webp"
+  },
+  {
+    "code": "CH",
+    "name": "Switzerland",
+    "file": "ch.webp"
+  },
+  {
+    "code": "CI",
+    "name": "Côte d'Ivoire",
+    "file": "ci.webp"
+  },
+  {
+    "code": "CK",
+    "name": "Cook Islands",
+    "file": "ck.webp"
+  },
+  {
+    "code": "CL",
+    "name": "Chile",
+    "file": "cl.webp"
+  },
+  {
+    "code": "CM",
+    "name": "Cameroon",
+    "file": "cm.webp"
+  },
+  {
+    "code": "CN",
+    "name": "China",
+    "file": "cn.webp"
+  },
+  {
+    "code": "CO",
+    "name": "Colombia",
+    "file": "co.webp"
+  },
+  {
+    "code": "CR",
+    "name": "Costa Rica",
+    "file": "cr.webp"
+  },
+  {
+    "code": "CU",
+    "name": "Cuba",
+    "file": "cu.webp"
+  },
+  {
+    "code": "CV",
+    "name": "Cabo Verde",
+    "file": "cv.webp"
+  },
+  {
+    "code": "CW",
+    "name": "Curaçao",
+    "file": "cw.webp"
+  },
+  {
+    "code": "CX",
+    "name": "Christmas Island",
+    "file": "cx.webp"
+  },
+  {
+    "code": "CY",
+    "name": "Cyprus",
+    "file": "cy.webp"
+  },
+  {
+    "code": "CZ",
+    "name": "Czechia",
+    "file": "cz.webp"
+  },
+  {
+    "code": "DE",
+    "name": "Germany",
+    "file": "de.webp"
+  },
+  {
+    "code": "DJ",
+    "name": "Djibouti",
+    "file": "dj.webp"
+  },
+  {
+    "code": "DK",
+    "name": "Denmark",
+    "file": "dk.webp"
+  },
+  {
+    "code": "DM",
+    "name": "Dominica",
+    "file": "dm.webp"
+  },
+  {
+    "code": "DO",
+    "name": "Dominican Republic",
+    "file": "do.webp"
+  },
+  {
+    "code": "DZ",
+    "name": "Algeria",
+    "file": "dz.webp"
+  },
+  {
+    "code": "EC",
+    "name": "Ecuador",
+    "file": "ec.webp"
+  },
+  {
+    "code": "EE",
+    "name": "Estonia",
+    "file": "ee.webp"
+  },
+  {
+    "code": "EG",
+    "name": "Egypt",
+    "file": "eg.webp"
+  },
+  {
+    "code": "EH",
+    "name": "Western Sahara",
+    "file": "eh.webp"
+  },
+  {
+    "code": "ER",
+    "name": "Eritrea",
+    "file": "er.webp"
+  },
+  {
+    "code": "ES",
+    "name": "Spain",
+    "file": "es.webp"
+  },
+  {
+    "code": "ET",
+    "name": "Ethiopia",
+    "file": "et.webp"
+  },
+  {
+    "code": "FI",
+    "name": "Finland",
+    "file": "fi.webp"
+  },
+  {
+    "code": "FJ",
+    "name": "Fiji",
+    "file": "fj.webp"
+  },
+  {
+    "code": "FK",
+    "name": "Falkland Islands (Malvinas)",
+    "file": "fk.webp"
+  },
+  {
+    "code": "FM",
+    "name": "Micronesia, Federated States of",
+    "file": "fm.webp"
+  },
+  {
+    "code": "FO",
+    "name": "Faroe Islands",
+    "file": "fo.webp"
+  },
+  {
+    "code": "FR",
+    "name": "France",
+    "file": "fr.webp"
+  },
+  {
+    "code": "GA",
+    "name": "Gabon",
+    "file": "ga.webp"
+  },
+  {
+    "code": "GB",
+    "name": "United Kingdom",
+    "file": "gb.webp"
+  },
+  {
+    "code": "GD",
+    "name": "Grenada",
+    "file": "gd.webp"
+  },
+  {
+    "code": "GE",
+    "name": "Georgia",
+    "file": "ge.webp"
+  },
+  {
+    "code": "GF",
+    "name": "French Guiana",
+    "file": "gf.webp"
+  },
+  {
+    "code": "GG",
+    "name": "Guernsey",
+    "file": "gg.webp"
+  },
+  {
+    "code": "GH",
+    "name": "Ghana",
+    "file": "gh.webp"
+  },
+  {
+    "code": "GI",
+    "name": "Gibraltar",
+    "file": "gi.webp"
+  },
+  {
+    "code": "GL",
+    "name": "Greenland",
+    "file": "gl.webp"
+  },
+  {
+    "code": "GM",
+    "name": "Gambia",
+    "file": "gm.webp"
+  },
+  {
+    "code": "GN",
+    "name": "Guinea",
+    "file": "gn.webp"
+  },
+  {
+    "code": "GP",
+    "name": "Guadeloupe",
+    "file": "gp.webp"
+  },
+  {
+    "code": "GQ",
+    "name": "Equatorial Guinea",
+    "file": "gq.webp"
+  },
+  {
+    "code": "GR",
+    "name": "Greece",
+    "file": "gr.webp"
+  },
+  {
+    "code": "GS",
+    "name": "South Georgia and the South Sandwich Islands",
+    "file": "gs.webp"
+  },
+  {
+    "code": "GT",
+    "name": "Guatemala",
+    "file": "gt.webp"
+  },
+  {
+    "code": "GU",
+    "name": "Guam",
+    "file": "gu.webp"
+  },
+  {
+    "code": "GW",
+    "name": "Guinea-Bissau",
+    "file": "gw.webp"
+  },
+  {
+    "code": "GY",
+    "name": "Guyana",
+    "file": "gy.webp"
+  },
+  {
+    "code": "HK",
+    "name": "Hong Kong",
+    "file": "hk.webp"
+  },
+  {
+    "code": "HM",
+    "name": "Heard Island and McDonald Islands",
+    "file": "hm.webp"
+  },
+  {
+    "code": "HN",
+    "name": "Honduras",
+    "file": "hn.webp"
+  },
+  {
+    "code": "HR",
+    "name": "Croatia",
+    "file": "hr.webp"
+  },
+  {
+    "code": "HT",
+    "name": "Haiti",
+    "file": "ht.webp"
+  },
+  {
+    "code": "HU",
+    "name": "Hungary",
+    "file": "hu.webp"
+  },
+  {
+    "code": "ID",
+    "name": "Indonesia",
+    "file": "id.webp"
+  },
+  {
+    "code": "IE",
+    "name": "Ireland",
+    "file": "ie.webp"
+  },
+  {
+    "code": "IL",
+    "name": "Israel",
+    "file": "il.webp"
+  },
+  {
+    "code": "IM",
+    "name": "Isle of Man",
+    "file": "im.webp"
+  },
+  {
+    "code": "IN",
+    "name": "India",
+    "file": "in.webp"
+  },
+  {
+    "code": "IO",
+    "name": "British Indian Ocean Territory",
+    "file": "io.webp"
+  },
+  {
+    "code": "IQ",
+    "name": "Iraq",
+    "file": "iq.webp"
+  },
+  {
+    "code": "IR",
+    "name": "Iran, Islamic Republic of",
+    "file": "ir.webp"
+  },
+  {
+    "code": "IS",
+    "name": "Iceland",
+    "file": "is.webp"
+  },
+  {
+    "code": "IT",
+    "name": "Italy",
+    "file": "it.webp"
+  },
+  {
+    "code": "JE",
+    "name": "Jersey",
+    "file": "je.webp"
+  },
+  {
+    "code": "JM",
+    "name": "Jamaica",
+    "file": "jm.webp"
+  },
+  {
+    "code": "JO",
+    "name": "Jordan",
+    "file": "jo.webp"
+  },
+  {
+    "code": "JP",
+    "name": "Japan",
+    "file": "jp.webp"
+  },
+  {
+    "code": "KE",
+    "name": "Kenya",
+    "file": "ke.webp"
+  },
+  {
+    "code": "KG",
+    "name": "Kyrgyzstan",
+    "file": "kg.webp"
+  },
+  {
+    "code": "KH",
+    "name": "Cambodia",
+    "file": "kh.webp"
+  },
+  {
+    "code": "KI",
+    "name": "Kiribati",
+    "file": "ki.webp"
+  },
+  {
+    "code": "KM",
+    "name": "Comoros",
+    "file": "km.webp"
+  },
+  {
+    "code": "KN",
+    "name": "Saint Kitts and Nevis",
+    "file": "kn.webp"
+  },
+  {
+    "code": "KP",
+    "name": "Korea, Democratic People's Republic of",
+    "file": "kp.webp"
+  },
+  {
+    "code": "KR",
+    "name": "Korea, Republic of",
+    "file": "kr.webp"
+  },
+  {
+    "code": "KW",
+    "name": "Kuwait",
+    "file": "kw.webp"
+  },
+  {
+    "code": "KY",
+    "name": "Cayman Islands",
+    "file": "ky.webp"
+  },
+  {
+    "code": "KZ",
+    "name": "Kazakhstan",
+    "file": "kz.webp"
+  },
+  {
+    "code": "LA",
+    "name": "Lao People's Democratic Republic",
+    "file": "la.webp"
+  },
+  {
+    "code": "LB",
+    "name": "Lebanon",
+    "file": "lb.webp"
+  },
+  {
+    "code": "LC",
+    "name": "Saint Lucia",
+    "file": "lc.webp"
+  },
+  {
+    "code": "LI",
+    "name": "Liechtenstein",
+    "file": "li.webp"
+  },
+  {
+    "code": "LK",
+    "name": "Sri Lanka",
+    "file": "lk.webp"
+  },
+  {
+    "code": "LR",
+    "name": "Liberia",
+    "file": "lr.webp"
+  },
+  {
+    "code": "LS",
+    "name": "Lesotho",
+    "file": "ls.webp"
+  },
+  {
+    "code": "LT",
+    "name": "Lithuania",
+    "file": "lt.webp"
+  },
+  {
+    "code": "LU",
+    "name": "Luxembourg",
+    "file": "lu.webp"
+  },
+  {
+    "code": "LV",
+    "name": "Latvia",
+    "file": "lv.webp"
+  },
+  {
+    "code": "LY",
+    "name": "Libya",
+    "file": "ly.webp"
+  },
+  {
+    "code": "MA",
+    "name": "Morocco",
+    "file": "ma.webp"
+  },
+  {
+    "code": "MC",
+    "name": "Monaco",
+    "file": "mc.webp"
+  },
+  {
+    "code": "MD",
+    "name": "Moldova, Republic of",
+    "file": "md.webp"
+  },
+  {
+    "code": "ME",
+    "name": "Montenegro",
+    "file": "me.webp"
+  },
+  {
+    "code": "MF",
+    "name": "Saint Martin (French part)",
+    "file": "mf.webp"
+  },
+  {
+    "code": "MG",
+    "name": "Madagascar",
+    "file": "mg.webp"
+  },
+  {
+    "code": "MH",
+    "name": "Marshall Islands",
+    "file": "mh.webp"
+  },
+  {
+    "code": "MK",
+    "name": "North Macedonia",
+    "file": "mk.webp"
+  },
+  {
+    "code": "ML",
+    "name": "Mali",
+    "file": "ml.webp"
+  },
+  {
+    "code": "MM",
+    "name": "Myanmar",
+    "file": "mm.webp"
+  },
+  {
+    "code": "MN",
+    "name": "Mongolia",
+    "file": "mn.webp"
+  },
+  {
+    "code": "MO",
+    "name": "Macao",
+    "file": "mo.webp"
+  },
+  {
+    "code": "MP",
+    "name": "Northern Mariana Islands",
+    "file": "mp.webp"
+  },
+  {
+    "code": "MQ",
+    "name": "Martinique",
+    "file": "mq.webp"
+  },
+  {
+    "code": "MR",
+    "name": "Mauritania",
+    "file": "mr.webp"
+  },
+  {
+    "code": "MS",
+    "name": "Montserrat",
+    "file": "ms.webp"
+  },
+  {
+    "code": "MT",
+    "name": "Malta",
+    "file": "mt.webp"
+  },
+  {
+    "code": "MU",
+    "name": "Mauritius",
+    "file": "mu.webp"
+  },
+  {
+    "code": "MV",
+    "name": "Maldives",
+    "file": "mv.webp"
+  },
+  {
+    "code": "MW",
+    "name": "Malawi",
+    "file": "mw.webp"
+  },
+  {
+    "code": "MX",
+    "name": "Mexico",
+    "file": "mx.webp"
+  },
+  {
+    "code": "MY",
+    "name": "Malaysia",
+    "file": "my.webp"
+  },
+  {
+    "code": "MZ",
+    "name": "Mozambique",
+    "file": "mz.webp"
+  },
+  {
+    "code": "NA",
+    "name": "Namibia",
+    "file": "na.webp"
+  },
+  {
+    "code": "NC",
+    "name": "New Caledonia",
+    "file": "nc.webp"
+  },
+  {
+    "code": "NE",
+    "name": "Niger",
+    "file": "ne.webp"
+  },
+  {
+    "code": "NF",
+    "name": "Norfolk Island",
+    "file": "nf.webp"
+  },
+  {
+    "code": "NG",
+    "name": "Nigeria",
+    "file": "ng.webp"
+  },
+  {
+    "code": "NI",
+    "name": "Nicaragua",
+    "file": "ni.webp"
+  },
+  {
+    "code": "NL",
+    "name": "Netherlands",
+    "file": "nl.webp"
+  },
+  {
+    "code": "NO",
+    "name": "Norway",
+    "file": "no.webp"
+  },
+  {
+    "code": "NP",
+    "name": "Nepal",
+    "file": "np.webp"
+  },
+  {
+    "code": "NR",
+    "name": "Nauru",
+    "file": "nr.webp"
+  },
+  {
+    "code": "NU",
+    "name": "Niue",
+    "file": "nu.webp"
+  },
+  {
+    "code": "NZ",
+    "name": "New Zealand",
+    "file": "nz.webp"
+  },
+  {
+    "code": "OM",
+    "name": "Oman",
+    "file": "om.webp"
+  },
+  {
+    "code": "PA",
+    "name": "Panama",
+    "file": "pa.webp"
+  },
+  {
+    "code": "PE",
+    "name": "Peru",
+    "file": "pe.webp"
+  },
+  {
+    "code": "PF",
+    "name": "French Polynesia",
+    "file": "pf.webp"
+  },
+  {
+    "code": "PG",
+    "name": "Papua New Guinea",
+    "file": "pg.webp"
+  },
+  {
+    "code": "PH",
+    "name": "Philippines",
+    "file": "ph.webp"
+  },
+  {
+    "code": "PK",
+    "name": "Pakistan",
+    "file": "pk.webp"
+  },
+  {
+    "code": "PL",
+    "name": "Poland",
+    "file": "pl.webp"
+  },
+  {
+    "code": "PM",
+    "name": "Saint Pierre and Miquelon",
+    "file": "pm.webp"
+  },
+  {
+    "code": "PN",
+    "name": "Pitcairn",
+    "file": "pn.webp"
+  },
+  {
+    "code": "PR",
+    "name": "Puerto Rico",
+    "file": "pr.webp"
+  },
+  {
+    "code": "PS",
+    "name": "Palestine, State of",
+    "file": "ps.webp"
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "file": "pt.webp"
+  },
+  {
+    "code": "PW",
+    "name": "Palau",
+    "file": "pw.webp"
+  },
+  {
+    "code": "PY",
+    "name": "Paraguay",
+    "file": "py.webp"
+  },
+  {
+    "code": "QA",
+    "name": "Qatar",
+    "file": "qa.webp"
+  },
+  {
+    "code": "RE",
+    "name": "Réunion",
+    "file": "re.webp"
+  },
+  {
+    "code": "RO",
+    "name": "Romania",
+    "file": "ro.webp"
+  },
+  {
+    "code": "RS",
+    "name": "Serbia",
+    "file": "rs.webp"
+  },
+  {
+    "code": "RU",
+    "name": "Russian Federation",
+    "file": "ru.webp"
+  },
+  {
+    "code": "RW",
+    "name": "Rwanda",
+    "file": "rw.webp"
+  },
+  {
+    "code": "SA",
+    "name": "Saudi Arabia",
+    "file": "sa.webp"
+  },
+  {
+    "code": "SB",
+    "name": "Solomon Islands",
+    "file": "sb.webp"
+  },
+  {
+    "code": "SC",
+    "name": "Seychelles",
+    "file": "sc.webp"
+  },
+  {
+    "code": "SD",
+    "name": "Sudan",
+    "file": "sd.webp"
+  },
+  {
+    "code": "SE",
+    "name": "Sweden",
+    "file": "se.webp"
+  },
+  {
+    "code": "SG",
+    "name": "Singapore",
+    "file": "sg.webp"
+  },
+  {
+    "code": "SH",
+    "name": "Saint Helena, Ascension and Tristan da Cunha",
+    "file": "sh.webp"
+  },
+  {
+    "code": "SI",
+    "name": "Slovenia",
+    "file": "si.webp"
+  },
+  {
+    "code": "SJ",
+    "name": "Svalbard and Jan Mayen",
+    "file": "sj.webp"
+  },
+  {
+    "code": "SK",
+    "name": "Slovakia",
+    "file": "sk.webp"
+  },
+  {
+    "code": "SL",
+    "name": "Sierra Leone",
+    "file": "sl.webp"
+  },
+  {
+    "code": "SM",
+    "name": "San Marino",
+    "file": "sm.webp"
+  },
+  {
+    "code": "SN",
+    "name": "Senegal",
+    "file": "sn.webp"
+  },
+  {
+    "code": "SO",
+    "name": "Somalia",
+    "file": "so.webp"
+  },
+  {
+    "code": "SR",
+    "name": "Suriname",
+    "file": "sr.webp"
+  },
+  {
+    "code": "SS",
+    "name": "South Sudan",
+    "file": "ss.webp"
+  },
+  {
+    "code": "ST",
+    "name": "Sao Tome and Principe",
+    "file": "st.webp"
+  },
+  {
+    "code": "SV",
+    "name": "El Salvador",
+    "file": "sv.webp"
+  },
+  {
+    "code": "SX",
+    "name": "Sint Maarten (Dutch part)",
+    "file": "sx.webp"
+  },
+  {
+    "code": "SY",
+    "name": "Syrian Arab Republic",
+    "file": "sy.webp"
+  },
+  {
+    "code": "SZ",
+    "name": "Eswatini",
+    "file": "sz.webp"
+  },
+  {
+    "code": "TC",
+    "name": "Turks and Caicos Islands",
+    "file": "tc.webp"
+  },
+  {
+    "code": "TD",
+    "name": "Chad",
+    "file": "td.webp"
+  },
+  {
+    "code": "TF",
+    "name": "French Southern Territories",
+    "file": "tf.webp"
+  },
+  {
+    "code": "TG",
+    "name": "Togo",
+    "file": "tg.webp"
+  },
+  {
+    "code": "TH",
+    "name": "Thailand",
+    "file": "th.webp"
+  },
+  {
+    "code": "TJ",
+    "name": "Tajikistan",
+    "file": "tj.webp"
+  },
+  {
+    "code": "TK",
+    "name": "Tokelau",
+    "file": "tk.webp"
+  },
+  {
+    "code": "TL",
+    "name": "Timor-Leste",
+    "file": "tl.webp"
+  },
+  {
+    "code": "TM",
+    "name": "Turkmenistan",
+    "file": "tm.webp"
+  },
+  {
+    "code": "TN",
+    "name": "Tunisia",
+    "file": "tn.webp"
+  },
+  {
+    "code": "TO",
+    "name": "Tonga",
+    "file": "to.webp"
+  },
+  {
+    "code": "TR",
+    "name": "Türkiye",
+    "file": "tr.webp"
+  },
+  {
+    "code": "TT",
+    "name": "Trinidad and Tobago",
+    "file": "tt.webp"
+  },
+  {
+    "code": "TV",
+    "name": "Tuvalu",
+    "file": "tv.webp"
+  },
+  {
+    "code": "TW",
+    "name": "Taiwan, Province of China",
+    "file": "tw.webp"
+  },
+  {
+    "code": "TZ",
+    "name": "Tanzania, United Republic of",
+    "file": "tz.webp"
+  },
+  {
+    "code": "UA",
+    "name": "Ukraine",
+    "file": "ua.webp"
+  },
+  {
+    "code": "UG",
+    "name": "Uganda",
+    "file": "ug.webp"
+  },
+  {
+    "code": "UM",
+    "name": "United States Minor Outlying Islands",
+    "file": "um.webp"
+  },
+  {
+    "code": "US",
+    "name": "United States",
+    "file": "us.webp"
+  },
+  {
+    "code": "UY",
+    "name": "Uruguay",
+    "file": "uy.webp"
+  },
+  {
+    "code": "UZ",
+    "name": "Uzbekistan",
+    "file": "uz.webp"
+  },
+  {
+    "code": "VA",
+    "name": "Holy See (Vatican City State)",
+    "file": "va.webp"
+  },
+  {
+    "code": "VC",
+    "name": "Saint Vincent and the Grenadines",
+    "file": "vc.webp"
+  },
+  {
+    "code": "VE",
+    "name": "Venezuela, Bolivarian Republic of",
+    "file": "ve.webp"
+  },
+  {
+    "code": "VG",
+    "name": "Virgin Islands, British",
+    "file": "vg.webp"
+  },
+  {
+    "code": "VI",
+    "name": "Virgin Islands, U.S.",
+    "file": "vi.webp"
+  },
+  {
+    "code": "VN",
+    "name": "Viet Nam",
+    "file": "vn.webp"
+  },
+  {
+    "code": "VU",
+    "name": "Vanuatu",
+    "file": "vu.webp"
+  },
+  {
+    "code": "WF",
+    "name": "Wallis and Futuna",
+    "file": "wf.webp"
+  },
+  {
+    "code": "WS",
+    "name": "Samoa",
+    "file": "ws.webp"
+  },
+  {
+    "code": "YE",
+    "name": "Yemen",
+    "file": "ye.webp"
+  },
+  {
+    "code": "YT",
+    "name": "Mayotte",
+    "file": "yt.webp"
+  },
+  {
+    "code": "ZA",
+    "name": "South Africa",
+    "file": "za.webp"
+  },
+  {
+    "code": "ZM",
+    "name": "Zambia",
+    "file": "zm.webp"
+  },
+  {
+    "code": "ZW",
+    "name": "Zimbabwe",
+    "file": "zw.webp"
+  }
+]

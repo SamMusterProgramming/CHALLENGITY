@@ -4,18 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useGlobalContext } from '../context/GlobalProvider';
 
-import ProfileHeader from '../components/viewArenas/header/profileHeader';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import ProfileTabs from '../components/profile/custom/profileTabs';
-import DisplayViewArena from '../components/viewArenas/displayArena/displayViewArena';
-import Friend from '../components/profile/friends/Friend';
-import { countries } from '../utilities/TypeData';
-import { icons } from '../constants';
-
 import LoadingModal from '../components/modal/loadingModal';
-import StageCaroussel from '../components/profile/stage/stageCaroussel';
+
 import { getUserById, getuserFollowers, getuserFollowings, getUserFriends } from '../apiCalls/user';
-import { getArenaByProfile, toggleFollowerArena, toggleStarArena } from '../apiCalls/arenas';
+import { getArenaByProfile } from '../apiCalls/arenas';
 import { getUserTalent } from '../apiCalls/talents';
 import ProfileTopBar from '../components/identityProfile/components/hero/profileTopBar';
 import ProfileHero from '../components/identityProfile/components/hero/profileHero';

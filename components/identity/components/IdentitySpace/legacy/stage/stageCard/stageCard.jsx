@@ -180,6 +180,9 @@ const contestantToDisplay2 = filteredContestants.length > 0 ? participation.stat
       }
       style={{
         width ,
+        borderRadius : scale(18),
+        borderWidth: 1,
+        borderColor: "rgba(232,185,90,0.28)",
       }}
       className="self-center  rounded -[5px] bg -[#202125]  sha dow-black/25" >
 
@@ -188,8 +191,9 @@ const contestantToDisplay2 = filteredContestants.length > 0 ? participation.stat
         height :getArenaPerformanceThumbnailHeight() - scale(30),
         gap: spacing(6),
         paddingBottom: spacing(6),
+        borderRadius : scale(18),
       }}
-       className=" p- 1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary [#252424] justify-center flex -1 flex-row  ">
+       className=" p- 1 round ed-t-xl bg-black bor der-l-2 bor der-r-2 bor der-t-2 bor der-primary [#252424] justify-center flex -1 flex-row  ">
 
           <View
                   className="flex-row flex-1"
@@ -201,9 +205,10 @@ const contestantToDisplay2 = filteredContestants.length > 0 ? participation.stat
                         source={{ uri:  talentAvatar[stage.talentType.toLowerCase()]?.publicUrl}}
                         resizeMode="cover"
                         style={{
-                          height : "100%"
+                          height : "100%",
+                          borderRadius : scale(18),
                         }}
-                        className="h- full w-full  rounded-xl"
+                        className="h- full w-full  "
                         />  
 
                     {participation.status && (
@@ -264,8 +269,8 @@ const contestantToDisplay2 = filteredContestants.length > 0 ? participation.stat
                              speed={30}
                              gap={25}
                              containerClassName="w-full justify-center"
-                             textClassName= {`text-${participation.status == "ON STAGE"? "green-200"
-                                                   :participation.status == "IN QUEUE"?"blue-200" :"red-400"} text-xs font-bold`}
+                             textClassName= {`text- textClassName= ${`text-${participation.status == "ON STAGE"? "gray-100"
+                                                   :participation.status == "IN QUEUE"?"gray-100" :"ray-100"} text-xs font-bold`} text-xs font-bold`}
                              containerStyle={{
                                height: scale(25),
                                justifyContent: "center",
@@ -302,7 +307,7 @@ const contestantToDisplay2 = filteredContestants.length > 0 ? participation.stat
        {/* footer */}
 
       <View
-          className="flex-col  rounded-b-xl border-x-2 border-b-2 border-primary [#252424]  items-start justify-start w-full"
+          className="flex-col  round ed-b-xl bor der-x-2 bor der-b-2 bor der-primary [#252424]  items-start justify-start w-full"
           style={{
               height : scale(175),
               paddingHorizontal : spacing(16)

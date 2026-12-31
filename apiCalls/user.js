@@ -323,14 +323,32 @@ export const acceptFriendRequest = async(senderId ,receiverId, setFriends , setF
 
 
 
-   export const getuserJournal = async(user_id )=>{
+   export const getuserJournal = async (user_id, cursor = null) => {
     try {
-     const res =  await api.get(`/users/journal/${user_id}`)
-    //   .then(res =>  
-    //     setData(res.data) 
-    //  )
-    return res.data
+      const res = await api.get(`/users/journal/${user_id}`, {
+        params: cursor ? { cursor } : {},
+      });
+  
+      return res.data;
     } catch (error) {
-      console.log(error)
+      console.log("getuserJournal error:", error);
+      throw error;
     }
-  }
+  };
+
+  export const getJournalPerformances = async (userId) => {
+    try {
+      const response = await api.get(
+        `users/friends-journal/${userId}/performances`
+      );
+  
+      return response.data;
+    } catch (error) {
+      console.log(
+        "getJournalPerformances error:",
+        error.response?.data || error.message
+      );
+  
+      throw error;
+    }
+  };

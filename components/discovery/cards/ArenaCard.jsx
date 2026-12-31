@@ -224,6 +224,9 @@ const ArenaCard = ({
       }
       style={{
         width,
+        borderRadius: scale(18),
+        borderWidth: 1,
+        borderColor: "rgba(232,185,90,0.28)",
       }}
       className="self-center  "
     >
@@ -236,9 +239,9 @@ const ArenaCard = ({
         height : getArenaPerformanceThumbnailHeight() - scale(16),
         gap: spacing(6),
         paddingBottom: spacing(6),
-
+        borderRadius: scale(18),
       }}
-      className=" p- 1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary justify-center    flex-row ">
+      className=" p- 1 round ed-t-xl bg-black bor der-l-2 bo rder-r-2 bord er-t-2 bor der-primary justify-center    flex-row ">
 
             <View
                   className="flex-row flex-1"
@@ -251,7 +254,8 @@ const ArenaCard = ({
                         source={{ uri:  talentAvatar[entry.talentType.toLowerCase()]?.publicUrl}}
                         resizeMode="cover"
                         style={{
-                          height : "100%"
+                          height : "100%",
+                          borderRadius: scale(18),
                         }}
                         className="h- full w-full  rounded-xl"
                         />  
@@ -279,7 +283,7 @@ const ArenaCard = ({
 
 
        <View
-          className="flex-col rounded-b-xl border-x-2 border-b-2 border-primary  items-start justify-start w-full"
+          className="flex-col round ed-b-xl bor der-x-2 bo rder-b-2 bor der-primary  items-start justify-start w-full"
           style={{
               height : scale(145),
               paddingHorizontal : spacing(24)

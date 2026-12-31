@@ -34,6 +34,8 @@ import {
   */
   
   let workerRunning = false;
+
+  const MAX_UPLOAD_ATTEMPTS = 3;
   
   /*
   |--------------------------------------------------------------------------
@@ -203,7 +205,7 @@ import {
               result,
             });
   
-            break;
+            continue;
           }
   
           /*
@@ -334,32 +336,56 @@ import {
 
 
   export const processUploadJob = async (jobId) => {
-    const job = await getUploadJob(jobId);
+    let job = await getUploadJob(jobId);
   
     if (!job) {
       console.log(`ℹ️ Upload job ${jobId} no longer exists`);
       return null;
     }
   
-    if (job.status === UPLOAD_STATUS.CANCELLED) {
+    if (
+      job.status === UPLOAD_STATUS.CANCELLED ||
+      job.status === UPLOAD_STATUS.COMPLETED
+    ) {
+      return null;
+    }
+  
+    // Never start a job that has already exhausted its attempts.
+    if ((job.attempts || 0) >= MAX_UPLOAD_ATTEMPTS) {
+      const failedJob = await updateUploadJob(jobId, {
+        status: UPLOAD_STATUS.FAILED,
+        error: job.error || "Maximum upload attempts reached.",
+      });
+  
       notifyWorker({
-        event: "job_cancelled",
-        job,
+        event: "job_failed",
+        job: failedJob,
+        error: failedJob?.error,
       });
   
       return null;
     }
   
+    // Count every processing attempt centrally, for every upload type.
+    const attemptNumber = (job.attempts || 0) + 1;
+  
+    job = await updateUploadJob(jobId, {
+      attempts: attemptNumber,
+      error: null,
+    });
+  
+    console.log(
+      `🔄 Upload attempt ${attemptNumber}/${MAX_UPLOAD_ATTEMPTS}: ${jobId}`
+    );
+  
     try {
       let result = null;
   
-      // Preserve the existing handlers for all existing upload types.
       switch (job.type) {
-        
         case UPLOAD_TYPE.PERFORMANCE:
           result = await processPerformanceUpload(jobId);
           break;
-
+  
         case UPLOAD_TYPE.STAGE_PERFORMANCE:
           result = await processStagePerformanceUpload(jobId);
           break;
@@ -380,20 +406,20 @@ import {
           throw new Error(`Unsupported upload type: ${job.type}`);
       }
   
-      const finalJob = await getUploadJob(jobId);
+      let finalJob = await getUploadJob(jobId);
   
-      // Only announce success when the persisted job is actually completed.
-      if (
-        finalJob &&
-        finalJob.status === UPLOAD_STATUS.COMPLETED
-      ) {
+      if (!finalJob) {
+        return result;
+      }
+  
+      // Successful upload.
+      if (finalJob.status === UPLOAD_STATUS.COMPLETED) {
         notifyWorker({
           event: "job_completed",
           job: finalJob,
           result: result ?? finalJob.result ?? null,
         });
   
-        // Keep existing Profile/Cover cleanup behavior.
         if (
           finalJob.type === UPLOAD_TYPE.PROFILE ||
           finalJob.type === UPLOAD_TYPE.COVER
@@ -405,36 +431,27 @@ import {
           );
         }
   
-        // Performance and Arena jobs remain stored for consumption.
         return result;
       }
   
-      if (
-        finalJob?.status === UPLOAD_STATUS.PENDING
-      ) {
-        notifyWorker({
-          event: "job_waiting_for_recovery",
-          job: finalJob,
-          result,
-        });
+      // A handler may mark a job FAILED without throwing.
+      // Retry it until the shared attempt limit is reached.
+      if (finalJob.status === UPLOAD_STATUS.FAILED) {
+        if (attemptNumber < MAX_UPLOAD_ATTEMPTS) {
+          finalJob = await updateUploadJob(jobId, {
+            status: UPLOAD_STATUS.PENDING,
+            error: finalJob.error || "Upload failed.",
+          });
   
-        return result;
-      }
+          notifyWorker({
+            event: "job_waiting_for_recovery",
+            job: finalJob,
+            result,
+          });
   
-      if (
-        finalJob?.status === UPLOAD_STATUS.CANCELLED
-      ) {
-        notifyWorker({
-          event: "job_cancelled",
-          job: finalJob,
-        });
+          return result;
+        }
   
-        return result;
-      }
-  
-      if (
-        finalJob?.status === UPLOAD_STATUS.FAILED
-      ) {
         notifyWorker({
           event: "job_failed",
           job: finalJob,
@@ -444,16 +461,26 @@ import {
         return result;
       }
   
-      // Do not label an unexpected status as completed.
-      console.warn(
-        `⚠️ Job ${jobId} returned without completing.`,
-        {
-          type: finalJob?.type,
-          status: finalJob?.status,
-          error: finalJob?.error,
-        }
-      );
+      if (finalJob.status === UPLOAD_STATUS.CANCELLED) {
+        notifyWorker({
+          event: "job_cancelled",
+          job: finalJob,
+        });
   
+        return result;
+      }
+  
+      if (finalJob.status === UPLOAD_STATUS.PENDING) {
+        notifyWorker({
+          event: "job_waiting_for_recovery",
+          job: finalJob,
+          result,
+        });
+  
+        return result;
+      }
+  
+      // Preserve unexpected intermediate states for safe recovery.
       notifyWorker({
         event: "job_waiting",
         job: finalJob,
@@ -461,36 +488,60 @@ import {
       });
   
       return result;
+  
     } catch (error) {
       console.error(`❌ Upload job ${jobId} failed:`, error);
   
       const currentJob = await getUploadJob(jobId);
   
-      // The handler may deliberately leave retryable jobs PENDING.
-      // Do not overwrite that decision.
-      if (
-        currentJob &&
-        currentJob.status !== UPLOAD_STATUS.PENDING &&
-        currentJob.status !== UPLOAD_STATUS.FAILED &&
-        currentJob.status !== UPLOAD_STATUS.CANCELLED &&
-        currentJob.status !== UPLOAD_STATUS.COMPLETED
-      ) {
-        await updateUploadJob(jobId, {
-          status: UPLOAD_STATUS.FAILED,
-          error: error?.message || "Upload failed",
-        });
+      if (!currentJob) {
+        return null;
       }
   
-      const finalJob = await getUploadJob(jobId);
+      // Never overwrite a completed or cancelled job.
+      if (
+        currentJob.status === UPLOAD_STATUS.COMPLETED ||
+        currentJob.status === UPLOAD_STATUS.CANCELLED
+      ) {
+        return null;
+      }
+  
+      const errorMessage =
+        error?.message || "Upload failed.";
+  
+      // Final attempt: permanently fail this job.
+      if (attemptNumber >= MAX_UPLOAD_ATTEMPTS) {
+        const failedJob = await updateUploadJob(jobId, {
+          status: UPLOAD_STATUS.FAILED,
+          error: errorMessage,
+        });
+  
+        console.error(
+          `❌ Upload permanently failed after ${MAX_UPLOAD_ATTEMPTS} attempts: ${jobId}`
+        );
+  
+        notifyWorker({
+          event: "job_failed",
+          job: failedJob,
+          error,
+        });
+  
+        return null;
+      }
+  
+      // Keep it recoverable until the final attempt.
+      const pendingJob = await updateUploadJob(jobId, {
+        status: UPLOAD_STATUS.PENDING,
+        error: errorMessage,
+      });
+  
+      console.warn(
+        `⏳ Upload attempt ${attemptNumber}/${MAX_UPLOAD_ATTEMPTS} failed. Job will be retried: ${jobId}`
+      );
   
       notifyWorker({
-        event:
-          finalJob?.status === UPLOAD_STATUS.PENDING
-            ? "job_waiting_for_recovery"
-            : finalJob?.status === UPLOAD_STATUS.CANCELLED
-              ? "job_cancelled"
-              : "job_failed",
-        job: finalJob,
+        event: "job_waiting_for_recovery",
+        job: pendingJob,
         error,
       });
   

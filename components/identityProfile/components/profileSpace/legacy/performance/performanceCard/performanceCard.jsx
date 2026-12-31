@@ -55,7 +55,8 @@ const ANIMATION_CONFIG = {
 export default function PerformanceCard({
   performance,
   performances,
-  width
+  width,
+  onPress
 }) {
 
   const {
@@ -127,6 +128,10 @@ export default function PerformanceCard({
       });
   }
 
+  const openPerformance = () => {
+    onPress?.(performance);
+  };
+
 
   return (
     <View
@@ -151,8 +156,7 @@ export default function PerformanceCard({
             
               }}   >
                   <Pressable
-                    onPress={() => 
-                        playperformance(performance)
+                    onPress={openPerformance 
                     }
                     android_ripple={{
                       color: "rgba(232,185,90,0.12)",

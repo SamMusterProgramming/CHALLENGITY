@@ -78,16 +78,6 @@ export default function Arenas({
     setSelectedArena(data.selectedArena);
   };
 
-  const handleAction = () => {
-    switch (activeArenaTab) {
-      case "myArenas":
-        setOpenModal(true);
-        break;
-
-      default:
-        break;
-    }
-  };
 
   const arenas = useMemo(() => {
     const source = data
@@ -98,25 +88,6 @@ export default function Arenas({
     activeArenaTab,
     arenas,
   ]);
-
-  const arenaSectionTitle = title
-    // activeArenaTab === "myArenas"
-    //   ? "My Arenas"
-    //   : activeArenaTab === "myFollowings"
-    //   ? "My Followings"
-    //   : "My Friends";
-
-  const handleArenaTabChange = (tab) => {
-    setActiveArenaTab(tab);
-    setActiveArenaIndex(0);
-
-    requestAnimationFrame(() => {
-      arenaListRef.current?.scrollToOffset({
-        offset: 0,
-        animated: false,
-      });
-    });
-  };
 
   const handleArenaSwipe = (event) => {
     if (containerWidth <= 0) return;
@@ -137,24 +108,6 @@ export default function Arenas({
    * --------------------------------------------------------------------------
    */
 
-  const goToArenaPage = (direction) => {
-    const nextPage =
-      activeArenaIndex + direction;
-
-    if (
-      nextPage < 0 ||
-      nextPage >= arenas.length
-    ) {
-      return;
-    }
-
-    arenaListRef.current?.scrollToOffset({
-      offset: nextPage * containerWidth,
-      animated: true,
-    });
-
-    setActiveArenaIndex(nextPage);
-  };
 
   const totalArenaPages = data.length;
 

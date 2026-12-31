@@ -15,7 +15,7 @@ import {
 import { useLoading } from '../context/loadingContext';
 import * as Notifications from 'expo-notifications';
 import { registerForPushNotificationsAsync } from '../utilities/registerForPushNotifications';
-import { initializeUploadStorage, recoverUploadQueue } from '../services/uploads';
+import { getAllJobs, initializeUploadStorage, recoverUploadQueue } from '../services/uploads';
 
 
 import ItriUpload from "itri-upload";
@@ -91,11 +91,13 @@ useEffect(() => {
 
 
 useEffect(() => {
+  let mounted = true;
   const initializeApp = async () => {
     try {
       await initializeUploadStorage();
+      if (!mounted) return;
       await recoverUploadQueue();
-      // your existing initialization code...
+      // Your existing initialization code...
     } catch (error) {
       console.error(
         "❌ Failed to initialize upload storage:",
@@ -103,8 +105,10 @@ useEffect(() => {
       );
     }
   };
-
   initializeApp();
+  return () => {
+    mounted = false;
+  };
 }, []);
 
 

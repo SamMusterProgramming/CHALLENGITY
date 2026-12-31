@@ -46,7 +46,7 @@ export const getArenaByUser = async (user_id ,  setArenas  ) => {
       }
     };
 
-export const getArenaById = async (user_id ,arena_id ) => {
+export const getArenaById = async (user_id , arena_id ) => {
       try {
            const response = await api.get(
           `/arenas/arena?userId=${user_id}&arenaId=${arena_id}`);
@@ -69,17 +69,59 @@ export const getArenaByProfile = async (profile_id ,body, setSelectedArena , set
       }
     };
 
-export const getLocalArenas = async (arena_id , body , setArenas ) => {
-      try {
-           const response = await api.get(
-          `/arenas/local/arena/${arena_id}`,body);
-          //  if(response.data.length) setSelectedArena(response.data[0])
-           setArenas(response.data);
-      } catch (error) {
-        console.error("creating arena error:", error.response?.data);
-        throw error;
-      }
+// export const getLocalArenas = async (arena_id , body , setArenas ) => {
+//       try {
+//            const response = await api.get(
+//           `/arenas/local/arena/${arena_id}`,body);
+//           //  if(response.data.length) setSelectedArena(response.data[0])
+//            setArenas(response.data);
+//       } catch (error) {
+//         console.error("creating arena error:", error.response?.data);
+//         throw error;
+//       }
+//     };
+
+
+export const getLocalArenas = async (
+  countryCode,
+  {
+    userId,
+    cursor = null,
+    limit = 10,
+    talentType = null,
+  } = {}
+) => {
+  const response = await api.get(
+    `/arenas/local/arena/${countryCode}`,
+    {
+      params: {
+        userId,
+        cursor,
+        limit,
+        talentType,
+      },
+    }
+  );
+
+  const data = response.data;
+
+  if (Array.isArray(data)) {
+    return {
+      arenas: data,
+      hasMore: false,
+      nextCursor: null,
     };
+  }
+
+  return {
+    arenas: data?.arenas || [],
+    hasMore: Boolean(data?.hasMore),
+    nextCursor: data?.nextCursor || null,
+  };
+};
+
+
+
 
 export const getUserSpotlights = async (userId , setSpotlights ) => {
       try {
@@ -297,6 +339,77 @@ export const getLocalSpotlightPerformances = async (page = 1 , countryCode ="US"
         throw error;
      }
     };
+
+  // export const getFilteredLocalSpotlights = async (
+  //     countryCode = "US",
+  //     talentType
+  // ) => {
+  //     try {
+  //         return await api.get(
+  //             `/arenas/local/filteredSpotlightPerformances?countryCode=${countryCode}&talentType=${encodeURIComponent(talentType)}`
+  //         );
+  //     } catch (error) {
+  //         console.log(
+  //             "Filtered spotlight performances error:",
+  //             error.response?.data || error.message
+  //         );
+  //         throw error;
+  //     }
+  // };
+
+  export const getFilteredGlobalSpotlights = async (
+    countryCode = "US",
+    talentType,
+    page = 1
+  ) => {
+    try {
+      return await api.get(
+        `/arenas/global/filteredSpotlightPerformances?countryCode=${countryCode}&talentType=${encodeURIComponent(talentType)}&page=${page}`
+      );
+    } catch (error) {
+      console.log(
+        "Filtered Global Spotlight Error:",
+        error.response?.data || error.message
+      );
+      throw error;
+    }
+  };
+
+  export const getFilteredRegionalSpotlights = async (
+    countryCode = "US",
+    talentType,
+    page = 1
+  ) => {
+    try {
+      return await api.get(
+        `/arenas/regional/filteredSpotlightPerformances?countryCode=${countryCode}&talentType=${encodeURIComponent(talentType)}&page=${page}`
+      );
+    } catch (error) {
+      console.log(
+        "Filtered Regional Spotlight Error:",
+        error.response?.data || error.message
+      );
+      throw error;
+    }
+  };
+
+  export const getFilteredLocalSpotlights = async (
+    countryCode = "US",
+    talentType,
+    page = 1
+  ) => {
+    try {
+      return await api.get(
+        `/arenas/local/filteredSpotlightPerformances?countryCode=${countryCode}&talentType=${encodeURIComponent(talentType)}&page=${page}`
+      );
+    } catch (error) {
+      console.log(
+        "Filtered Local Spotlight Error:",
+        error.response?.data || error.message
+      );
+      throw error;
+    }
+  };
 
 export const getFollowedArenas = async (userId, page = 1 , setArenas) => {
       try {

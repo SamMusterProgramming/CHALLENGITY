@@ -14,14 +14,12 @@ import {
   useGlobalContext,
 } from "../../../../../../../context/GlobalProvider";
 
-import ArenaPortalIcon
-  from "../../../../../../svgIcons/ArenaPortalIcon";
+
 
 import CountryFlag
   from "../../../../../../common/CountryFlag";
 
-import TalentIcon
-  from "../../../../../../custom/TalentIcon";
+
 import { router } from "expo-router";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import RisingStarIcon from "../../../../../../svgIcons/RisingStarIcon";
@@ -56,7 +54,8 @@ const ANIMATION_CONFIG = {
 export default function PerformanceCard({
   performance,
   performances,
-  width
+  width,
+  onPress,
 }) {
 
   const {
@@ -128,6 +127,10 @@ export default function PerformanceCard({
       });
   }
 
+  const openPerformance = () => {
+    onPress?.(performance);
+  };
+
 
   return (
     <View
@@ -152,9 +155,7 @@ export default function PerformanceCard({
             
               }}   >
                   <Pressable
-                    onPress={() => 
-                        playperformance(performance)
-                    }
+                    onPress={openPerformance}
                     android_ripple={{
                       color: "rgba(232,185,90,0.12)",
                     }}

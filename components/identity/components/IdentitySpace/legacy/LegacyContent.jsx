@@ -111,11 +111,9 @@ export default function LegacyContent() {
           width,
         }}
         className="justify-center  items-center"   >
-            
-          <Performances data = {allPerformances || []} title = "My Performances" textHeader = {"PERFORMANCES"} 
+          {/* <Performances data = {allPerformances || []} title = "My Performances" textHeader = {"PERFORMANCES"} 
           description1={`Revisit your moments across all arenas, track your progress, and see how your talent evolves with every `} 
-          description2={``}/>
-
+          description2={``}/> */}
           <Performances data = {spotlights || []}  title = "My Spotlights" textHeader={`SPOTLIGHTS`}
           description1={`Your talent is reaching new heights. Discover the `}
           description2={` earning the spotlight .`}/>

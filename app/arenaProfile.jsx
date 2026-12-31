@@ -19,7 +19,6 @@ import {
   Animated
 } from "react-native";
 
-// import Animated from "react-native/Libraries/Animated/Animated";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
@@ -30,8 +29,10 @@ import { useLoading } from "../context/loadingContext";
 import {
   getCompletedUploads,
   isUploadQueueBusy,
+  isUploadWorkerRunning,
   removeUploadJob,
   subscribeToUploadQueue,
+  subscribeToUploadWorker,
   UPLOAD_TYPE,
 } from "../services/uploads";
 
@@ -44,11 +45,11 @@ import {
   updateArenaByUser,
 } from "../apiCalls/arenas";
 
-import ArenaAlertModal from "../components/arena/modals/AlertArenaModal";
 import { ArenaMenu } from "../components/arenaProfile/arenaMenu";
 import EditArenaModal from "../components/arenaProfile/modals/editArenaModal";
 import { ArenaHero } from "../components/arenaProfile/arenaHero/arenaHero";
 import PerformanceDisplayer from "../components/arenaProfile/performance/performanceDisplayer";
+import ArenaAlertModal from "../components/arenaProfile/modals/alertArenaModal";
 
 const GOLD = "#E6C66A";
 const GOLD_DARK = "#B8943D";
@@ -426,27 +427,33 @@ export default function ArenaPage() {
 
   const openPerformance = useCallback(
     (post) => {
-      if (!post || !arena) return;
-
+      if (!post?._id || !arena) return;
+  
       setSelectedPost(post);
       setShowMenuPostId(null);
-
+  
+      // Prepare the complete arena feed.
       const posts = (arena.posts ?? []).map((p) => ({
         ...p,
+  
         arena: {
-        arenaName: arena.arenaName,
-        talentType: arena.talentType,
-        region: arena.region,
-        profileImage: arena.profileImage,
-        },owner : {
-          
-        }
+          arenaName: arena.arenaName,
+          talentType: arena.talentType,
+          region: arena.region,
+          profileImage: arena.profileImage,
+        },
+  
+        owner: {
+          ...p.owner,
+        },
       }));
-
+  
+      // Find the selected performance.
       const selected = posts.find(
         (p) => String(p._id) === String(post._id)
       );
-
+  
+      // Always put the selected performance first.
       const reorderedPosts = selected
         ? [
             selected,
@@ -455,15 +462,34 @@ export default function ArenaPage() {
             ),
           ]
         : posts;
-
-      setPlayerPosts(reorderedPosts);
-
+  
+      const playbackSession = {
+        type: "arena",
+  
+        selectedPostId: post._id.toString(),
+        selectedPerformance: selected || post,
+        selectedArena: arena,
+  
+        filters: {
+          countryCode: arena.region,
+          talentType: arena.talentType,
+        },
+  
+        initialData: {
+          performances: reorderedPosts,
+          page: 1,
+          hasMore: false,
+        },
+  
+        source: {
+          current: "arena",
+        },
+      };
+  
       router.push({
         pathname: "/arenaPerformancePlayer",
         params: {
-          selectedPostId: post._id,
-          arenaPosts: JSON.stringify(reorderedPosts),
-          arena: JSON.stringify([]),
+          playbackSession: JSON.stringify(playbackSession),
         },
       });
     },
@@ -597,7 +623,7 @@ export default function ArenaPage() {
   useEffect(() => {
     const unsubscribe = subscribeToUploadQueue(
       ({ event, job, busy, result, error }) => {
-        if (busy) setUploadPerformanceLoading(true);
+        if (busy) setUploadPerformanceLoading(true)
 
         if (event === "job_completed") {
           const performanceResult = result ?? job?.result;
@@ -640,23 +666,37 @@ export default function ArenaPage() {
     return () => unsubscribe();
   }, []);
 
+  
+
   useEffect(() => {
     let mounted = true;
-
-    const checkUploadQueue = async () => {
-      try {
-        const busy = await isUploadQueueBusy();
-
-        if (mounted) setUploadPerformanceLoading(busy);
-      } catch (error) {
-        console.error("Failed to check upload queue:", error);
+  
+    const checkUploadWorker = () => {
+      if (mounted) {
+        setUploadPerformanceLoading(isUploadWorkerRunning());
       }
     };
-
-    checkUploadQueue();
-
+  
+    checkUploadWorker();
+  
+    const unsubscribe = subscribeToUploadWorker((event) => {
+      if (!mounted) return;
+  
+      if (
+        event.event === "worker_started" ||
+        event.event === "job_started"
+      ) {
+        setUploadPerformanceLoading(true);
+      }
+  
+      if (event.event === "worker_stopped") {
+        setUploadPerformanceLoading(false);
+      }
+    });
+  
     return () => {
       mounted = false;
+      unsubscribe();
     };
   }, []);
 

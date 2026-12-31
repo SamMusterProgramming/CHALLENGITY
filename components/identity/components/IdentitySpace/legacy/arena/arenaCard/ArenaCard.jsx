@@ -126,7 +126,9 @@ export default function ArenaCard({
         // paddingHorizontal: spacing(16),
         height: spacing(430),
         width :  width * 0.99,
-        borderRadius : scale(7)
+        borderRadius : scale(18),
+        borderWidth: 1,
+        borderColor: "rgba(232,185,90,0.28)",
       }}
       className="justify-start  items-center  "
      >
@@ -135,8 +137,9 @@ export default function ArenaCard({
       <View
           style={{
             paddingBottom: spacing(6),
+            borderRadius : scale(18),
           }}
-          className = "w-full p- 1 flex-1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary justify-center items-center "  >
+          className = "w-full p- 1 flex-1 roun ded-t-xl bg-black bo rder-l-2 bor der-r-2 bo rder-t-2 bor der-primary justify-center items-center "  >
 
 
             <View
@@ -150,9 +153,10 @@ export default function ArenaCard({
                         source={{ uri:  talentAvatar[arena.talentType.toLowerCase()]?.publicUrl}}
                         resizeMode="cover"
                         style={{
-                          height : "100%"
+                          height : "100%",
+                          borderRadius : scale(18),
                         }}
-                        className="h- full w-full  rounded-xl"
+                        className="h- full w-full  "
                         />  
             </View>
 
@@ -178,7 +182,7 @@ export default function ArenaCard({
 
 
       <View
-          className="flex-col rounded-b-xl border-x-2 border-b-2 border-primary [#252424]  items-start justify-start w-full"
+          className="flex-col roun ded-b-xl bor der-x-2 bor der-b-2 bor der-primary [#252424]  items-start justify-start w-full"
           style={{
               height : scale(165),
               paddingHorizontal : spacing(24)

@@ -35,8 +35,7 @@ import {
   deepSearch,
 } from "../../../apiCalls/discovery";
 
-import ArenaJourneyCard from "../../myJourney/card/ArenaJourneyCard";
-import UserProfileCard from "../../profile/card/userProfileCard";
+
 import { useGlobalContext } from "../../../context/GlobalProvider";
 import StageCard from "../../discovery/cards/StageCard";
 import UserCard from "../../discovery/cards/userCard";

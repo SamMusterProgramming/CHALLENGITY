@@ -1,583 +1,3 @@
-
-
-// import React, { useMemo, useState, useEffect, useRef } from "react";
-// import {
-//   View,
-//   Text,
-//   Modal,
-//   TouchableOpacity,
-//   Pressable,
-//   Dimensions,
-//   ScrollView,
-//   Animated,
-//   Easing,
-// } from "react-native";
-// import { Ionicons } from "@expo/vector-icons";
-// import { talentStages } from "../../utilities/TypeData";
-// import TalentIcon from "../custom/TalentIcon";
-
-// const { height } = Dimensions.get("window");
-
-// const MODAL_HEIGHT = Math.min(height * 0.78, 750);
-
-// const TALENT_CATEGORIES = [
-//   {
-//     id: "music",
-//     label: "Music & Instruments",
-//     description: "Voice, rhythm, instruments and sound",
-//     icon: "musical-notes",
-//     talents: [
-//       "Singing", "Rapping", "Beatboxing", "Guitar", "Piano",
-//       "Violin", "Drumming", "DJing", "Beatmaking",
-//     ],
-//   },
-//   {
-//     id: "dance",
-//     label: "Dance & Physical",
-//     description: "Movement, athleticism and physical performance",
-//     icon: "body",
-//     talents: [
-//       "Dancing", "Fitness", "Acrobatics", "Karate",
-//       "Parkour", "Skating", "Yoga",
-//     ],
-//   },
-//   {
-//     id: "entertainment",
-//     label: "Magic & Entertainment",
-//     description: "Illusion, comedy and live entertainment",
-//     icon: "sparkles",
-//     talents: [
-//       "Magic", "Mentalism", "Comedy", "Acting", "Ventriloquism",
-//       "Juggling", "Puppetry", "Fire Performance", "Stunts",
-//       "TaleSpin",
-//     ],
-//   },
-//   {
-//     id: "creative",
-//     label: "Creative & Visual Arts",
-//     description: "Art, design and creative expression",
-//     icon: "color-palette",
-//     talents: [
-//       "Art", "Photography", "Filmmaking", "Animation",
-//       "Design", "Fashion", "Makeup",
-//     ],
-//   },
-//   {
-//     id: "technology",
-//     label: "Technology",
-//     description: "Innovation and technical creativity",
-//     icon: "hardware-chip",
-//     talents: ["Tech"],
-//   },
-//   {
-//     id: "other",
-//     label: "Other Talents",
-//     description: "Unique skills and extraordinary abilities",
-//     icon: "star",
-//     talents: [
-//       "Modeling", "Eating", "Cooking", "Speedcubing", "Whistling",
-//     ],
-//   },
-// ];
-
-// const TalentPickerModal = ({
-//   visible,
-//   onClose,
-//   selectedTalent,
-//   onSelectTalent,
-//   onSelectAll,
-// }) => {
-//   const [modalVisible, setModalVisible] = useState(visible);
-//   const [selectedCategory, setSelectedCategory] = useState(null);
-
-//   const animation = useRef(new Animated.Value(0)).current;
-//   const closingRef = useRef(false);
-
-//   const currentCategory = useMemo(
-//     () =>
-//       TALENT_CATEGORIES.find(
-//         (category) => category.id === selectedCategory
-//       ),
-//     [selectedCategory]
-//   );
-
-//   const categoryTalents = useMemo(() => {
-//     if (!currentCategory) return [];
-
-//     return currentCategory.talents
-//       .map((name) =>
-//         talentStages.find((talent) => talent.name === name)
-//       )
-//       .filter(Boolean);
-//   }, [currentCategory]);
-
-//   useEffect(() => {
-//     if (visible) {
-//       closingRef.current = false;
-//       setModalVisible(true);
-//       setSelectedCategory(null);
-
-//       animation.setValue(0);
-
-//       requestAnimationFrame(() => {
-//         Animated.timing(animation, {
-//           toValue: 1,
-//           duration: 260,
-//           easing: Easing.out(Easing.cubic),
-//           useNativeDriver: true,
-//         }).start();
-//       });
-//     } else if (modalVisible) {
-//       closeAnimation();
-//     }
-//   }, [visible]);
-
-//   const closeAnimation = () => {
-//     if (closingRef.current) return;
-
-//     closingRef.current = true;
-
-//     Animated.timing(animation, {
-//       toValue: 0,
-//       duration: 190,
-//       easing: Easing.in(Easing.cubic),
-//       useNativeDriver: true,
-//     }).start(({ finished }) => {
-//       if (finished) {
-//         setModalVisible(false);
-//         setSelectedCategory(null);
-//         closingRef.current = false;
-//       }
-//     });
-//   };
-
-//   const handleClose = () => {
-//     closeAnimation();
-//     onClose?.();
-//   };
-
-//   const handleTalentPress = (talent) => {
-//     onSelectTalent?.(talent.name);
-//     handleClose();
-//   };
-
-//   const animatedModalStyle = {
-//     opacity: animation,
-//     transform: [
-//       {
-//         scale: animation.interpolate({
-//           inputRange: [0, 1],
-//           outputRange: [0.96, 1],
-//         }),
-//       },
-//       {
-//         translateY: animation.interpolate({
-//           inputRange: [0, 1],
-//           outputRange: [12, 0],
-//         }),
-//       },
-//     ],
-//   };
-
-//   const animatedBackdropStyle = {
-//     opacity: animation.interpolate({
-//       inputRange: [0, 1],
-//       outputRange: [0, 1],
-//     }),
-//   };
-
-//   const renderCategory = (category) => (
-//     <TouchableOpacity
-//       key={category.id}
-//       activeOpacity={0.78}
-//       onPress={() => setSelectedCategory(category.id)}
-//       style={{
-//         width: "48.3%",
-//         minHeight: 132,
-//         marginBottom: 12,
-//         borderRadius: 16,
-//         backgroundColor: "#10100F",
-//         borderWidth: 1,
-//         borderColor: "rgba(232,190,102,0.30)",
-//         alignItems: "center",
-//         justifyContent: "center",
-//         paddingHorizontal: 15,
-//         paddingVertical: 19,
-//       }}
-//     >
-//       <View
-//         style={{
-//           width: 45,
-//           height: 45,
-//           borderRadius: 14,
-//           alignItems: "center",
-//           justifyContent: "center",
-//           backgroundColor: "rgba(232,190,102,0.11)",
-//           borderWidth: 1,
-//           borderColor: "rgba(232,190,102,0.27)",
-//           marginBottom: 13,
-//         }}
-//       >
-//         <Ionicons
-//           name={category.icon}
-//           size={21}
-//           color="#E8BE66"
-//         />
-//       </View>
-
-//       <Text
-//         style={{
-//           color: "#F0D18D",
-//           fontSize: 10,
-//           fontWeight: "900",
-//           letterSpacing: 0.7,
-//           textAlign: "center",
-//           textTransform: "uppercase",
-//           lineHeight: 15,
-//         }}
-//       >
-//         {category.label}
-//       </Text>
-
-//       {/* <Text
-//         style={{
-//           color: "rgba(255,255,255,0.48)",
-//           fontSize: 9,
-//           marginTop: 6,
-//           textAlign: "center",
-//           lineHeight: 13,
-//         }}
-//       >
-//         {category.description}
-//       </Text> */}
-//     </TouchableOpacity>
-//   );
-
-//   const renderTalent = (talent) => {
-//     const isSelected = selectedTalent === talent.name;
-
-//     return (
-//       <TouchableOpacity
-//         key={talent.id}
-//         activeOpacity={0.75}
-//         onPress={() => handleTalentPress(talent)}
-//         style={{
-//           width: "30.5%",
-//           minHeight: 103,
-//           marginBottom: 10,
-//           borderRadius: 14,
-//           alignItems: "center",
-//           justifyContent: "center",
-//           paddingHorizontal: 7,
-//           paddingVertical: 12,
-//           backgroundColor: isSelected
-//             ? "rgba(232,190,102,0.14)"
-//             : "#10100F",
-//           borderWidth: 1,
-//           borderColor: isSelected
-//             ? "rgba(232,190,102,0.85)"
-//             : "rgba(232,190,102,0.22)",
-            
-//         }}
-//       >
-//         <TalentIcon talent={talent.name} size={50} />
-
-//         <Text
-//           style={{
-//             marginTop: 9,
-//             color: isSelected ? "#F5D58E" : "#E9E3D8",
-//             fontSize: 9,
-//             fontWeight: "800",
-//             letterSpacing: 0.45,
-//             textAlign: "center",
-//             lineHeight: 13,
-//           }}
-//         >
-//           {talent.name.toUpperCase()}
-//         </Text>
-
-//         {isSelected && (
-//           <View
-//             style={{
-//               position: "absolute",
-//               top: 7,
-//               right: 7,
-//             }}
-//           >
-//             <Ionicons
-//               name="checkmark-circle"
-//               size={13}
-//               color="#E8BE66"
-//             />
-//           </View>
-//         )}
-//       </TouchableOpacity>
-//     );
-//   };
-
-//   return (
-//     <Modal
-//       visible={modalVisible}
-//       transparent 
-//       animationType="none"
-//       statusBarTranslucent
-//       onRequestClose={handleClose}
-//       // backdropColor={"rgba(0,0,0,0.8)"}
-//     >
-//       <View
-//         style={{
-//           flex: 1,
-//           alignItems: "center",
-//           justifyContent: "center",
-//           paddingHorizontal: 20,
-//           backgroundColor : "rgba(0,0,0,0.6)"
-//         }}
-//       >
-//         {/* ANIMATED BACKDROP */}
-
-//         <Animated.View
-//           pointerEvents="none"
-//           style={[
-//             {
-//               position: "absolute",
-//               top: 0,
-//               bottom: 0,
-//               left: 0,
-//               right: 0,
-//               backgroundColor: "rgba(0,0,0,0.78)",
-//             },
-//             animatedBackdropStyle,
-//           ]}
-//         />
-
-//         <Pressable
-//           onPress={handleClose}
-//           style={{
-//             position: "absolute",
-//             top: 0,
-//             bottom: 0,
-//             left: 0,
-//             right: 0,
-//           }}
-//         />
-
-//         {/* ANIMATED MODAL */}
-
-//         <Animated.View
-//           style={[
-//             {
-//               width: "100%",
-//               maxWidth: 430,
-//               height: MODAL_HEIGHT,
-//               borderRadius: 20,
-//               overflow: "hidden",
-//               backgroundColor: "#080808",
-//               borderWidth: 1,
-//               borderColor: "rgba(232,190,102,0.42)",
-//               shadowColor: "#EAB308",
-//               shadowOffset: { width: 0, height: 0 },
-//               shadowOpacity: 0.22,
-//               shadowRadius: 24,
-//               elevation: 20,
-//             },
-//             animatedModalStyle,
-//           ]}
-//         >
-//           {/* HEADER */}
-
-//           <View
-//             style={{
-//               alignItems: "center",
-//               paddingTop: 25,
-//               paddingBottom: 20,
-//               paddingHorizontal: 22,
-//             }}
-//           >
-//             <TouchableOpacity
-//               activeOpacity={0.7}
-//               onPress={handleClose}
-//               style={{
-//                 position: "absolute",
-//                 right: 13,
-//                 top: 12,
-//                 zIndex: 10,
-//                 width: 36,
-//                 height: 36,
-//                 alignItems: "center",
-//                 justifyContent: "center",
-//               }}
-//             >
-//               <Ionicons
-//                 name="close"
-//                 size={23}
-//                 color="rgba(255,255,255,0.65)"
-//               />
-//             </TouchableOpacity>
-
-//             <View
-//               style={{
-//                 width: 49,
-//                 height: 49,
-//                 borderRadius: 15,
-//                 alignItems: "center",
-//                 justifyContent: "center",
-//                 backgroundColor: "rgba(232,190,102,0.11)",
-//                 borderWidth: 1,
-//                 borderColor: "rgba(232,190,102,0.42)",
-//                 marginBottom: 13,
-//               }}
-//             >
-//               <Ionicons
-//                 name={currentCategory ? "grid" : "sparkles"}
-//                 size={24}
-//                 color="#E8BE66"
-//               />
-//             </View>
-
-//             <Text
-//               style={{
-//                 color: "#E8BE66",
-//                 fontSize: 19,
-//                 fontWeight: "900",
-//                 letterSpacing: 2.5,
-//                 textAlign: "center",
-//               }}
-//             >
-//               {currentCategory
-//                 ? currentCategory.label
-//                 : "CHOOSE TALENT"}
-//             </Text>
-
-//             <Text
-//               style={{
-//                 color: "rgba(255,255,255,0.48)",
-//                 fontSize: 10,
-//                 fontWeight: "500",
-//                 marginTop: 7,
-//                 letterSpacing: 0.35,
-//                 textAlign: "center",
-//               }}
-//             >
-//               {currentCategory
-//                 ? currentCategory.description
-//                 : "Explore a category and discover your talent"}
-//             </Text>
-//           </View>
-
-//           {/* BACK NAVIGATION */}
-
-//           <View
-//             style={{
-//               height: 37,
-//               justifyContent: "center",
-//               paddingHorizontal: 21,
-//             }}
-//           >
-//             {currentCategory && (
-//               <TouchableOpacity
-//                 activeOpacity={0.7}
-//                 onPress={() => setSelectedCategory(null)}
-//                 style={{
-//                   flexDirection: "row",
-//                   alignItems: "center",
-//                 }}
-//               >
-//                 <Ionicons
-//                   name="arrow-back"
-//                   size={15}
-//                   color="#E8BE66"
-//                 />
-
-//                 <Text
-//                   style={{
-//                     marginLeft: 7,
-//                     color: "#E8BE66",
-//                     fontSize: 10,
-//                     fontWeight: "800",
-//                     letterSpacing: 1,
-//                   }}
-//                 >
-//                   ALL CATEGORIES
-//                 </Text>
-//               </TouchableOpacity>
-//             )}
-//           </View>
-
-//           {/* FIXED CONTENT AREA */}
-
-//           {currentCategory ? (
-//             <View
-//               style={{
-//                 flex: 1,
-//                 paddingHorizontal: 19,
-//                 paddingTop: 5,
-//                 paddingBottom: 20,
-//                 justifyContent: "center",
-//               }}
-//             >
-//               <ScrollView
-//                 showsVerticalScrollIndicator={false}
-//                 contentContainerStyle={{
-//                   flexGrow: 1,
-//                   justifyContent: "center",
-//                 }}
-//               >
-//                 <View
-//                   style={{
-//                     flexDirection: "row",
-//                     flexWrap: "wrap",
-//                     justifyContent: "center",
-//                     alignContent: "center",
-//                     gap: 12,
-                    
-//                   }}
-//                 >
-//                   {categoryTalents.map(renderTalent)}
-//                 </View>
-//               </ScrollView>
-//             </View>
-//           ) : (
-//             <ScrollView
-//               style={{ flex: 1 }}
-//               showsVerticalScrollIndicator={false}
-//               contentContainerStyle={{
-//                 paddingHorizontal: 19,
-//                 paddingTop: 5,
-//                 paddingBottom: 20,
-      
-//               }}
-//             >
-//               <View
-//                 style={{
-//                   flexDirection: "row",
-//                   flexWrap: "wrap",
-//                   justifyContent: "space-between",
-//                 }}
-//               >
-//                 {TALENT_CATEGORIES.map(renderCategory)}
-//               </View>
-//             </ScrollView>
-//           )}
-
-//           {/* FOOTER ACCENT */}
-
-//           <View
-//             style={{
-//               height: 2,
-//               width: "100%",
-//               backgroundColor: "rgba(232,190,102,0.23)",
-//             }}
-//           />
-//         </Animated.View>
-//       </View>
-//     </Modal>
-//   );
-// };
-
-// export default TalentPickerModal;
-
-
-
 import React, {
   useMemo,
   useState,
@@ -596,6 +16,7 @@ import {
   ScrollView,
   Animated,
   Easing,
+  PanResponder,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -605,15 +26,21 @@ import { useGlobalContext } from "../../context/GlobalProvider";
 
 const { height } = Dimensions.get("window");
 
-const MODAL_HEIGHT = height * 0.88;
+const SHEET_HEIGHT = height * 0.85;
 
 const GOLD = "#E8B95A";
 const GOLD_LIGHT = "#F5D58E";
 
+const COLORS = {
+  background: "#080808",
+  surface: "#10100F",
+  text: "#E9E3D8",
+  muted: "rgba(255,255,255,0.62)",
+  border: "rgba(232,185,90,0.28)",
+};
+
 // --------------------------------------------------
 // TALENT ICON REGISTRY
-// Maps your semantic icon IDs to actual Ionicons.
-// No TalentIcon component or old custom SVGs.
 // --------------------------------------------------
 
 const TALENT_ICON_MAP = {
@@ -658,7 +85,7 @@ const TALENT_ICON_MAP = {
   runway: "person",
   food: "fast-food",
   "chef-hat": "restaurant",
-  "rubiks-cube": "cube",
+  rubiks: "cube",
   whistle: "musical-note",
 };
 
@@ -716,10 +143,14 @@ const TALENT_CATEGORIES = [
 ];
 
 // --------------------------------------------------
-// REUSABLE TALENT ICON
+// OPTIONAL ICON COMPONENT
 // --------------------------------------------------
 
-const TalentIconDisplay = ({ icon, size = 42, color = GOLD }) => {
+const TalentIconDisplay = ({
+  icon,
+  size = 42,
+  color = GOLD,
+}) => {
   return (
     <View
       style={{
@@ -739,7 +170,7 @@ const TalentIconDisplay = ({ icon, size = 42, color = GOLD }) => {
 };
 
 // --------------------------------------------------
-// MODAL
+// TALENT PICKER
 // --------------------------------------------------
 
 const TalentPickerModal = ({
@@ -749,9 +180,10 @@ const TalentPickerModal = ({
   onSelectTalent,
   onSelectAll,
 }) => {
+  const { scale } = useGlobalContext();
+
   const [modalVisible, setModalVisible] = useState(visible);
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const {scale , spacing} = useGlobalContext();
 
   const animation = useRef(new Animated.Value(0)).current;
   const closingRef = useRef(false);
@@ -794,16 +226,21 @@ const TalentPickerModal = ({
   }, [selectedTalent, allTalents]);
 
   // --------------------------------------------------
-  // CATEGORY NAVIGATION
+  // OPEN ANIMATION
   // --------------------------------------------------
 
-  const handleCategoryPress = useCallback((categoryId) => {
-    setSelectedCategory(categoryId);
-  }, []);
+  const openAnimation = useCallback(() => {
+    closingRef.current = false;
 
-  const handleBackToCategories = useCallback(() => {
-    setSelectedCategory(null);
-  }, []);
+    animation.setValue(0);
+
+    Animated.timing(animation, {
+      toValue: 1,
+      duration: 330,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [animation]);
 
   // --------------------------------------------------
   // CLOSE ANIMATION
@@ -816,7 +253,7 @@ const TalentPickerModal = ({
 
     Animated.timing(animation, {
       toValue: 0,
-      duration: 190,
+      duration: 240,
       easing: Easing.in(Easing.cubic),
       useNativeDriver: true,
     }).start(({ finished }) => {
@@ -830,34 +267,38 @@ const TalentPickerModal = ({
   }, [animation]);
 
   // --------------------------------------------------
-  // OPEN / CLOSE EFFECT
+  // VISIBILITY
   // --------------------------------------------------
 
   useEffect(() => {
     if (visible) {
-      closingRef.current = false;
-
       setModalVisible(true);
       setSelectedCategory(null);
-      animation.setValue(0);
 
       requestAnimationFrame(() => {
-        Animated.timing(animation, {
-          toValue: 1,
-          duration: 260,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }).start();
+        openAnimation();
       });
     } else if (modalVisible) {
       closeAnimation();
     }
   }, [visible]);
 
+  // --------------------------------------------------
+  // ACTIONS
+  // --------------------------------------------------
+
   const handleClose = useCallback(() => {
     closeAnimation();
     onClose?.();
   }, [closeAnimation, onClose]);
+
+  const handleCategoryPress = useCallback((categoryId) => {
+    setSelectedCategory(categoryId);
+  }, []);
+
+  const handleBackToCategories = useCallback(() => {
+    setSelectedCategory(null);
+  }, []);
 
   const handleTalentPress = useCallback(
     (talent) => {
@@ -868,22 +309,69 @@ const TalentPickerModal = ({
   );
 
   // --------------------------------------------------
+  // SWIPE DOWN TO CLOSE
+  // --------------------------------------------------
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        return (
+          gestureState.dy > 7 &&
+          Math.abs(gestureState.dy) > Math.abs(gestureState.dx)
+        );
+      },
+
+      onPanResponderMove: (_, gestureState) => {
+        if (gestureState.dy > 0) {
+          animation.setValue(
+            Math.max(
+              0,
+              1 - gestureState.dy / SHEET_HEIGHT
+            )
+          );
+        }
+      },
+
+      onPanResponderRelease: (_, gestureState) => {
+        const shouldClose =
+          gestureState.dy > SHEET_HEIGHT * 0.2 ||
+          gestureState.vy > 0.85;
+
+        if (shouldClose) {
+          handleClose();
+        } else {
+          Animated.spring(animation, {
+            toValue: 1,
+            damping: 24,
+            stiffness: 220,
+            mass: 0.8,
+            useNativeDriver: true,
+          }).start();
+        }
+      },
+
+      onPanResponderTerminate: () => {
+        Animated.spring(animation, {
+          toValue: 1,
+          damping: 24,
+          stiffness: 220,
+          useNativeDriver: true,
+        }).start();
+      },
+    })
+  ).current;
+
+  // --------------------------------------------------
   // ANIMATED STYLES
   // --------------------------------------------------
 
-  const animatedModalStyle = {
+  const animatedSheetStyle = {
     opacity: animation,
     transform: [
       {
-        scale: animation.interpolate({
-          inputRange: [0, 1],
-          outputRange: [0.96, 1],
-        }),
-      },
-      {
         translateY: animation.interpolate({
           inputRange: [0, 1],
-          outputRange: [12, 0],
+          outputRange: [SHEET_HEIGHT, 0],
         }),
       },
     ],
@@ -892,7 +380,7 @@ const TalentPickerModal = ({
   const animatedBackdropStyle = {
     opacity: animation.interpolate({
       inputRange: [0, 1],
-      outputRange: [0, 1],
+      outputRange: [0, 0.72],
     }),
   };
 
@@ -908,51 +396,49 @@ const TalentPickerModal = ({
     return (
       <TouchableOpacity
         key={category.id}
-        activeOpacity={0.78}
+        activeOpacity={0.76}
         onPress={() => handleCategoryPress(category.id)}
         style={{
-          width: "48.3%",
-          minHeight: scale(100),
-          marginBottom: 12,
-          borderRadius: 16,
-          backgroundColor: "#10100F",
+          width: "48%",
+          minHeight: scale(104),
+          marginBottom: scale(12),
+          borderRadius: scale(15),
+          backgroundColor: COLORS.surface,
           borderWidth: 1,
-          borderColor: "rgba(232,185,90,0.30)",
+          borderColor: COLORS.border,
           alignItems: "center",
           justifyContent: "center",
-          paddingHorizontal: 15,
-          paddingVertical: 19,
+          paddingHorizontal: scale(12),
+          paddingVertical: scale(17),
         }}
       >
         {/* <View
           style={{
-            width: 45,
-            height: 45,
-            borderRadius: 14,
+            width: scale(34),
+            height: scale(34),
+            borderRadius: scale(11),
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "rgba(232,185,90,0.11)",
-            borderWidth: 1,
-            borderColor: "rgba(232,185,90,0.27)",
-            marginBottom: 13,
+            backgroundColor: "rgba(232,185,90,0.10)",
+            marginBottom: scale(10),
           }}
         >
           <Ionicons
             name={category.icon}
-            size={21}
+            size={scale(15)}
             color={GOLD}
           />
         </View> */}
 
         <Text
           style={{
-            color: GOLD_LIGHT,
-            fontSize: 10,
+            color:"white",
+            fontSize: scale(9),
             fontWeight: "900",
-            letterSpacing: 0.7,
+            letterSpacing: 0.5,
             textAlign: "center",
             textTransform: "uppercase",
-            lineHeight: 15,
+            lineHeight: scale(15),
           }}
         >
           {category.label}
@@ -960,9 +446,9 @@ const TalentPickerModal = ({
 
         <Text
           style={{
-            color: "rgba(255,255,255,0.62)",
-            fontSize: 9,
-            marginTop: 5,
+            color: COLORS.muted,
+            fontSize: scale(8),
+            marginTop: scale(5),
             fontWeight: "700",
           }}
         >
@@ -988,39 +474,36 @@ const TalentPickerModal = ({
         onPress={() => handleTalentPress(talent)}
         style={{
           width: "30.5%",
-          minHeight: 103,
-          marginBottom: 10,
-          borderRadius: 14,
+          minHeight: scale(103),
+          marginBottom: scale(10),
+          borderRadius: scale(14),
           alignItems: "center",
           justifyContent: "center",
-          paddingHorizontal: 7,
-          paddingVertical: 12,
-          // backgroundColor: isSelected
-          //   ? "rgba(232,185,90,0.14)"
-          //   : "#10100F",
+          paddingHorizontal: scale(7),
+          paddingVertical: scale(11),
+          backgroundColor: isSelected
+            ? "rgba(232,185,90,0.09)"
+            : "transparent",
           borderWidth: 1,
           borderColor: isSelected
-            ? "rgba(232,185,90,0.85)"
-            : "rgba(232,185,90,0.30)",
+            ? "rgba(232,185,90,0.82)"
+            : "rgba(232,185,90,0.23)",
         }}
       >
-        {/* <TalentIconDisplay
-          icon={talent.icon}
-          size={39}
-          color={isSelected ? GOLD_LIGHT : GOLD}
-        /> */}
-
-        <TalentIconSelector code = { talent.label } size={55}/>
+        <TalentIconSelector
+          code={talent.label}
+          size={scale(45)}
+        />
 
         <Text
           style={{
-            marginTop: 7,
-            color: isSelected ? GOLD_LIGHT : "#E9E3D8",
-            fontSize: 9,
+            marginTop: scale(7),
+            color: isSelected ? GOLD_LIGHT : COLORS.text,
+            fontSize: scale(9),
             fontWeight: "800",
-            letterSpacing: 0.45,
+            letterSpacing: 0.4,
             textAlign: "center",
-            lineHeight: 13,
+            lineHeight: scale(13),
           }}
         >
           {(talent.label || talent.name).toUpperCase()}
@@ -1030,13 +513,13 @@ const TalentPickerModal = ({
           <View
             style={{
               position: "absolute",
-              top: 7,
-              right: 7,
+              top: scale(7),
+              right: scale(7),
             }}
           >
             <Ionicons
               name="checkmark-circle"
-              size={13}
+              size={scale(14)}
               color={GOLD}
             />
           </View>
@@ -1046,7 +529,7 @@ const TalentPickerModal = ({
   };
 
   // --------------------------------------------------
-  // SELECTED TALENT INFORMATION
+  // SELECTED TALENT
   // --------------------------------------------------
 
   const renderSelectedTalent = () => {
@@ -1055,27 +538,27 @@ const TalentPickerModal = ({
     return (
       <View
         style={{
-          marginHorizontal: 19,
-          marginTop: 2,
-          marginBottom: 13,
-          padding: 12,
-          borderRadius: 15,
-          // backgroundColor: "rgba(232,185,90,0.075)",
-          // borderWidth: 1,
-          // borderColor: "rgba(232,185,90,0.34)",
+          marginHorizontal: scale(22),
+          marginTop: scale(8),
+          marginBottom: scale(22),
+          paddingHorizontal: scale(4),
+          paddingTop: scale(12),
+          paddingBottom: scale(4),
+          borderTopWidth: 1,
+          borderTopColor: "rgba(232,185,90,0.18)",
         }}
       >
-        <Text
+        {/* <Text
           style={{
             color: GOLD,
-            fontSize: 8,
+            fontSize: scale(8),
             fontWeight: "900",
             letterSpacing: 1.6,
-            marginBottom: 9,
+            marginBottom: scale(10),
           }}
         >
           SELECTED TALENT
-        </Text>
+        </Text> */}
 
         <View
           style={{
@@ -1085,29 +568,26 @@ const TalentPickerModal = ({
         >
           <View
             style={{
-              // width: 49,
-              // height: 49,
-              borderRadius: 12,
               alignItems: "center",
               justifyContent: "center",
-              // backgroundColor: "rgba(232,185,90,0.12)",
-              // borderWidth: 1,
-              // borderColor: "rgba(232,185,90,0.25)",
             }}
           >
-              <TalentIconSelector code = {selectedTalentData.label} size={65}/>
+            <TalentIconSelector
+              code={selectedTalentData.label}
+              size={scale(61)}
+            />
           </View>
 
           <View
             style={{
               flex: 1,
-              marginLeft: 12,
+              marginLeft: scale(13),
             }}
           >
             <Text
               style={{
                 color: GOLD_LIGHT,
-                fontSize: 12,
+                fontSize: scale(12),
                 fontWeight: "900",
                 letterSpacing: 0.5,
               }}
@@ -1117,10 +597,10 @@ const TalentPickerModal = ({
 
             <Text
               style={{
-                color: "rgba(255,255,255,0.72)",
-                fontSize: 9,
-                lineHeight: 14,
-                marginTop: 5,
+                color: "rgba(255,255,255,0.68)",
+                fontSize: scale(9),
+                lineHeight: scale(14),
+                marginTop: scale(5),
               }}
             >
               {selectedTalentData.description ||
@@ -1130,12 +610,130 @@ const TalentPickerModal = ({
 
           <Ionicons
             name="checkmark-circle"
-            size={19}
+            size={scale(19)}
             color={GOLD}
-            style={{ marginLeft: 7 }}
+            style={{ marginLeft: scale(8) }}
           />
         </View>
       </View>
+    );
+  };
+
+  // --------------------------------------------------
+  // MIDDLE CONTENT
+  // --------------------------------------------------
+
+  const renderMiddleContent = () => {
+    if (currentCategory) {
+      return (
+        <View
+          style={{
+            flex: 1,
+            width: "100%",
+            paddingHorizontal: scale(19),
+          }}
+        >
+          <View
+            style={{
+              height: scale(38),
+              justifyContent: "center",
+              alignItems: "flex-start",
+              paddingHorizontal: scale(4),
+            }}
+          >
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={handleBackToCategories}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                paddingVertical: scale(8),
+                paddingRight: scale(12),
+              }}
+            >
+              <Ionicons
+                name="arrow-back"
+                size={scale(15)}
+                color={GOLD}
+              />
+
+              <Text
+                style={{
+                  marginLeft: scale(7),
+                  color: GOLD,
+                  fontSize: scale(10),
+                  fontWeight: "800",
+                  letterSpacing: 1,
+                }}
+              >
+                ALL CATEGORIES
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{
+              flexGrow: 1,
+              justifyContent: "center",
+              alignItems: "center",
+              paddingVertical: scale(8),
+            }}
+            showsVerticalScrollIndicator={false}
+          >
+            <View
+              style={{
+                width: "100%",
+                flexDirection: "row",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                alignContent: "center",
+                gap: scale(10),
+              }}
+            >
+              {categoryTalents.map(renderTalent)}
+            </View>
+
+            {categoryTalents.length === 0 && (
+              <Text
+                style={{
+                  color: COLORS.text,
+                  textAlign: "center",
+                  fontSize: scale(12),
+                  padding: scale(20),
+                }}
+              >
+                No talents found in this category.
+              </Text>
+            )}
+          </ScrollView>
+        </View>
+      );
+    }
+
+    return (
+      <ScrollView
+        style={{ flex: 1, width: "100%" }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: "center",
+          paddingHorizontal: scale(19),
+          paddingVertical: scale(10),
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View
+          style={{
+            width: "100%",
+            flexDirection: "row",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          {TALENT_CATEGORIES.map(renderCategory)}
+        </View>
+      </ScrollView>
     );
   };
 
@@ -1154,10 +752,8 @@ const TalentPickerModal = ({
       <View
         style={{
           flex: 1,
+          justifyContent: "flex-end",
           alignItems: "center",
-          justifyContent: "center",
-          paddingHorizontal: 20,
-          backgroundColor: "rgba(0,0,0,0.6)",
         }}
       >
         {/* BACKDROP */}
@@ -1171,7 +767,7 @@ const TalentPickerModal = ({
               bottom: 0,
               left: 0,
               right: 0,
-              backgroundColor: "rgba(0,0,0,0.78)",
+              backgroundColor: "#000000",
             },
             animatedBackdropStyle,
           ]}
@@ -1188,37 +784,69 @@ const TalentPickerModal = ({
           }}
         />
 
-        {/* MODAL CONTAINER */}
+        {/* BOTTOM SHEET */}
 
         <Animated.View
           style={[
             {
               width: "100%",
-              maxWidth: 430,
-              height: MODAL_HEIGHT,
-              borderRadius: 20,
+              // maxWidth: 430,
+              height: SHEET_HEIGHT,
+              backgroundColor: COLORS.background,
+              // borderTopLeftRadius: scale(25),
+              // borderTopRightRadius: scale(25),
               overflow: "hidden",
-              backgroundColor: "#080808",
-              borderWidth: 1,
-              borderColor: "rgba(232,185,90,0.42)",
-              // shadowColor: GOLD,
-              // shadowOffset: { width: 0, height: 0 },
-              // shadowOpacity: 0.22,
-              // shadowRadius: 24,
-              // elevation: 20,
+
+              // Only the top edge has a border.
+              borderTopWidth: 1,
+              borderTopColor: "rgba(232,185,90,0.48)",
+
+              // No left, right, or bottom borders.
+              borderLeftWidth: 0,
+              borderRightWidth: 0,
+              borderBottomWidth: 0,
+
+              shadowColor: "#000000",
+              shadowOffset: {
+                width: 0,
+                height: -8,
+              },
+              shadowOpacity: 0.28,
+              shadowRadius: 20,
+              elevation: 22,
             },
-            animatedModalStyle,
+            animatedSheetStyle,
           ]}
-          className = "justify-between"
         >
+          {/* DRAG HANDLE */}
+
+          <View
+            {...panResponder.panHandlers}
+            style={{
+              width: "100%",
+              alignItems: "center",
+              paddingTop: scale(10),
+              paddingBottom: scale(5),
+            }}
+          >
+            <View
+              style={{
+                width: scale(38),
+                height: scale(4),
+                borderRadius: scale(4),
+                backgroundColor: "rgba(255,255,255,0.23)",
+              }}
+            />
+          </View>
+
           {/* HEADER */}
 
           <View
             style={{
               alignItems: "center",
-              paddingTop: 25,
-              paddingBottom: 20,
-              paddingHorizontal: 22,
+              paddingTop: scale(12),
+              paddingBottom: scale(17),
+              paddingHorizontal: scale(22),
             }}
           >
             <TouchableOpacity
@@ -1226,38 +854,36 @@ const TalentPickerModal = ({
               onPress={handleClose}
               style={{
                 position: "absolute",
-                right: 13,
-                top: 12,
+                right: scale(13),
+                top: scale(5),
                 zIndex: 10,
-                width: 36,
-                height: 36,
+                width: scale(36),
+                height: scale(36),
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
               <Ionicons
                 name="close"
-                size={33}
-                color="rgba(255,255,255,0.75)"
+                size={scale(25)}
+                color="rgba(255,255,255,0.72)"
               />
             </TouchableOpacity>
 
             <View
               style={{
-                width: 49,
-                height: 49,
-                borderRadius: 15,
+                width: scale(43),
+                height: scale(43),
+                borderRadius: scale(14),
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: "rgba(232,185,90,0.11)",
-                borderWidth: 1,
-                borderColor: "rgba(232,185,90,0.42)",
-                marginBottom: 13,
+                backgroundColor: "rgba(232,185,90,0.10)",
+                marginBottom: scale(10),
               }}
             >
               <Ionicons
                 name={currentCategory ? "grid" : "sparkles"}
-                size={24}
+                size={scale(22)}
                 color={GOLD}
               />
             </View>
@@ -1265,9 +891,9 @@ const TalentPickerModal = ({
             <Text
               style={{
                 color: GOLD,
-                fontSize: 19,
+                fontSize: scale(14),
                 fontWeight: "900",
-                letterSpacing: 2.5,
+                letterSpacing: 2,
                 textAlign: "center",
               }}
             >
@@ -1278,11 +904,11 @@ const TalentPickerModal = ({
 
             <Text
               style={{
-                color: "rgba(255,255,255,0.62)",
-                fontSize: 10,
+                color: COLORS.muted,
+                fontSize: scale(10),
                 fontWeight: "500",
-                marginTop: 7,
-                letterSpacing: 0.35,
+                marginTop: scale(6),
+                letterSpacing: 0.3,
                 textAlign: "center",
               }}
             >
@@ -1292,133 +918,28 @@ const TalentPickerModal = ({
             </Text>
           </View>
 
-          {/* BACK NAVIGATION */}
-
-        
-
-          {/* CATEGORY / TALENT CONTENT */}
-
-          {currentCategory ? (
-            <>
-              
-
-                <View
-                  style={{
-                    flex: 1,
-                    paddingHorizontal: 19,
-                    paddingTop: 5,
-                    paddingBottom: 5,
-                  }}
-                  className = "justify-center items-center"
-                >
-                    <View
-                      style={{
-                        height: 37,
-                        justifyContent: "center",
-                        paddingHorizontal: 21,
-                        marginBottom : scale(10)
-                      }} >
-                      {currentCategory && (
-                        <TouchableOpacity
-                          activeOpacity={0.7}
-                          onPress={handleBackToCategories}
-                          style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                          }}  >
-                          <Ionicons
-                            name="arrow-back"
-                            size={15}
-                            color={GOLD}
-                          />
-
-                          <Text
-                            style={{
-                              marginLeft: 7,
-                              color: GOLD,
-                              fontSize: 10,
-                              fontWeight: "800",
-                              letterSpacing: 1,
-                            }}
-                          >
-                            ALL CATEGORIES
-                          </Text>
-                        </TouchableOpacity>
-                      )}
-                    </View>
-
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        flexWrap: "wrap",
-                        justifyContent: "center",
-                        alignContent: "center",
-                        gap: 12,
-                      }}
-                    >
-                      {categoryTalents.map(renderTalent)}
-                    </View>
-
-                    {categoryTalents.length === 0 && (
-                      <Text
-                        style={{
-                          color: "#E9E3D8",
-                          textAlign: "center",
-                          fontSize: 12,
-                          padding: 20,
-                        }}
-                      >
-                        No talents found in this category.
-                      </Text>
-                    )}
-        
-                </View>
-            </>
-          ) : (
-            // <ScrollView
-            //   style={{ flex: 1 }}
-            //   showsVerticalScrollIndicator={false}
-            //   contentContainerStyle={{
-            //     paddingHorizontal: 19,
-            //     paddingTop: 5,
-            //     paddingBottom: 20,
-            //   }}
-            // >
-
-            <View
-              style={{
-                flex: 1,
-                paddingHorizontal: 19,
-                paddingTop: 5,
-                paddingBottom: 5,
-              }}
-              className = "justify-center items-center"
-            >
-              <View
-                style={{
-                  flexDirection: "row",
-                  flexWrap: "wrap",
-                  justifyContent: "space-between",
-                  paddingHorizontal: 19,
-                }}
-              >
-                {TALENT_CATEGORIES.map(renderCategory)}
-              </View>
-            </View>
-            // </ScrollView>
-          )}
-
-          {/* SELECTED TALENT DESCRIPTION */}
-
-          {renderSelectedTalent()}
-
-          {/* FOOTER ACCENT */}
+          {/* MIDDLE SECTION */}
 
           <View
             style={{
-              height: 2,
-              width: "100%",
-              backgroundColor: "rgba(232,185,90,0.23)",
+              flex: 1,
+              minHeight: 0,
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {renderMiddleContent()}
+          </View>
+
+          {/* SELECTED TALENT / BOTTOM AREA */}
+
+          {renderSelectedTalent()}
+
+          {/* RESERVED BOTTOM BREATHING SPACE */}
+
+          <View
+            style={{
+              height: scale(10),
             }}
           />
         </Animated.View>

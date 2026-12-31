@@ -33,7 +33,7 @@ export default function rootLayout() {
         <Stack.Screen name='Home' options={{ headerShown:false,unmountOnBlur: true}} />
         <Stack.Screen name='arenaProfile' options={{ headerShown:false,unmountOnBlur: true}} />
         <Stack.Screen name='ProfileScreen' options={{ headerShown:false,unmountOnBlur: true}} />
-        <Stack.Screen name='TalentContestRoom' options={{ headerShown:false,unmountOnBlur: true}} />
+        {/* <Stack.Screen name='TalentContestRoom' options={{ headerShown:false,unmountOnBlur: true}} /> */}
         <Stack.Screen name='CreatePerformance' options={{ headerShown:false,unmountOnBlur: true}} />
         <Stack.Screen name='arenaPerformancePlayer' options={{ headerShown:false,unmountOnBlur: true}} />
         <Stack.Screen name='playStage' options={{ headerShown:false,unmountOnBlur: true}} />

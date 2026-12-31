@@ -1,6 +1,6 @@
 import { ActivityIndicator,Animated,Platform,  useWindowDimensions, View } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
-import {  useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import HomePage from '../components/home/HomePage';
 import { useGlobalContext } from '../context/GlobalProvider';
 
@@ -11,13 +11,11 @@ import { routeNotification } from '../notifications/notificationRouter';
 import { useLoading } from '../context/loadingContext';
 import NavBar from '../components/header/navBar';
 
-import ProfileDrawer from '../components/profile/modal/profileDrawer';
 import SearchDrawer from '../components/search/drawer/SearchDrawer';
 import TalentPickerModal from '../components/modal/TalentPickerModal';
 import ItriMissionModal from '../components/modal/ItriMissionModal';
 import DiscoveryPage from '../components/home/discoveryPage';
 import MyJourneyPage from '../components/home/MyJourneyPage';
-import FollowingDrawer from '../components/following/followingDrawer';
 import NotificationDrawer from '../components/notification/drawer/NotificationDrawer';
 import IdentityPage from '../components/home/identityPage';
 import { getUserTalent} from '../apiCalls/talents';
@@ -25,12 +23,9 @@ import { getNotificationByUser, markNotificationRead } from '../apiCalls/notific
 import {  getuserFollowers,
          getuserFollowings, getUserFriendRequestReceived,
          getUserFriends } from '../apiCalls/user';
-// import {getUserTalent} from '../apiCalls/talents'
+
 import {getFavouriteStages, getHotStages, getRegionTalentStages, getTrendingStages} from '../apiCalls/stages'
 import {getArenaByUser, getFollowedArenas, getGlobalSpotlightPerformances, getLocalArenas, getLocalSpotlightPerformances, getRegionalSpotlightPerformances, getUserSpotlights} from '../apiCalls/arenas'
-// import {  } from '../apiCalls/user';
-
-
 
 
 
@@ -204,10 +199,8 @@ export default function Home() {
         await Promise.all([
           getUserTalent(user._id, setUserTalents),
           getNotificationByUser(user._id, setNotifications),
-          // getFollowings(user._id, setFollowings),
           getUserFriends(user._id, setUserFriends),
           getUserFriendRequestReceived(user._id , setUserFriendRequestsReceived),
-          // getFollowData(user._id, setFollow),
           getFavouriteStages(user._id, setFavouriteStages),
           getuserFollowers(user._id , setUserFollowers),
           getuserFollowings(user._id , setUserFollowings),
@@ -236,7 +229,8 @@ export default function Home() {
                                                  })
                            await Promise.all([getRegionTalentStages(res, setRegionStages),
                                                getTrendingStages(res, setTrendingStages),
-                                               getLocalArenas(res,{userId:user._id}, setLocalArenas)]
+                                              //  getLocalArenas(res,{userId:user._id}, setLocalArenas)
+                                              ]
                            )
                        })
         await getGlobalSpotlightPerformances(globalSpotlightPage)
@@ -286,9 +280,6 @@ export default function Home() {
   return (
 
        <View
-          //  style={{ 
-          //   paddingTop:Platform.OS == "ios" ? insets.top : insets.top
-          // }}
            className=" flex-1  flex-col justify-start items-center py- bg-black primary [#0f1010]">
          
        
@@ -381,21 +372,11 @@ export default function Home() {
              width:"100%",
              }}/>
 
-         
-          {showFavourite && 
-          <FollowingDrawer   visible={showFavourite}
-          onClose={() => setShowFavourite(false)}/>}
-
           <NotificationDrawer
           visible={showNotifications}
           onClose={() => setShowNotifications(false)}
           />
       
-          <ProfileDrawer
-          visible={showProfile}
-          onClose={() => setShowProfile(false)}
-          />
-          
           {showSearch && (
           <SearchDrawer
           visible={showSearch}

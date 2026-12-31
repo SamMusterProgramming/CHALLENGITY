@@ -37,9 +37,9 @@ export default function HeaderApp({
   const LIGHT_GOLD = "#FFE9A6";
 
   const compact = screenWidth < 350;
-  const controlSize = compact ? 33 : 37;
-  const iconSize = compact ? scale(28) : scale(25);
-  const navButtonWidth = compact ? 29 : 44;
+  const controlSize = compact ? 33 : 42;
+  const iconSize = compact ? scale(28) : scale(30);
+  const navButtonWidth = compact ? 29 : scale(60);
   const navHeight = compact ? scale(38) : scale(40);
 
   // Replace this with your chosen local or remote image.
@@ -157,7 +157,7 @@ export default function HeaderApp({
                 borderRadius: 999,
                 padding: 4,
                 borderWidth: 1,
-                borderColor: "rgba(255,222,145,0.62)",
+                borderColor: "rgba(255,222,145,0.42)",
                 // backgroundColor: "rgba(232,185,90,0.08)",
                 // shadowColor: "#E8B95A",
                 // shadowOffset: { width: 0, height: 0 },
@@ -165,7 +165,7 @@ export default function HeaderApp({
                 // shadowRadius: 7,
                 // elevation: 3,
               }}
-              className = "flex-row justify-between items-center px -4"   >
+              className = "flex-row justify-between items-center px- 4"   >
          
                 {/* DISCOVERY */}
                 <TouchableOpacity
@@ -183,7 +183,7 @@ export default function HeaderApp({
                   <Text
                     style={{
                       color: LIGHT_GOLD,
-                      fontSize: compact ? scale(23) : scale(25),
+                      fontSize: compact ? scale(23) : scale(29),
                       includeFontPadding: false,
                       textShadowColor: "rgba(255,222,145,0.65)",
                       textShadowRadius: 5,
@@ -231,7 +231,7 @@ export default function HeaderApp({
                 />
 
                 {/* FOLLOWING */}
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   activeOpacity={0.65}
                   accessibilityRole="button"
                   accessibilityLabel="Following"
@@ -244,22 +244,83 @@ export default function HeaderApp({
                   }}
                 >
                   <FollowingIcon
-                    size={compact ? iconSize: iconSize + 2}
+                    size={compact ? iconSize: iconSize +4 }
                     color={LIGHT_GOLD}
                   />
+                </TouchableOpacity> */}
+
+                <View
+                  style={{
+                    width: 1,
+                    height: controlSize * 0.48,
+                    backgroundColor: "rgba(255,222,145,0.45)",
+                  }}
+                />
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    unread > 0
+                      ? `Notifications, ${unread} unread`
+                      : "Notifications"
+                  }
+                  onPress={() =>
+                    setShowNotifications(!showNotifications)
+                  }
+                  style={{
+                    width: compact ? navButtonWidth : navButtonWidth,
+                    height: controlSize,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                    <NotificationIcon
+                      size={compact ? iconSize -2 : iconSize -4 }
+                      color={LIGHT_GOLD}
+                    />
+
+                    {unread > 0 && (
+                      <View
+                        style={{
+                          position: "absolute",
+                          top: 2,
+                          left: 14,
+                          width: 16,
+                          height: 16,
+                          // paddingHorizontal: 3,
+                          borderRadius: 9,
+                          // borderWidth: 1,
+                          // borderColor: "#FFFFFF", // "#080706",
+                          backgroundColor:  "#D71920",
+                          // alignItems: "center",
+                          // justifyContent: "center",
+                        }}
+                        className = "items-center justify-center text-center"
+                      >
+                        <Text
+                          style={{
+                            color: "#FFFFFF",
+                            fontSize: scale(8),
+                            fontWeight: "800",
+                            // includeFontPadding: false,
+                          }} >
+                          {unread > 99 ? "99+" : unread}
+                        </Text>
+                      </View>
+                    )}
+                  {/* </LinearGradient> */}
                 </TouchableOpacity>
          
             </View>
-
-  
           </View>
 
 
 
-         <View
+         {/* <View
          className = "flex-row gap-2">
            
-                     {/* NOTIFICATION MEDALLION */}
+            
                      <TouchableOpacity
               activeOpacity={0.7}
               accessibilityRole="button"
@@ -272,8 +333,6 @@ export default function HeaderApp({
                 setShowNotifications(!showNotifications)
               }
               style={{
-                // width: controlSize + 2,
-                // height: controlSize + 2,
                 borderRadius: 999,
                 padding: 8,
                 borderWidth: 1,
@@ -284,16 +343,6 @@ export default function HeaderApp({
            
               }}
             >
-              {/* <LinearGradient
-                colors={["#241A0C", "#090807", "#171006"]}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  borderRadius: 999,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              > */}
                 <NotificationIcon
                   size={compact ? iconSize-2 : iconSize-2 }
                   color={LIGHT_GOLD}
@@ -328,47 +377,25 @@ export default function HeaderApp({
                     </Text>
                   </View>
                 )}
-              {/* </LinearGradient> */}
+         
             </TouchableOpacity>
 
-            {/* PROFILE MEDALLION */}
+
             <TouchableOpacity
               activeOpacity={0.75}
               accessibilityRole="button"
               accessibilityLabel="Open profile"
               onPress={() => setShowProfile(true)}
               style={{
-                // width: controlSize + 3,
-                // height: controlSize + 3,
                 borderRadius: 999,
                 padding: 8,
                 borderWidth: 1,
                 borderColor: "rgba(255,222,145,0.88)",
-                // backgroundColor: "rgba(232,185,90,0.12)",
-              
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              {/* <LinearGradient
-                colors={["#FFE9A6", "#A96716", "#E8B95A"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  borderRadius: 999,
-                  padding: 1,
-                }}
-              > */}
-                {/* <View
-                  style={{
-                    flex: 1,
-                    borderRadius: 999,
-                    padding: 1,
-                    backgroundColor: "#100D08",
-                  }}
-                > */}
+            
                   <Image
                     source={
                       user?.profileImage?.publicUrl
@@ -382,11 +409,10 @@ export default function HeaderApp({
                       borderRadius : 999
                     }}
                   />
-                {/* </View> */}
-              {/* </LinearGradient> */}
+    
             </TouchableOpacity>
       
-         </View>
+         </View> */}
 
 
         </View>

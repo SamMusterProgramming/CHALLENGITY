@@ -31,7 +31,7 @@ const countryFlags = {
   bm: require("../../assets/flags/bm.webp"),
   bn: require("../../assets/flags/bn.webp"),
   bo: require("../../assets/flags/bo.webp"),
-  bq: require("../../assets/flags/bq-bo.webp"),
+  bq: require("../../assets/flags/bq.webp"),
   br: require("../../assets/flags/br.webp"),
   bs: require("../../assets/flags/bs.webp"),
   bt: require("../../assets/flags/bt.webp"),
@@ -193,7 +193,7 @@ const countryFlags = {
   sd: require("../../assets/flags/sd.webp"),
   se: require("../../assets/flags/se.webp"),
   sg: require("../../assets/flags/sg.webp"),
-  sh: require("../../assets/flags/sh-ac.webp"),
+  sh: require("../../assets/flags/sh.webp"),
   si: require("../../assets/flags/si.webp"),
   sk: require("../../assets/flags/sk.webp"),
   sl: require("../../assets/flags/sl.webp"),
@@ -236,13 +236,13 @@ const countryFlags = {
   vu: require("../../assets/flags/vu.webp"),
   wf: require("../../assets/flags/wf.webp"),
   ws: require("../../assets/flags/ws.webp"),
-  xk: require("../../assets/flags/xk.webp"),
+  // xk: require("../../assets/flags/xk.webp"),
   ye: require("../../assets/flags/ye.webp"),
   yt: require("../../assets/flags/yt.webp"),
   za: require("../../assets/flags/za.webp"),
   zm: require("../../assets/flags/zm.webp"),
   zw: require("../../assets/flags/zw.webp"),
-  xx: require("../../assets/flags/xx.webp"),
+  // xx: require("../../assets/flags/xx.webp"),
 };
 
 export default function CountryFlag({ code, size = 32 }) {

@@ -1,33 +1,545 @@
-import React, { useEffect, useState } from "react";
+
+
+// import React from "react";
+// import {
+//   View,
+//   Text,
+//   Image,
+//   TouchableOpacity,
+// } from "react-native";
+// import { LinearGradient } from "expo-linear-gradient";
+// import { MaterialCommunityIcons } from "@expo/vector-icons";
+
+// import { useGlobalContext } from "../../../context/GlobalProvider";
+// import { formatCount } from "../../../helper";
+
+// import RisingStarIcon from "../../svgIcons/RisingStarIcon";
+// import CountryFlag from "../../common/CountryFlag";
+// import TalentIconSelector from "../../common/talentIconSelector";
+
+// export default function FeaturedCard({
+//   entry,
+//   setSelectedPost,
+//   onPress,
+//   width,
+//   height,
+// }) {
+//   const { scale, spacing } = useGlobalContext();
+
+//   const arena = entry?.arena || {};
+
+//   const isLocalSpotlight = !!entry?.localSpotlight?.spotlight;
+//   const isRegionalSpotlight = !!entry?.regionalSpotlight?.spotlight;
+//   const isGlobalSpotlight = !!entry?.globalSpotlight?.spotlight;
+
+//   const isSpotlight =
+//     isLocalSpotlight ||
+//     isRegionalSpotlight ||
+//     isGlobalSpotlight;
+
+//   const spotlightTypes = [
+//     isLocalSpotlight && "LOCAL",
+//     isRegionalSpotlight && "REGIONAL",
+//     isGlobalSpotlight && "GLOBAL",
+//   ].filter(Boolean);
+
+//   const spotlightLabel = spotlightTypes.length
+//     ? spotlightTypes.join(" • ")
+//     : "PROGRESSIVE";
+
+//   const fires = entry?.fireCount ?? entry?.fireCounth ?? 0;
+//   const views = entry?.viewCount ?? entry?.views ?? 0;
+
+//   const thumbnail =
+//     entry?.media?.thumbnail?.cdnUrl ||
+//     entry?.media?.thumbnail?.url;
+
+//   const caption =
+//     entry?.caption ||
+//     entry?.title ||
+//     entry?.performanceName ||
+//     "Performance";
+
+//   const arenaName =
+//     arena?.arenaName ||
+//     entry?.userName ||
+//     entry?.username ||
+//     entry?.ownerName ||
+//     "Arena performer";
+
+//   const talentType = arena?.talentType || "";
+//   const region = arena?.region || "";
+//   const arenaImage =
+//     arena?.profileImage?.publicUrl ||
+//     arena?.profileImage?.url;
+
+//   const cardHeight = height || spacing(420);
+//   const imageHeight = "69%";
+
+//   const handlePress = () => {
+//     if (setSelectedPost) {
+//       setSelectedPost(entry);
+//     } else {
+//       onPress?.(entry);
+//     }
+//   };
+
+//   return (
+//     <View
+//       style={{
+//         width,
+//         height: cardHeight,
+//         backgroundColor: "#080808",
+//         borderRadius: scale(18),
+//         overflow: "hidden",
+//       }}
+//     >
+//       <TouchableOpacity
+//         activeOpacity={0.94}
+//         onPress={handlePress}
+//         style={{
+//           flex: 1,
+//           backgroundColor: "#0D0D0D",
+//           borderRadius: scale(18),
+//           overflow: "hidden",
+//           borderWidth: 1,
+//           borderColor: "rgba(232,185,90,0.22)",
+//         }}
+//       >
+//         {/* PERFORMANCE IMAGE */}
+//         <View
+//           style={{
+//             width: "100%",
+//             height: imageHeight,
+//             backgroundColor: "#151515",
+//           }}
+//         >
+//           {thumbnail ? (
+//             <Image
+//               source={{ uri: thumbnail }}
+//               resizeMode="cover"
+//               style={{
+//                 width: "100%",
+//                 height: "100%",
+//               }}
+//             />
+//           ) : (
+//             <View
+//               style={{
+//                 flex: 1,
+//                 alignItems: "center",
+//                 justifyContent: "center",
+//                 backgroundColor: "#151515",
+//               }}
+//             >
+//               <MaterialCommunityIcons
+//                 name="video-outline"
+//                 size={scale(48)}
+//                 color="#66615A"
+//               />
+//               <Text
+//                 style={{
+//                   color: "#77716A",
+//                   fontSize: scale(10),
+//                   marginTop: spacing(8),
+//                   letterSpacing: 1,
+//                 }}
+//               >
+//                 PERFORMANCE
+//               </Text>
+//             </View>
+//           )}
+
+//           {/* CINEMATIC GRADIENT */}
+//           <LinearGradient
+//             pointerEvents="none"
+//             colors={[
+//               "rgba(0,0,0,0.48)",
+//               "rgba(0,0,0,0.08)",
+//               "transparent",
+//               "rgba(0,0,0,0.18)",
+//               "rgba(0,0,0,0.88)",
+//             ]}
+//             locations={[0, 0.25, 0.48, 0.7, 1]}
+//             style={{
+//               position: "absolute",
+//               top: 0,
+//               left: 0,
+//               right: 0,
+//               bottom: 0,
+//             }}
+//           />
+
+//           {/* TOP LABELS */}
+//           <View
+//             style={{
+//               position: "absolute",
+//               top: spacing(12),
+//               left: spacing(12),
+//               right: spacing(12),
+//               flexDirection: "row",
+//               justifyContent: "space-between",
+//               alignItems: "flex-start",
+//             }}
+//           >
+//             {isSpotlight ? (
+//               <View
+//                 style={{
+//                   flexDirection: "row",
+//                   alignItems: "center",
+//                   backgroundColor: "rgba(8,8,8,0.82)",
+//                   borderWidth: 1,
+//                   borderColor: "rgba(232,185,90,0.42)",
+//                   borderRadius: scale(8),
+//                   paddingHorizontal: spacing(9),
+//                   paddingVertical: spacing(6),
+//                 }}
+//               >
+//                 <RisingStarIcon size={scale(19)} />
+
+//                 <View
+//                   style={{
+//                     marginLeft: spacing(7),
+//                   }}
+//                 >
+//                   <Text
+//                     style={{
+//                       color: "#FFE3A3",
+//                       fontSize: scale(9),
+//                       fontWeight: "900",
+//                       letterSpacing: 1.1,
+//                     }}
+//                   >
+//                     SPOTLIGHT
+//                   </Text>
+
+//                   <Text
+//                     style={{
+//                       color: "rgba(255,255,255,0.68)",
+//                       fontSize: scale(7),
+//                       fontWeight: "600",
+//                       marginTop: 2,
+//                       letterSpacing: 0.7,
+//                     }}
+//                   >
+//                     {spotlightLabel}
+//                   </Text>
+//                 </View>
+//               </View>
+//             ) : (
+//               <View
+//                 style={{
+//                   backgroundColor: "rgba(8,8,8,0.72)",
+//                   borderRadius: scale(7),
+//                   paddingHorizontal: spacing(9),
+//                   paddingVertical: spacing(6),
+//                 }}
+//               >
+//                 <Text
+//                   style={{
+//                     color: "#F2E8D2",
+//                     fontSize: scale(8),
+//                     fontWeight: "800",
+//                     letterSpacing: 1,
+//                   }}
+//                 >
+//                   ARENA PERFORMANCE
+//                 </Text>
+//               </View>
+//             )}
+
+//             <View
+//               style={{
+//                 width: scale(34),
+//                 height: scale(34),
+//                 borderRadius: scale(17),
+//                 backgroundColor: "rgba(8,8,8,0.72)",
+//                 alignItems: "center",
+//                 justifyContent: "center",
+//                 borderWidth: 1,
+//                 borderColor: "rgba(255,255,255,0.12)",
+//               }}
+//             >
+//               <MaterialCommunityIcons
+//                 name="play"
+//                 size={scale(17)}
+//                 color="#FFFFFF"
+//                 style={{ marginLeft: 2 }}
+//               />
+//             </View>
+//           </View>
+
+//           {/* ENGAGEMENT METRICS */}
+//           <View
+//             style={{
+//               position: "absolute",
+//               right: spacing(13),
+//               bottom: spacing(12),
+//               flexDirection: "row",
+//               alignItems: "center",
+//               gap: spacing(13),
+//             }}
+//           >
+//             <View
+//               style={{
+//                 flexDirection: "row",
+//                 alignItems: "center",
+//               }}
+//             >
+//               <MaterialCommunityIcons
+//                 name="eye-outline"
+//                 size={scale(14)}
+//                 color="rgba(255,255,255,0.9)"
+//               />
+
+//               <Text
+//                 style={{
+//                   color: "#FFFFFF",
+//                   fontSize: scale(9),
+//                   fontWeight: "700",
+//                   marginLeft: spacing(4),
+//                 }}
+//               >
+//                 {formatCount(views)}
+//               </Text>
+//             </View>
+
+//             <View
+//               style={{
+//                 flexDirection: "row",
+//                 alignItems: "center",
+//               }}
+//             >
+//               <MaterialCommunityIcons
+//                 name="fire"
+//                 size={scale(14)}
+//                 color="#E8B95A"
+//               />
+
+//               <Text
+//                 style={{
+//                   color: "#FFE3A3",
+//                   fontSize: scale(9),
+//                   fontWeight: "800",
+//                   marginLeft: spacing(4),
+//                 }}
+//               >
+//                 {formatCount(fires)}
+//               </Text>
+//             </View>
+//           </View>
+//         </View>
+
+//         {/* INFORMATION PANEL */}
+//         <View
+//           style={{
+//             flex: 1,
+//             paddingHorizontal: spacing(13),
+//             paddingVertical: spacing(11),
+//             backgroundColor: "#0D0D0D",
+//           }}
+//         >
+//           {/* TOP INFORMATION ROW */}
+//           <View
+//             style={{
+//               flexDirection: "row",
+//               alignItems: "center",
+//               flex: 1,
+//             }}
+//           >
+//             {/* ARENA AVATAR */}
+//             <View
+//               style={{
+//                 width: scale(49),
+//                 height: scale(49),
+//                 borderRadius: scale(25),
+//                 padding: scale(2),
+//                 backgroundColor: "rgba(232,185,90,0.22)",
+//                 borderWidth: 1,
+//                 borderColor: "rgba(232,185,90,0.55)",
+//               }}
+//             >
+//               {arenaImage ? (
+//                 <Image
+//                   source={{ uri: arenaImage }}
+//                   resizeMode="cover"
+//                   style={{
+//                     width: "100%",
+//                     height: "100%",
+//                     borderRadius: scale(23),
+//                   }}
+//                 />
+//               ) : (
+//                 <View
+//                   style={{
+//                     flex: 1,
+//                     borderRadius: scale(23),
+//                     backgroundColor: "#24201A",
+//                     alignItems: "center",
+//                     justifyContent: "center",
+//                   }}
+//                 >
+//                   <MaterialCommunityIcons
+//                     name="account-outline"
+//                     size={scale(23)}
+//                     color="#E8B95A"
+//                   />
+//                 </View>
+//               )}
+//             </View>
+
+//             {/* ARENA DETAILS */}
+//             <View
+//               style={{
+//                 flex: 1,
+//                 marginLeft: spacing(11),
+//                 justifyContent: "center",
+//                 paddingRight: spacing(5),
+//               }}
+//             >
+//               <Text
+//                 numberOfLines={1}
+//                 style={{
+//                   color: "#F5F0E7",
+//                   fontSize: scale(13),
+//                   fontWeight: "800",
+//                   letterSpacing: 0.15,
+//                 }}
+//               >
+//                 {arenaName}
+//               </Text>
+
+//               <Text
+//                 numberOfLines={2}
+//                 style={{
+//                   color: "rgba(255,255,255,0.62)",
+//                   fontSize: scale(10),
+//                   lineHeight: scale(14),
+//                   marginTop: spacing(4),
+//                 }}
+//               >
+//                 {caption}
+//               </Text>
+//             </View>
+
+//             {/* COUNTRY */}
+//             {region ? (
+//               <View
+//                 style={{
+//                   alignItems: "center",
+//                   justifyContent: "center",
+//                   marginLeft: spacing(5),
+//                   paddingLeft: spacing(9),
+//                   borderLeftWidth: 1,
+//                   borderLeftColor: "rgba(255,255,255,0.1)",
+//                 }}
+//               >
+//                 <CountryFlag
+//                   code={region}
+//                   size={scale(25)}
+//                 />
+
+//                 <Text
+//                   style={{
+//                     color: "rgba(255,255,255,0.7)",
+//                     fontSize: scale(8),
+//                     fontWeight: "700",
+//                     letterSpacing: 0.7,
+//                     marginTop: spacing(4),
+//                   }}
+//                 >
+//                   {region}
+//                 </Text>
+//               </View>
+//             ) : null}
+//           </View>
+
+//           {/* BOTTOM CATEGORY ROW */}
+//           <View
+//             style={{
+//               flexDirection: "row",
+//               alignItems: "center",
+//               justifyContent: "space-between",
+//               marginTop: spacing(7),
+//               paddingTop: spacing(8),
+//               borderTopWidth: 1,
+//               borderTopColor: "rgba(255,255,255,0.07)",
+//             }}
+//           >
+//             <View
+//               style={{
+//                 flexDirection: "row",
+//                 alignItems: "center",
+//               }}
+//             >
+//               {talentType ? (
+//                 <>
+//                   <TalentIconSelector
+//                     code={talentType.toUpperCase()}
+//                     size={scale(17)}
+//                   />
+
+//                   <Text
+//                     style={{
+//                       color: "#E8B95A",
+//                       fontSize: scale(8),
+//                       fontWeight: "800",
+//                       letterSpacing: 1,
+//                       marginLeft: spacing(6),
+//                     }}
+//                   >
+//                     {talentType.toUpperCase()}
+//                   </Text>
+//                 </>
+//               ) : (
+//                 <Text
+//                   style={{
+//                     color: "#E8B95A",
+//                     fontSize: scale(8),
+//                     fontWeight: "800",
+//                     letterSpacing: 1,
+//                   }}
+//                 >
+//                   ARENA
+//                 </Text>
+//               )}
+//             </View>
+
+//             <Text
+//               style={{
+//                 color: "rgba(255,255,255,0.38)",
+//                 fontSize: scale(8),
+//                 fontWeight: "700",
+//                 letterSpacing: 0.8,
+//               }}
+//             >
+//               {isSpotlight ? "FEATURED PERFORMANCE" : "PERFORMANCE"}
+//             </Text>
+//           </View>
+//         </View>
+//       </TouchableOpacity>
+//     </View>
+//   );
+// }
+
+
+
+import React from "react";
 import {
   View,
   Text,
   Image,
   TouchableOpacity,
-  Pressable,
-
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import {  MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
-// import {
-//   deleteArenaPost,
-//   isUserFiredPost,
-//   toggleArenaPostFire,
-//   toggleArenaPostSpotlight,
-// } from "../../../apiCalls";
-import { useLoading } from "../../../context/loadingContext";
 import { useGlobalContext } from "../../../context/GlobalProvider";
-import { countries, stageIcons } from "../../../utilities/TypeData";
-import RisingStarIcon from "../../svgIcons/RisingStarIcon";
-import ArenaIcon from "../../svgIcons/tab/ArenaIcon";
-import ArenaPortalIcon from "../../svgIcons/ArenaPortalIcon";
 import { formatCount } from "../../../helper";
-import TalentIcon from "../../custom/TalentIcon";
+
+import RisingStarIcon from "../../svgIcons/RisingStarIcon";
 import CountryFlag from "../../common/CountryFlag";
 import TalentIconSelector from "../../common/talentIconSelector";
-
-
 
 export default function FeaturedCard({
   entry,
@@ -36,21 +548,9 @@ export default function FeaturedCard({
   width,
   height,
 }) {
+  const { scale, spacing } = useGlobalContext();
 
-  const {
-    user,
-    setSelectedArena,
-    setUserArenas,
-    setOpenArenaAlertModal,
-    setArenaActionModal,
-    scale,
-    spacing,
-    getFeaturedThumbnailHeight
-  } = useGlobalContext();
-  const { showLoading, hideLoading } = useLoading();
-
-  const [hasFired, setHasFired] = useState(false);
-  const [isReady, setIsReady] = useState(entry?.temp || false);
+  const arena = entry?.arena || {};
 
   const isLocalSpotlight = !!entry?.localSpotlight?.spotlight;
   const isRegionalSpotlight = !!entry?.regionalSpotlight?.spotlight;
@@ -72,68 +572,82 @@ export default function FeaturedCard({
     : "PROGRESSIVE";
 
   const fires = entry?.fireCount ?? entry?.fireCounth ?? 0;
-  const comments = entry?.commentCount ?? entry?.ccommentCount ?? 0;
   const views = entry?.viewCount ?? entry?.views ?? 0;
-  const shares = entry?.shareCount ?? entry?.shares ?? 0;
-
-  const duration =
-      entry?.duration ||
-      entry?.videoDuration ||
-      entry?.media?.duration ||
-    null;
 
   const thumbnail =
     entry?.media?.thumbnail?.cdnUrl ||
     entry?.media?.thumbnail?.url;
 
   const caption =
-      entry?.caption ||
-      entry?.title ||
-      entry?.performanceName ||
-     "Performance";
+    entry?.caption ||
+    entry?.title ||
+    entry?.performanceName ||
+    "Performance";
 
-  const performerName =
-      entry?.userName ||
-      entry?.username ||
-      entry?.ownerName ||
-      entry?.arena.arenaName ||
+  const arenaName =
+    arena?.arenaName ||
+    entry?.userName ||
+    entry?.username ||
+    entry?.ownerName ||
     "Arena performer";
 
-  const openPerformance = () => {
-    setSelectedPost?.(entry);
-    onPress?.(entry);
+  const talentType = arena?.talentType || "";
+  const region = arena?.region || "";
+
+  const arenaImage =
+    arena?.profileImage?.publicUrl ||
+    arena?.profileImage?.url;
+
+  const cardHeight = spacing(420);
+  const footerHeight = scale(110);
+  const imageHeight = cardHeight - footerHeight;
+
+  const handlePress = () => {
+    if (setSelectedPost) {
+      setSelectedPost(entry);
+    } else {
+      onPress?.(entry);
+    }
   };
 
   return (
     <View
       style={{
         width,
-        height: spacing(420),
+        height: cardHeight,
+        backgroundColor: "#080808",
+        borderRadius: scale(18),
+        overflow: "hidden",
       }}
-      className="justify-start  items-center  bg-[#000000]"
     >
-
       <TouchableOpacity
-        activeOpacity={0.96}
-        onPress = { () => setSelectedPost(entry) } 
-        className = "w-full p- 2 flex-1 rounded-t-xl bg-black border-l-2 border-r-2 border-t-2 border-primary justify-center items-center "  
-        >
+        activeOpacity={0.94}
+        onPress={handlePress}
+        style={{
+          flex: 1,
+          backgroundColor: "#0D0D0D",
+          borderRadius: scale(18),
+          overflow: "hidden",
+          borderWidth: 1,
+          borderColor: "rgba(232,185,90,0.28)",
+        }}
+      >
+        {/* PERFORMANCE IMAGE */}
         <View
           style={{
+            width: "100%",
+            height: imageHeight,
+            backgroundColor: "#151515",
           }}
-          className="flex-row justify-center items-start flex-1"
-          >
+        >
           {thumbnail ? (
             <Image
               source={{ uri: thumbnail }}
-              // resizeMode="cover"
-              resizeMethod= "cover"
+              resizeMode="cover"
               style={{
                 width: "100%",
-                height: "86%",
-                // alignSelf : "center"
+                height: "100%",
               }}
-              className = "rounded-t-xl"
             />
           ) : (
             <View
@@ -141,323 +655,394 @@ export default function FeaturedCard({
                 flex: 1,
                 alignItems: "center",
                 justifyContent: "center",
+                backgroundColor: "#151515",
               }}
             >
               <MaterialCommunityIcons
                 name="video-outline"
-                size={40}
-                color="#45494D"
+                size={scale(48)}
+                color="#66615A"
               />
+              <Text
+                style={{
+                  color: "#77716A",
+                  fontSize: scale(10),
+                  marginTop: spacing(8),
+                  letterSpacing: 1,
+                }}
+              >
+                PERFORMANCE
+              </Text>
             </View>
           )}
 
+          {/* CINEMATIC GRADIENT */}
           <LinearGradient
             pointerEvents="none"
             colors={[
-              "rgba(0,0,0,0.35)",
-              "rgba(0,0,0,0.28)",
-              "rgba(0,0,0,0.16)",
+              "rgba(0,0,0,0.48)",
+              "rgba(0,0,0,0.08)",
               "transparent",
+              "rgba(0,0,0,0.18)",
+              "rgba(0,0,0,0.88)",
             ]}
-            locations={[0, 0.38, 0.62, 1]}
+            locations={[0, 0.25, 0.48, 0.7, 1]}
             style={{
               position: "absolute",
-              left: 0,
-              right: 0,
               top: 0,
-              height: "58%",
-            }}
-          />
-
-          <LinearGradient
-            pointerEvents="none"
-            colors={[
-              "transparent",
-              "rgba(0,0,0,0.25)",
-              "rgba(0,0,0,0.38)",
-              "rgba(0,0,0,0.86)",
-            ]}
-            locations={[0, 0.38, 0.62, 1]}
-            style={{
-              position: "absolute",
               left: 0,
               right: 0,
-              bottom: 2,
-              height: "88%",
+              bottom: 0,
             }}
           />
 
+          {/* TOP LABELS */}
           <View
             style={{
               position: "absolute",
-              top: 5,
-              left: 5,
-              // right: 11,
+              top: spacing(12),
+              left: spacing(12),
+              right: spacing(12),
               flexDirection: "row",
-              alignItems: "center",
               justifyContent: "space-between",
-            }}  >
-
-            {isSpotlight && (
-            <View
-              style={{
-                flexDirection: "col",
-                alignItems: "center",
-                paddingHorizontal: 9,
-                paddingVertical: 6,
-                // borderRadius: 999,
-              }}
-              className = "bg-black/40 p-1 rounded-md"  >
-            
-              <RisingStarIcon size={scale(30)} />
-              
-              <Text
-                  style={{
-                    color: "#E8B95A",
-                    fontSize: scale(7),
-                    fontWeight: "700",
-                    marginTop :5
-                  }}
-                >
-                  SPOTLIGHT
-              </Text>
-            
-            </View>
-            ) }
-            
-          </View>
-
-            <View
-              style={{
-                position: "absolute",
-                right: 23,
-                right: 13,
-                bottom: scale(55),
-                flexDirection: "row",
-                alignItems: "center",
-              }}   >
+              alignItems: "flex-start",
+            }}
+          >
+            {isSpotlight ? (
               <View
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
-                  marginRight: 26,
+                  backgroundColor: "rgba(8,8,8,0.42)",
+                  // borderWidth: 1,
+                  // borderColor: "rgba(232,185,90,0.42)",
+                  // borderRadius: scale(8),
+                  paddingHorizontal: spacing(9),
+                  paddingVertical: spacing(6),
                 }}
               >
-                <MaterialCommunityIcons
-                  name="eye-outline"
-                  size={scale(14)}
-                  color="#FFFFFF"
-                />
+                <RisingStarIcon size={scale(25)} />
+
+                {/* <View style={{ marginLeft: spacing(7) }}>
+                  <Text
+                    style={{
+                      color: "#FFE3A3",
+                      fontSize: scale(9),
+                      fontWeight: "900",
+                      letterSpacing: 1.1,
+                    }}
+                  >
+                    SPOTLIGHT
+                  </Text>
+
+                  <Text
+                    style={{
+                      color: "rgba(255,255,255,0.68)",
+                      fontSize: scale(7),
+                      fontWeight: "600",
+                      marginTop: 2,
+                      letterSpacing: 0.7,
+                    }}
+                  >
+                    {spotlightLabel}
+                  </Text>
+                </View> */}
+              </View>
+            ) : (
+              <View
+                style={{
+                  backgroundColor: "rgba(8,8,8,0.72)",
+                  borderRadius: scale(7),
+                  paddingHorizontal: spacing(9),
+                  paddingVertical: spacing(6),
+                }}
+              >
                 <Text
                   style={{
-                    marginLeft: 4,
-                    color: "#FFFFFF",
-                    fontSize: scale(9),
+                    color: "#F2E8D2",
+                    fontSize: scale(8),
                     fontWeight: "800",
+                    letterSpacing: 1,
                   }}
                 >
-                  {formatCount(views)}
+                  ARENA PERFORMANCE
                 </Text>
               </View>
+            )}
 
-              <TouchableOpacity
-                activeOpacity={0.75}
+            <View
+              style={{
+                width: scale(34),
+                height: scale(34),
+                borderRadius: scale(17),
+                backgroundColor: "rgba(8,8,8,0.72)",
+                alignItems: "center",
+                justifyContent: "center",
+                borderWidth: 1,
+                borderColor: "rgba(255,255,255,0.12)",
+              }}
+            >
+              <MaterialCommunityIcons
+                name="play"
+                size={scale(17)}
+                color="#FFFFFF"
+                style={{ marginLeft: 2 }}
+              />
+            </View>
+          </View>
+
+          {/* ENGAGEMENT METRICS */}
+          <View
+            style={{
+              position: "absolute",
+              right: spacing(13),
+              bottom: spacing(12),
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing(13),
+            }}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+            >
+              <MaterialCommunityIcons
+                name="eye-outline"
+                size={scale(14)}
+                color="rgba(255,255,255,0.9)"
+              />
+
+              <Text
                 style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  marginRight: 26,
+                  color: "#FFFFFF",
+                  fontSize: scale(9),
+                  fontWeight: "700",
+                  marginLeft: spacing(4),
                 }}
               >
-                <MaterialCommunityIcons
-                  name={hasFired ? "fire" : "fire"}
-                  size={scale(14)}
-                  color={hasFired ? "#EAB308" : "#FFFFFF"}
-                />
-                <Text
-                  style={{
-                    marginLeft: 4,
-                    color: hasFired ? "#EAB308" : "#FFFFFF",
-                    fontSize: scale(9),
-                    fontWeight: "800",
-                  }}
-                >
-                  {formatCount(fires)}
-                </Text>
-              </TouchableOpacity>
-            
+                {formatCount(views)}
+              </Text>
             </View>
 
             <View
-              className="bg-[gold]/60  items-center rounded-full absolute bot tom-0  justify-center"
               style={{
-                bottom :spacing(20) ,
-                left: spacing(100),
-                padding : spacing(2),
-                zIndex :1002,
-              }}>
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+            >
+              <MaterialCommunityIcons
+                name="fire"
+                size={scale(14)}
+                color="#E8B95A"
+              />
+
+              <Text
+                style={{
+                  color: "#FFE3A3",
+                  fontSize: scale(9),
+                  fontWeight: "800",
+                  marginLeft: spacing(4),
+                }}
+              >
+                {formatCount(fires)}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* FOOTER - FIXED HEIGHT */}
+        <View
+          style={{
+            height: footerHeight,
+            flexShrink: 0,
+            paddingHorizontal: spacing(13),
+            paddingVertical: spacing(11),
+            backgroundColor: "#0D0D0D",
+          }}
+        >
+          {/* TOP INFORMATION ROW */}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              flex: 1,
+            }}
+          >
+            {/* ARENA AVATAR */}
+            <View
+              style={{
+                width: scale(49),
+                height: scale(49),
+                borderRadius: scale(25),
+                padding: scale(2),
+                backgroundColor: "rgba(232,185,90,0.22)",
+                borderWidth: 1,
+                borderColor: "rgba(232,185,90,0.55)",
+              }}
+            >
+              {arenaImage ? (
                 <Image
-                  source={{ uri: entry.arena.profileImage.publicUrl }}
+                  source={{ uri: arenaImage }}
                   resizeMode="cover"
                   style={{
-                    width: scale(90),
-                    height: scale(90),
+                    width: "100%",
+                    height: "100%",
+                    borderRadius: scale(23),
                   }}
-                  className ="rounded-full"
                 />
-            </View>
- 
-        </View>
-
-      </TouchableOpacity>
-
-
-
-       <View
-            className="flex-row bg- [#161a20] rounded- b-[30px]  justify-between w-full"
-            style={{
-                // marginTop: spacing(6),
-                height : scale(110)
-            }}  >
-
-       
-
-            <View 
-             style = {{
-              paddingVertical: spacing(8),
-              paddingHorizontal: spacing(8),
-              top : - scale(25)
-             }}
-             className = " justify-center absolute to p-0 [-30] left-2 z-50 items-center gap-2 bg-[#000000] round ed-bl-[10px] roun ded-full  gap -4" >
-                      
-                      <TalentIconSelector code={entry.arena.talentType.toUpperCase()} size={scale(60)} />
-                      <Text
-                           className = " uppercase"
-                           style={{
-                           // marginTop: spacing(3),
-                             color: "#fff",
-                             fontSize: scale(10),
-                             fontWeight: "600",
-                             letterSpacing: scale(0.8),
-                             
-                           }}  >
-                          {entry.arena.talentType.toUpperCase()}
-                      </Text>
-
-            </View>
-
-            
-            {/* METRICS */}
-            <View
-             className = "flex-1  justify-center b g-[#202021] items-center">
-                   
-                  <Pressable
-                    android_ripple={{
-                      color: "rgba(232,185,90,0.06)",
-                    }}
-                    style={{
-      
-                    }}
-                    className = "justify-start bg-black  flex-1   items-start"
-                  >
-                    <View 
-                    style ={{
-                      paddingLeft : spacing(110),
-                      paddingTop : spacing(4)
-                    }}
-                     className=" bg-black border-x-2 border-b-2 rounded-b-xl min-w-full flex-1 border-primary items-start ">
-
-                      {/* Performance classification */}
-                      <View
-                        className="flex-row items-center"
-                        style={{
-                          // marginTop: spacing(10),
-                          paddingHorizontal: spacing(9),
-                          paddingVertical: spacing(8),
-                          borderRadius: scale(5),
-                          backgroundColor: "rgba(232,185,90,0.09)",
-                          borderWidth: scale(0.7),
-                          borderColor: "rgba(232,185,90,0.25)",
-                        }} >
-                        <Text
-                          style={{
-                            color: "#E8B95A",
-                            fontSize: scale(8),
-                            fontWeight: "800",
-                            letterSpacing: scale(0.8),
-                          }}
-                        >
-                          {isSpotlight ? "SPOTLIGHT FEATURE" : "ARENA PERFORMANCE"}
-                        </Text>
-                      </View>
-
-                      {/* Arena name */}
-                      <Text
-                        numberOfLines={1}
-                        style={{
-                          marginTop: spacing(12),
-                          color: "#F1EEE7",
-                          fontSize: scale(14),
-                          fontWeight: "800",
-                          letterSpacing: scale(0.2),
-                        }}  >
-                            {entry.arena.arenaName}
-                      </Text>
-
-                    
-
-                      {/* Caption */}
-                      <Text
-                        numberOfLines={2}
-                        style={{
-                          marginTop: spacing(8),
-                          color: "rgba(255,255,255,0.76)",
-                          fontSize: scale(11),
-                          lineHeight: scale(16),
-                          fontWeight: "400",
-                          letterSpacing: scale(0.1),
-                        }}
-                      >
-                        {caption}
-                      </Text>
-
-                    </View>
-                  </Pressable>
-             
-              </View>
-
-              
-
-              <View 
-                style = {{
-                  paddingVertical: spacing(12),
-                  paddingHorizontal: spacing(8),
-                  top : - scale(25),
-                  // width : scale(100)
+              ) : (
+                <View
+                  style={{
+                    flex: 1,
+                    borderRadius: scale(23),
+                    backgroundColor: "#24201A",
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
-                  className = "fle x-row absolute gap-2 top- 0 right-2  border-b-2 border-[white]/35 justify-center items-center b g-[#202021]  round ed-full  gap -4" >
-                      
-                        <CountryFlag
-                            code={entry.arena.region}
-                            size={scale(35)}
-                        />
- 
-                        <Text
-                          className = "absol ute bott om-4 rig ht-4 uppercase"
-                          numberOfLines={1}
-                          style={{
-                            color: "#fff",
-                            fontSize: scale(12),
-                            fontWeight: "600",
-                            letterSpacing: scale(0.8),
-                            
-                          }}  >
-                               {entry.arena.region}   
-                               {/* {countries.find(c => c.code == country).name} */}
-                        </Text>
-              </View>
-        </View>
+                >
+                  <MaterialCommunityIcons
+                    name="account-outline"
+                    size={scale(23)}
+                    color="#E8B95A"
+                  />
+                </View>
+              )}
+            </View>
 
-      
+            {/* ARENA DETAILS */}
+            <View
+              style={{
+                flex: 1,
+                marginLeft: spacing(11),
+                justifyContent: "center",
+                paddingRight: spacing(5),
+              }}
+            >
+              <Text
+                numberOfLines={1}
+                style={{
+                  color: "#F5F0E7",
+                  fontSize: scale(13),
+                  fontWeight: "800",
+                  letterSpacing: 0.15,
+                }}
+              >
+                {arenaName}
+              </Text>
+
+              <Text
+                numberOfLines={2}
+                style={{
+                  color: "rgba(255,255,255,0.62)",
+                  fontSize: scale(10),
+                  lineHeight: scale(14),
+                  marginTop: spacing(4),
+                }}
+              >
+                {caption}
+              </Text>
+            </View>
+
+            {/* COUNTRY */}
+            {region ? (
+              <View
+                style={{
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginLeft: spacing(5),
+                  paddingLeft: spacing(9),
+                  borderLeftWidth: 1,
+                  borderLeftColor: "rgba(255,255,255,0.1)",
+                }}
+              >
+                <CountryFlag
+                  code={region}
+                  size={scale(25)}
+                />
+
+                <Text
+                  style={{
+                    color: "rgba(255,255,255,0.7)",
+                    fontSize: scale(8),
+                    fontWeight: "700",
+                    letterSpacing: 0.7,
+                    marginTop: spacing(4),
+                  }}
+                >
+                  {region}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          {/* BOTTOM CATEGORY ROW */}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginTop: spacing(7),
+              paddingTop: spacing(8),
+              borderTopWidth: 1,
+              borderTopColor: "rgba(255,255,255,0.07)",
+            }}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+            >
+              {talentType ? (
+                <>
+                  <TalentIconSelector
+                    code={talentType.toUpperCase()}
+                    size={scale(17)}
+                  />
+
+                  <Text
+                    style={{
+                      color: "#E8B95A",
+                      fontSize: scale(8),
+                      fontWeight: "800",
+                      letterSpacing: 1,
+                      marginLeft: spacing(6),
+                    }}
+                  >
+                    {talentType.toUpperCase()}
+                  </Text>
+                </>
+              ) : (
+                <Text
+                  style={{
+                    color: "#E8B95A",
+                    fontSize: scale(8),
+                    fontWeight: "800",
+                    letterSpacing: 1,
+                  }}
+                >
+                  ARENA
+                </Text>
+              )}
+            </View>
+
+            <Text
+              style={{
+                color: "rgba(255,255,255,0.38)",
+                fontSize: scale(8),
+                fontWeight: "700",
+                letterSpacing: 0.8,
+              }}
+            >
+              {isSpotlight
+                ? "SPOTLIGHT"
+                : "PERFORMANCE"}
+            </Text>
+          </View>
+        </View>
+      </TouchableOpacity>
     </View>
   );
 }

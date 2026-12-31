@@ -127,8 +127,8 @@ import {
               status:
                 UPLOAD_STATUS.UPLOADING_VIDEO,
   
-              attempts:
-                (job.attempts || 0) + 1,
+              // attempts:
+              //   (job.attempts || 0) + 1,
   
               error: null,
             }

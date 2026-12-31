@@ -60,7 +60,7 @@ export default function LegacyContent({
     className= "bor der-x-[rgba(232,185,90,0.38)] self-center items-center b order -[rgba(232,185,90,0.38)] rounded-b-3xl rounded-tr-3xl border-[1px]"  >
 
      {/* ARENA SECTION  */}
-     {(arenas.length > 0 ) && (
+     {(arenas.length > 0 || stages.length > 0  ) && (
     <View
     style={{
       paddingHorizontal: spacing(12),
@@ -68,16 +68,19 @@ export default function LegacyContent({
     }}
     className="justify-center self-center w- full items-center"
      >
-
+      {(arenas.length > 0 ) && (
       <Arenas data = {arenas} title = {"Arenas"} textHeader = {"ARENA SPACE"}
       description1 = {`Track ${profile.name.split(" ")[0]}'s arenas, follow his journey, provide feeds and fire his  `}
       description2 = {` , watch his talent evolve.`} />
-       
+      )}
+
+     {(stages.length > 0 ) && (
       <Stages profile={profile}  data = {stages} title = "Stages" textHeader = {"STAGE SPACE"} 
       description1={`${profile.name.split(" ")[0]}'s journey on every stage . Revisit the competitions he's been part of, relive his `} />
-     
+     )}
+
   </View>
-    )}
+     )} 
 
 
 
@@ -89,9 +92,9 @@ export default function LegacyContent({
       }}
       className="justify-center  items-center"   >
           
-        <Performances data = {allPerformances || []} title = "Performances" textHeader = {"PERFORMANCES"} 
+        {/* <Performances data = {allPerformances || []} title = "Performances" textHeader = {"PERFORMANCES"} 
         description1={`Revisit ${profile.name.split(" ")[0]}'s moments across all arenas, track his progress, and see how his talent evolves with every `} 
-        description2={``}/>
+        description2={``}/> */}
 
         <Performances data = {spotlights || []}  title = "Spotlights" textHeader={`SPOTLIGHTS`}
         description1={`${profile.name.split(" ")[0]}'s talent is reaching new heights. Discover the `}

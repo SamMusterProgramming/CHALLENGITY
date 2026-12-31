@@ -222,7 +222,7 @@ import { addArenaPostComment,
             <VideoView
                 player={player}
                 nativeControls={false}
-                contentFit="cover"
+                contentFit="contain"
                 allowsPictureInPicture={false}
                 style={{
                 width: "100%",
